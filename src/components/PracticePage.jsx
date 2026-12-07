@@ -1,0 +1,440 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Play,
+  RotateCcw,
+  Lightbulb,
+  CheckCircle2,
+  XCircle,
+  ArrowLeft,
+  Terminal,
+  Eye,
+  Sparkles,
+  Clock,
+  ChevronRight,
+  Code2,
+  Trophy,
+} from 'lucide-react';
+import { LANGUAGES } from '../data/languages';
+import { runExerciseTests } from '../utils/codeRunner';
+
+export default function PracticePage({
+  selectedLanguageId,
+  onSelectLanguage,
+  solvedIds,
+  onMarkSolved,
+}) {
+  const activeLanguage = LANGUAGES.find((l) => l.id === selectedLanguageId) || null;
+  const [exerciseIdx, setExerciseIdx] = useState(0);
+  const [code, setCode] = useState('');
+  const [revealedHints, setRevealedHints] = useState(0);
+  const [testOutput, setTestOutput] = useState(null);
+  const [rightTab, setRightTab] = useState('tests'); // tests | preview (for htmlcss)
+
+  const exercise = activeLanguage ? activeLanguage.exercises[exerciseIdx] || activeLanguage.exercises[0] : null;
+
+  useEffect(() => {
+    setExerciseIdx(0);
+  }, [selectedLanguageId]);
+
+  useEffect(() => {
+    if (exercise) {
+      setCode(exercise.starterCode);
+      setRevealedHints(0);
+      setTestOutput(null);
+      setRightTab(selectedLanguageId === 'htmlcss' ? 'preview' : 'tests');
+    }
+  }, [exercise?.id, selectedLanguageId]);
+
+  // BƯỚC 1: MÀN HÌNH CHỌN NGÔN NGỮ TRƯỚC KHI HỌC / LUYỆN CODE
+  if (!activeLanguage) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-3xl text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/30 bg-sky-500/10 px-3.5 py-1 text-xs font-bold text-sky-300">
+            <Code2 className="h-3.5 w-3.5" />
+            Bước 1/2 • Chọn ngôn ngữ lập trình
+          </span>
+          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            Hôm nay bạn muốn luyện ngôn ngữ nào?
+          </h1>
+          <p className="mt-3 text-sm leading-relaxed text-slate-400 sm:text-base">
+            Chọn ngôn ngữ phù hợp với mục tiêu của bạn để mở không gian luyện tập 3 khung kèm bộ chấm Test Case tự động và tích điểm XP.
+          </p>
+        </div>
+
+        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {LANGUAGES.map((lang) => {
+            const solvedInLang = lang.exercises.filter((ex) => solvedIds.includes(ex.id)).length;
+            const percent = Math.round((solvedInLang / lang.exercises.length) * 100);
+
+            return (
+              <div
+                key={lang.id}
+                onClick={() => onSelectLanguage(lang.id)}
+                className={`group flex cursor-pointer flex-col justify-between rounded-2xl border border-slate-800 bg-[#0F172A] p-6 transition duration-200 hover:-translate-y-1 ${lang.glowColor}`}
+              >
+                <div>
+                  <div className="flex items-start justify-between">
+                    <div
+                      className={`flex h-12 w-12 items-center justify-center rounded-2xl border font-mono text-base font-extrabold ${lang.badgeColor}`}
+                    >
+                      {lang.shortTag}
+                    </div>
+                    <span className="rounded-lg border border-slate-800 bg-[#0B1120] px-2.5 py-1 text-[11px] font-semibold text-slate-300">
+                      {lang.level}
+                    </span>
+                  </div>
+
+                  <h2 className="mt-5 text-xl font-extrabold text-white group-hover:text-sky-300">
+                    {lang.name}
+                  </h2>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-400">{lang.tagline}</p>
+
+                  <div className="mt-4 flex flex-wrap gap-2 text-[11px] text-slate-400">
+                    <span className="rounded-md bg-slate-900 px-2 py-1">
+                      {lang.exercises.length} bài thực hành
+                    </span>
+                    <span className="rounded-md bg-slate-900 px-2 py-1">{lang.estimatedTime}</span>
+                    <span className="rounded-md bg-sky-500/10 px-2 py-1 text-sky-300">
+                      {lang.executionMode}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mt-6 border-t border-slate-800 pt-4">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-slate-400">
+                      Tiến độ: <strong className="text-white">{solvedInLang}/{lang.exercises.length}</strong> bài
+                    </span>
+                    <span className="font-bold text-sky-400">{percent}%</span>
+                  </div>
+                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-800">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-300"
+                      style={{ width: `${percent}%` }}
+                    />
+                  </div>
+
+                  <button className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-800 py-2.5 text-xs font-bold text-white transition group-hover:bg-sky-500 group-hover:text-slate-950">
+                    Bắt đầu luyện {lang.name}
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  // BƯỚC 2: KHÔNG GIAN IDE 3 KHUNG SAU KHI CHỌN NGÔN NGỮ
+  const handleRun = () => {
+    const res = runExerciseTests(activeLanguage.id, exercise, code);
+    setTestOutput(res);
+    setRightTab('tests');
+    if (res.passedAll) {
+      onMarkSolved(exercise.id, exercise.xp);
+    }
+  };
+
+  const handleLoadSolution = () => {
+    setCode(exercise.solutionCode);
+  };
+
+  const isSolved = solvedIds.includes(exercise.id);
+
+  return (
+    <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6">
+      {/* IDE Top Toolbar */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-[#0F172A] px-4 py-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            onClick={() => onSelectLanguage(null)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-[#0B1120] px-3 py-1.5 text-xs font-bold text-slate-300 transition hover:border-sky-500/50 hover:text-white"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Đổi ngôn ngữ
+          </button>
+
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-xs font-bold ${activeLanguage.badgeColor}`}
+          >
+            {activeLanguage.name}
+          </span>
+
+          {/* Exercise Switcher Pills */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {activeLanguage.exercises.map((ex, idx) => {
+              const done = solvedIds.includes(ex.id);
+              return (
+                <button
+                  key={ex.id}
+                  onClick={() => setExerciseIdx(idx)}
+                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    idx === exerciseIdx
+                      ? 'bg-sky-500/20 text-sky-300 ring-1 ring-sky-500/40'
+                      : 'bg-slate-900 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {done && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />}
+                  Bài {idx + 1}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => {
+              setCode(exercise.starterCode);
+              setTestOutput(null);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Đặt lại
+          </button>
+          <button
+            onClick={handleRun}
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-2 text-xs font-extrabold text-slate-950 shadow transition hover:brightness-110 active:scale-[0.98]"
+          >
+            <Play className="h-3.5 w-3.5 fill-current" />
+            Chạy & Chấm bài
+          </button>
+        </div>
+      </div>
+
+      {/* 3-Pane IDE Workspace */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {/* Pane 1: Đề bài & Gợi ý từng bước */}
+        <div className="flex flex-col rounded-2xl border border-slate-800 bg-[#0F172A] p-5 lg:col-span-4 lg:min-h-[600px]">
+          <div className="flex items-center justify-between gap-2">
+            <span className="rounded-md bg-sky-500/15 px-2.5 py-0.5 text-xs font-bold text-sky-300">
+              {exercise.difficulty}
+            </span>
+            <span className="flex items-center gap-1 text-xs font-bold text-amber-400">
+              <Trophy className="h-3.5 w-3.5" />+{exercise.xp} XP
+              {isSolved && (
+                <span className="ml-1 rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] text-emerald-300">
+                  Đã giải
+                </span>
+              )}
+            </span>
+          </div>
+
+          <h2 className="mt-3 text-lg font-extrabold text-white">{exercise.title}</h2>
+          <p className="mt-3 text-sm leading-relaxed text-slate-300">{exercise.description}</p>
+
+          {/* Examples */}
+          <div className="mt-5 space-y-2.5">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Ví dụ mẫu</p>
+            {exercise.examples.map((ex, i) => (
+              <div
+                key={i}
+                className="rounded-xl border border-slate-800 bg-[#0B1120] p-3 font-mono text-xs"
+              >
+                <p className="text-slate-400">
+                  Input: <span className="text-sky-300">{ex.input}</span>
+                </p>
+                <p className="mt-1 text-slate-400">
+                  Output: <span className="text-emerald-300">{ex.output}</span>
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Progressive Disclosure Hints */}
+          <div className="mt-6 border-t border-slate-800 pt-5">
+            <div className="flex items-center justify-between">
+              <p className="flex items-center gap-1.5 text-xs font-bold text-amber-300">
+                <Lightbulb className="h-4 w-4" />
+                Gợi ý từng bước ({revealedHints}/{exercise.hints.length})
+              </p>
+              {revealedHints < exercise.hints.length ? (
+                <button
+                  onClick={() => setRevealedHints((h) => h + 1)}
+                  className="text-xs font-semibold text-sky-400 hover:underline"
+                >
+                  Mở gợi ý tiếp
+                </button>
+              ) : (
+                <button
+                  onClick={handleLoadSolution}
+                  className="text-xs font-semibold text-amber-400 hover:underline"
+                >
+                  Điền code mẫu
+                </button>
+              )}
+            </div>
+
+            {revealedHints > 0 && (
+              <ul className="mt-3 space-y-2">
+                {exercise.hints.slice(0, revealedHints).map((hint, idx) => (
+                  <li
+                    key={idx}
+                    className="rounded-xl border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-xs leading-relaxed text-amber-100"
+                  >
+                    <strong>Gợi ý {idx + 1}:</strong> {hint}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+
+        {/* Pane 2: Trình soạn thảo Code */}
+        <div className="flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-[#0B1120] lg:col-span-5 lg:min-h-[600px]">
+          <div className="flex items-center justify-between border-b border-slate-800 bg-[#0F172A] px-4 py-2.5">
+            <span className="font-mono text-xs font-semibold text-slate-300">
+              main.{activeLanguage.id === 'javascript' ? 'js' : activeLanguage.id === 'python' ? 'py' : activeLanguage.id === 'htmlcss' ? 'html' : activeLanguage.id}
+            </span>
+            <span className="text-[11px] text-slate-500">
+              {code.split('\n').length} dòng
+            </span>
+          </div>
+
+          <div className="relative flex flex-1">
+            {/* Line numbers */}
+            <div className="select-none border-r border-slate-800/80 bg-[#0B1120] px-3 py-4 text-right font-mono text-xs leading-6 text-slate-600">
+              {code.split('\n').map((_, idx) => (
+                <div key={idx}>{idx + 1}</div>
+              ))}
+            </div>
+            <textarea
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              spellCheck={false}
+              className="code-editor min-h-[360px] w-full flex-1 resize-none bg-transparent p-4 font-mono text-xs leading-6 text-sky-100 focus:outline-none sm:text-[13px]"
+            />
+          </div>
+        </div>
+
+        {/* Pane 3: Kết quả Test Cases / Live HTML Preview */}
+        <div className="flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-[#0F172A] lg:col-span-3 lg:min-h-[600px]">
+          <div className="flex items-center justify-between border-b border-slate-800 px-3 py-2">
+            <div className="flex gap-1">
+              <button
+                onClick={() => setRightTab('tests')}
+                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold ${
+                  rightTab === 'tests'
+                    ? 'bg-sky-500/15 text-sky-300'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                <Terminal className="h-3.5 w-3.5" />
+                Test Cases
+              </button>
+              {activeLanguage.id === 'htmlcss' && (
+                <button
+                  onClick={() => setRightTab('preview')}
+                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold ${
+                    rightTab === 'preview'
+                      ? 'bg-sky-500/15 text-sky-300'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <Eye className="h-3.5 w-3.5" />
+                  Live Preview
+                </button>
+              )}
+            </div>
+            {testOutput && (
+              <span className="flex items-center gap-1 font-mono text-[11px] text-slate-400">
+                <Clock className="h-3 w-3" />
+                {testOutput.runtimeMs}ms
+              </span>
+            )}
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-4">
+            {rightTab === 'preview' && activeLanguage.id === 'htmlcss' ? (
+              <div className="flex h-full flex-col">
+                <p className="mb-2 text-xs text-slate-400">
+                  Kết quả hiển thị trực tiếp từ code HTML/CSS của bạn:
+                </p>
+                <iframe
+                  title="HTML Live Preview"
+                  sandbox=""
+                  srcDoc={`<!doctype html><html><body style="margin:16px;font-family:sans-serif;background:#0b1120;color:#fff;">${code}</body></html>`}
+                  className="min-h-[300px] w-full flex-1 rounded-xl border border-slate-700 bg-[#0B1120]"
+                />
+              </div>
+            ) : !testOutput ? (
+              <div className="flex h-full flex-col items-center justify-center py-12 text-center">
+                <Terminal className="h-10 w-10 text-slate-700" />
+                <p className="mt-3 text-sm font-bold text-slate-300">Chưa chạy kiểm thử</p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Nhấn <strong>"Chạy & Chấm bài"</strong> để kiểm tra các Test Cases và nhận XP.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {testOutput.error ? (
+                  <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-200">
+                    <p className="font-bold text-rose-300">Lỗi biên dịch / thực thi</p>
+                    <p className="mt-1 font-mono">{testOutput.error}</p>
+                  </div>
+                ) : (
+                  <>
+                    <div
+                      className={`rounded-xl border p-3.5 ${
+                        testOutput.passedAll
+                          ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
+                          : 'border-amber-500/30 bg-amber-500/10 text-amber-200'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 font-bold">
+                        {testOutput.passedAll ? (
+                          <>
+                            <Sparkles className="h-4 w-4 text-emerald-400" />
+                            <span>Chính xác 100%! +{exercise.xp} XP</span>
+                          </>
+                        ) : (
+                          <>
+                            <XCircle className="h-4 w-4 text-amber-400" />
+                            <span>Chưa vượt qua toàn bộ Test Cases</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    {testOutput.results.map((r, i) => (
+                      <div
+                        key={i}
+                        className="rounded-xl border border-slate-800 bg-[#0B1120] p-3 text-xs"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-200">
+                            Case #{i + 1}: {r.label}
+                          </span>
+                          {r.passed ? (
+                            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                          ) : (
+                            <XCircle className="h-4 w-4 shrink-0 text-rose-400" />
+                          )}
+                        </div>
+                        <div className="mt-2 space-y-1 font-mono text-[11px]">
+                          <p className="text-slate-400">
+                            Kỳ vọng: <span className="text-emerald-300">{r.expected}</span>
+                          </p>
+                          <p className="text-slate-400">
+                            Thực tế:{' '}
+                            <span className={r.passed ? 'text-sky-300' : 'text-rose-300'}>
+                              {r.actual}
+                            </span>
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
