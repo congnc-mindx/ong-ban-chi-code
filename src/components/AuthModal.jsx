@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { X, Terminal, CheckCircle2, Sparkles } from 'lucide-react';
 
-export default function AuthModal({ isOpen, onClose, onSuccess }) {
+export default function AuthModal({ isOpen, onClose, onSuccess, onOpenLegal }) {
   const [mode, setMode] = useState('register'); // register | login
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [agreed, setAgreed] = useState(false);
 
   if (!isOpen) return null;
 
@@ -134,6 +135,24 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
                 className="w-full rounded-xl border border-slate-700 bg-[#0B1120] px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
               />
             </div>
+
+            {mode === 'register' && (
+              <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-slate-300">
+                <input
+                  type="checkbox"
+                  required
+                  checked={agreed}
+                  onChange={(e) => setAgreed(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-sky-500"
+                />
+                <span>
+                  Tôi đồng ý với{' '}
+                  <button type="button" onClick={() => onOpenLegal('dieu-khoan')} className="font-semibold text-sky-400 hover:underline">Điều khoản sử dụng</button>{' '}
+                  và cho phép xử lý dữ liệu cá nhân theo{' '}
+                  <button type="button" onClick={() => onOpenLegal('bao-mat')} className="font-semibold text-sky-400 hover:underline">Chính sách bảo vệ dữ liệu cá nhân</button>.
+                </span>
+              </label>
+            )}
 
             <button
               type="submit"

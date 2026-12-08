@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, Trash2, Tag, ShieldCheck, ShoppingBag } from 'lucide-react';
+import { POLICY } from '../data/legal';
 
 export default function CartDrawer({
   isOpen,
@@ -7,10 +8,12 @@ export default function CartDrawer({
   cartCourses,
   onRemoveItem,
   onCheckout,
+  onOpenLegal,
 }) {
   const [couponInput, setCouponInput] = useState('');
   const [discountApplied, setDiscountApplied] = useState(false);
   const [couponMsg, setCouponMsg] = useState('');
+  const [agreed, setAgreed] = useState(false);
 
   if (!isOpen) return null;
 
@@ -130,16 +133,37 @@ export default function CartDrawer({
                 <span>Tổng thanh toán</span>
                 <span className="text-sky-400">{total.toLocaleString('vi-VN')}đ</span>
               </div>
+              <p className="text-[11px] text-slate-500">
+                {POLICY.pricesIncludeTax ? 'Giá đã bao gồm thuế theo quy định. ' : ''}Khóa học trực tuyến, không phí giao hàng; kích hoạt ngay khi thanh toán được xác nhận.
+              </p>
             </div>
 
+            <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-slate-300">
+              <input
+                type="checkbox"
+                checked={agreed}
+                onChange={(e) => setAgreed(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-sky-500"
+              />
+              <span>
+                Tôi đã đọc và đồng ý với{' '}
+                <button type="button" onClick={() => onOpenLegal('dieu-khoan')} className="font-semibold text-sky-400 underline-offset-2 hover:underline">Điều khoản sử dụng</button>,{' '}
+                <button type="button" onClick={() => onOpenLegal('hoan-tien')} className="font-semibold text-sky-400 underline-offset-2 hover:underline">Chính sách hoàn tiền</button> và{' '}
+                <button type="button" onClick={() => onOpenLegal('bao-mat')} className="font-semibold text-sky-400 underline-offset-2 hover:underline">Chính sách bảo vệ dữ liệu cá nhân</button>.
+              </span>
+            </label>
+
             <button
+              disabled={!agreed}
               onClick={() => {
+                if (!agreed) return;
                 onCheckout();
+                setAgreed(false);
                 setCouponInput('');
                 setDiscountApplied(false);
                 setCouponMsg('');
               }}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 py-3 text-sm font-bold text-white shadow-glow transition hover:brightness-110"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 py-3 text-sm font-bold text-white shadow-glow transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100"
             >
               <ShieldCheck className="h-4 w-4" />
               Thanh toán & Mở khóa ngay

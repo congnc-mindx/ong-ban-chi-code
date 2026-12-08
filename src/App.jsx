@@ -9,12 +9,16 @@ import AuthModal from './components/AuthModal';
 import CartDrawer from './components/CartDrawer';
 import CourseDetailModal from './components/CourseDetailModal';
 import DesignSystemModal from './components/DesignSystemModal';
+import LegalPage from './components/LegalPage';
 import { COURSES } from './data/courses';
 
 const STORAGE_KEY = 'obcc_state_v1';
+const LEGAL_HASH = '#/chinh-sach/';
+const legalFromHash = () => (location.hash.startsWith(LEGAL_HASH) ? location.hash.slice(LEGAL_HASH.length) : null);
 
 export default function App() {
-  const [activePage, setActivePage] = useState('home'); // home | courses | practice | dashboard
+  const [activePage, setActivePage] = useState(() => (legalFromHash() ? 'legal' : 'home')); // home | courses | practice | dashboard | legal
+  const [legalId, setLegalId] = useState(() => legalFromHash() || 'gioi-thieu');
   const [selectedLanguageId, setSelectedLanguageId] = useState(null);
 
   const [user, setUser] = useState(null);
@@ -64,7 +68,28 @@ export default function App() {
     setTimeout(() => setToast(null), 3200);
   };
 
+  // Trang chính sách có đường dẫn riêng (…/#/chinh-sach/bao-mat) để gửi cho khách
+  // và cho cơ quan quản lý khi kiểm tra hồ sơ thông báo website.
+  useEffect(() => {
+    const onHash = () => {
+      const id = legalFromHash();
+      if (id) { setLegalId(id); setActivePage('legal'); }
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  const handleOpenLegal = (id) => {
+    setLegalId(id);
+    setActivePage('legal');
+    setCartOpen(false);
+    setAuthOpen(false);
+    history.replaceState(null, '', LEGAL_HASH + id);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleNavigate = (page) => {
+    if (location.hash.startsWith(LEGAL_HASH)) history.replaceState(null, '', location.pathname + location.search);
     if (page === 'practice') {
       // Khi nhấn "Luyện code" trên thanh điều hướng, luôn hiển thị màn hình chọn ngôn ngữ trước
       setSelectedLanguageId(null);
@@ -163,6 +188,10 @@ export default function App() {
           />
         )}
 
+        {activePage === 'legal' && (
+          <LegalPage docId={legalId} onOpenDoc={handleOpenLegal} />
+        )}
+
         {activePage === 'dashboard' && (
           <DashboardPage
             user={user}
@@ -179,6 +208,7 @@ export default function App() {
 
       <Footer
         onNavigate={handleNavigate}
+        onOpenLegal={handleOpenLegal}
         onOpenDesignSystem={() => setDesignSystemOpen(true)}
       />
 
@@ -187,6 +217,7 @@ export default function App() {
         isOpen={authOpen}
         onClose={() => setAuthOpen(false)}
         onSuccess={handleAuthSuccess}
+        onOpenLegal={handleOpenLegal}
       />
 
       <CourseDetailModal
@@ -204,6 +235,7 @@ export default function App() {
         cartCourses={cartCourses}
         onRemoveItem={handleRemoveCartItem}
         onCheckout={handleCheckout}
+        onOpenLegal={handleOpenLegal}
       />
 
       <DesignSystemModal
