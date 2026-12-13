@@ -19,7 +19,7 @@ import OrdersAdmin from './OrdersAdmin';
 
 // =============================================================
 //  TRANG QUẢN TRỊ  #/admin
-//  Chỉ tài khoản ngchicong.dev@gmail.com (email đã xác minh) vào được.
+//  Chỉ tài khoản chicongnguyen.dev@gmail.com (email đã xác minh) vào được.
 //  Mọi thay đổi lưu lên Firestore và hiện ngay trên web, không cần sửa code.
 // =============================================================
 

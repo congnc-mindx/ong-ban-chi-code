@@ -74,7 +74,7 @@ Tiến độ làm khi **chưa đăng nhập** sẽ tự gộp vào tài khoản 
 
 ## Trang quản trị (#/admin)
 
-- Tài khoản quản trị: **ngchicong.dev@gmail.com** (email phải được xác minh — đăng nhập bằng Google là xong).
+- Tài khoản quản trị: **chicongnguyen.dev@gmail.com** (email phải được xác minh — đăng nhập bằng Google là xong).
 - Sau khi cập nhật code: Firebase Console → Firestore → **Rules** → dán lại nội dung `firestore.rules` → **Publish**.
 - Mở `https://<tên>.github.io/ong-ban-chi-code/#/admin` hoặc menu tài khoản → “Quản trị website”.
 - Nội dung sửa trong admin lưu ở các collection `cms`, `cms_courses`, `cms_posts`, `cms_lessons`; bản gốc trong code vẫn giữ, nút “Về bản gốc” xóa bản sửa.

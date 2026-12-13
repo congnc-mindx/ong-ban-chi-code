@@ -10,7 +10,7 @@ service cloud.firestore {
     // (đăng nhập Google luôn đã xác minh; tài khoản email/mật khẩu cần bấm link xác minh)
     function isAdmin() {
       return signedIn()
-        && request.auth.token.email == 'ngchicong.dev@gmail.com'
+        && request.auth.token.email == 'chicongnguyen.dev@gmail.com'
         && request.auth.token.email_verified == true;
     }
 

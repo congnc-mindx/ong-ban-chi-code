@@ -9,7 +9,7 @@ import { getFirebase } from '../firebase';
 //  Ai cũng đọc được; chỉ tài khoản quản trị (ADMIN_EMAIL) được ghi.
 // =============================================================
 
-export const ADMIN_EMAIL = 'ngchicong.dev@gmail.com';
+export const ADMIN_EMAIL = 'chicongnguyen.dev@gmail.com';
 
 export async function loadCms() {
   const fb = await getFirebase();
