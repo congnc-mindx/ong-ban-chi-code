@@ -51,8 +51,8 @@ function ScaledPreview({ width, children }) {
     return () => ro.disconnect();
   }, [width]);
   return (
-    <div ref={outer} className="relative w-full overflow-hidden rounded-xl border border-slate-700 bg-[#0B1120]" style={{ height }}>
-      <div ref={inner} style={{ width, transform: `scale(${scale})`, transformOrigin: 'top left' }} className="absolute left-0 top-0 bg-[#0B1120]">
+    <div ref={outer} className="relative w-full overflow-hidden rounded-xl border border-slate-700 bg-canvas" style={{ height }}>
+      <div ref={inner} style={{ width, transform: `scale(${scale})`, transformOrigin: 'top left' }} className="absolute left-0 top-0 bg-canvas">
         {children}
       </div>
     </div>
@@ -104,7 +104,7 @@ export default function HomeBuilder() {
             {draft.sections.map((s, i) => (
               <li
                 key={s.id}
-                className={`flex items-center gap-1.5 rounded-xl border px-2 py-1.5 transition ${selected === s.id ? 'border-sky-500/50 bg-sky-500/10' : 'border-slate-800 bg-[#0B1120]'}`}
+                className={`flex items-center gap-1.5 rounded-xl border px-2 py-1.5 transition ${selected === s.id ? 'border-sky-500/50 bg-sky-500/10' : 'border-slate-800 bg-canvas'}`}
               >
                 <button onClick={() => setSelected(s.id)} className={`flex-1 truncate px-1 text-left text-xs font-bold ${s.visible ? 'text-white' : 'text-slate-500 line-through'}`}>
                   {i + 1}. {SECTIONS[s.id].name}

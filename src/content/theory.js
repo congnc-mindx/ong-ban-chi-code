@@ -72,16 +72,57 @@ export const THEORY_TRACKS = [
     },
   },
   {
-    id: 'java',
-    name: 'Java',
-    shortTag: 'JV',
+    id: 'scratch',
+    name: 'Scratch',
+    shortTag: 'SC',
+    badgeColor: 'bg-orange-400/15 text-orange-300 border-orange-400/30',
+    glowColor: 'hover:border-orange-400/50',
+    accent: 'from-orange-400 to-amber-500',
+    practiceId: null,
+    desc: {
+      vi: 'Kéo thả khối lệnh, làm game và hoạt hình.',
+      en: 'Drag-and-drop blocks to make games and animations.',
+    },
+  },
+  {
+    id: 'gamemaker',
+    name: 'GameMaker',
+    shortTag: 'GM',
     badgeColor: 'bg-rose-400/15 text-rose-300 border-rose-400/30',
     glowColor: 'hover:border-rose-400/50',
     accent: 'from-rose-500 to-orange-500',
-    practiceId: 'java',
+    practiceId: null,
     desc: {
-      vi: 'Chặt chẽ, hướng đối tượng: Android, backend.',
-      en: 'Strict, object-oriented: Android and backends.',
+      vi: 'Làm game 2D thật với ngôn ngữ GML.',
+      en: 'Build real 2D games with the GML language.',
+    },
+  },
+  {
+    id: 'oop',
+    name: 'Hướng đối tượng',
+    nameEn: 'Object-Oriented',
+    shortTag: 'OOP',
+    badgeColor: 'bg-indigo-400/15 text-indigo-300 border-indigo-400/30',
+    glowColor: 'hover:border-indigo-400/50',
+    accent: 'from-indigo-500 to-violet-500',
+    practiceId: 'python',
+    desc: {
+      vi: '4 tính chất OOP qua ví dụ game nhập vai.',
+      en: 'The 4 pillars of OOP through an RPG game.',
+    },
+  },
+  {
+    id: 'dsa',
+    name: 'Thuật toán & CTDL',
+    nameEn: 'Algorithms & DS',
+    shortTag: 'DSA',
+    badgeColor: 'bg-teal-400/15 text-teal-300 border-teal-400/30',
+    glowColor: 'hover:border-teal-400/50',
+    accent: 'from-teal-400 to-cyan-500',
+    practiceId: 'python',
+    desc: {
+      vi: 'Tìm kiếm, sắp xếp, đệ quy — nền tảng thi Tin.',
+      en: 'Searching, sorting, recursion — contest basics.',
     },
   },
 ];
@@ -156,6 +197,10 @@ export function setCmsLessons(map) {
 function pick(versions, lang) {
   const v = versions[lang] || versions.vi || versions.en;
   return v ? { ...v, fallback: v.locale !== lang } : null;
+}
+
+export function trackName(track, lang) {
+  return (lang === 'en' && track?.nameEn) || track?.name || '';
 }
 
 export function getTrack(id) {

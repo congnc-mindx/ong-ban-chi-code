@@ -144,7 +144,7 @@ export default function CartDrawer({ isOpen, onClose, cartCourses, onRemoveItem,
 
   return (
     <div className="fixed inset-0 z-[70] flex justify-end bg-slate-950/75 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="flex h-full w-full max-w-md flex-col border-l border-slate-800 bg-[#0F172A] shadow-2xl">
+      <div className="flex h-full w-full max-w-md flex-col border-l border-slate-800 bg-surface shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between gap-3 border-b border-slate-800 px-5 py-4 pt-[calc(1rem+env(safe-area-inset-top))] sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
@@ -195,7 +195,7 @@ export default function CartDrawer({ isOpen, onClose, cartCourses, onRemoveItem,
             <h3 className="mt-3 text-lg font-extrabold text-white">{t('pay.thanks')}</h3>
             <p className="mt-2 text-sm leading-relaxed text-slate-400">{t('pay.doneSub', { hours: POLICY.activationHours })}</p>
             {placed && (
-              <div className="mt-5 w-full rounded-2xl border border-slate-800 bg-[#0B1120] px-4 py-1 text-left">
+              <div className="mt-5 w-full rounded-2xl border border-slate-800 bg-canvas px-4 py-1 text-left">
                 <CopyRow label={t('pay.orderCode')} value={placed.code} />
                 <CopyRow label={t('pay.amount')} value={money(placed.amount)} mono={false} />
               </div>
@@ -243,7 +243,7 @@ export default function CartDrawer({ isOpen, onClose, cartCourses, onRemoveItem,
               </div>
             ) : (
               courses.map((course) => (
-                <div key={course.id} className="flex items-start justify-between gap-3 rounded-2xl border border-slate-800 bg-[#0B1120] p-4">
+                <div key={course.id} className="flex items-start justify-between gap-3 rounded-2xl border border-slate-800 bg-canvas p-4">
                   <div className="flex min-w-0 gap-3">
                     <span className={`h-12 w-12 shrink-0 rounded-xl bg-gradient-to-br ${course.accent}`} />
                     <div className="min-w-0">
@@ -263,7 +263,7 @@ export default function CartDrawer({ isOpen, onClose, cartCourses, onRemoveItem,
 
         {/* Footer */}
         {step !== 'done' && courses.length > 0 && (
-          <div className="border-t border-slate-800 bg-[#0B1120] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6">
+          <div className="border-t border-slate-800 bg-canvas p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6">
             {step === 'cart' && (
               <>
                 <div className="flex gap-2">
@@ -274,7 +274,7 @@ export default function CartDrawer({ isOpen, onClose, cartCourses, onRemoveItem,
                       value={couponInput}
                       onChange={(e) => setCouponInput(e.target.value)}
                       placeholder={t('cart.couponPh')}
-                      className="w-full rounded-xl border border-slate-700 bg-[#0F172A] py-2 pl-9 pr-3 font-mono text-xs uppercase text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                      className="w-full rounded-xl border border-slate-700 bg-surface py-2 pl-9 pr-3 font-mono text-xs uppercase text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
                     />
                   </div>
                   <button onClick={handleApplyCoupon} className="rounded-xl border border-sky-500/40 bg-sky-500/15 px-4 text-xs font-bold text-sky-300 hover:bg-sky-500/25">

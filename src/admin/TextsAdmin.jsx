@@ -81,7 +81,7 @@ export default function TextsAdmin() {
 
       <div className="space-y-2">
         {keys.slice(0, 150).map((k) => (
-          <div key={k} className="grid grid-cols-1 gap-2 rounded-2xl border border-slate-800 bg-[#0F172A] p-3 lg:grid-cols-[180px_1fr_1fr]">
+          <div key={k} className="grid grid-cols-1 gap-2 rounded-2xl border border-slate-800 bg-surface p-3 lg:grid-cols-[180px_1fr_1fr]">
             <div className="min-w-0">
               <p className="truncate font-mono text-[11px] text-slate-500" title={k}>
                 {k}

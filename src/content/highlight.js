@@ -6,9 +6,10 @@ const KW = {
   py: 'def return if elif else for while break continue in not and or is None True False class import from as with try except finally raise pass lambda yield global print len range input int str float list dict set tuple',
   cpp: 'int long short double float char bool void auto const return if else for while do break continue switch case default class struct public private protected new delete using namespace include std true false string vector cout cin endl',
   java: 'public private protected static final void int long double float char boolean String class interface extends implements new return if else for while do break continue switch case default import package this null true false System out println try catch finally throw throws var',
+  gml: 'if else for while repeat do until switch case default break continue return var function with exit true false self other noone all global instance_create_layer instance_destroy instance_place place_meeting keyboard_check keyboard_check_pressed mouse_check_button_pressed draw_text draw_self draw_set_color show_message room_restart room_goto_next irandom random choose point_direction',
   css: '',
 };
-const ALIAS = { javascript: 'js', jsx: 'js', ts: 'js', typescript: 'js', node: 'js', python: 'py', 'c++': 'cpp', c: 'cpp', bash: 'sh', shell: 'sh', terminal: 'sh' };
+const ALIAS = { gamemaker: 'gml', javascript: 'js', jsx: 'js', ts: 'js', typescript: 'js', node: 'js', python: 'py', 'c++': 'cpp', c: 'cpp', bash: 'sh', shell: 'sh', terminal: 'sh' };
 
 export function langKey(lang) {
   return ALIAS[lang] || lang;
@@ -113,5 +114,7 @@ export const LANG_LABEL = {
   html: 'HTML',
   css: 'CSS',
   sh: 'Terminal',
+  gml: 'GameMaker (GML)',
+  scratch: 'Scratch',
   text: 'Text',
 };

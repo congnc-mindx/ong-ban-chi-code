@@ -107,6 +107,7 @@ export function useLearner() {
   const [user, setUser] = useState(isFirebaseConfigured ? null : initial.user || null);
   const [authReady, setAuthReady] = useState(!isFirebaseConfigured);
   const [syncState, setSyncState] = useState('idle'); // idle | loading | saving | saved | error
+  const [lockedNotice, setLockedNotice] = useState(0);
   const [progress, setProgress] = useState(() =>
     sanitize(isFirebaseConfigured ? initial.guest : initial.user ? initial.account : initial.guest)
   );
@@ -134,6 +135,12 @@ export function useLearner() {
       setSyncState('loading');
       try {
         const raw = (await loadProgress(fbUser.uid)) || {};
+        if (raw.locked) {
+          // Quản trị đã khóa tài khoản này
+          await logoutFirebase();
+          setLockedNotice(Date.now());
+          return;
+        }
         let username = raw.username || '';
         if (!username) username = await ensureUsername(fbUser); // đăng nhập Google lần đầu
         else syncUsernameEmail(username, fbUser.uid, fbUser.authEmail).catch(() => {});
@@ -286,6 +293,7 @@ export function useLearner() {
     saveProfile,
     localLogin,
     logout,
+    lockedNotice,
     isCloud: isFirebaseConfigured,
   };
 }

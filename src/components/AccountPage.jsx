@@ -29,7 +29,7 @@ import { getCourses } from '../data/courses';
 import { LANGUAGES } from '../data/languages';
 import { useI18n } from '../i18n';
 import { locCourse, locBadge, locLanguage } from '../i18n/data';
-import { THEORY_TRACKS, getTrackLessons } from '../content/theory';
+import { trackName, THEORY_TRACKS, getTrackLessons } from '../content/theory';
 import { hrefFor } from '../router';
 import { authErrorKey } from '../firebase';
 
@@ -53,7 +53,7 @@ const TABS = [
 
 function Card({ title, action, children, className = '' }) {
   return (
-    <section className={`rounded-2xl border border-slate-800 bg-[#0F172A] p-5 sm:p-6 ${className}`}>
+    <section className={`rounded-2xl border border-slate-800 bg-surface p-5 sm:p-6 ${className}`}>
       {(title || action) && (
         <div className="mb-4 flex items-center justify-between gap-3">
           {title && <h2 className="text-base font-bold text-white">{title}</h2>}
@@ -71,7 +71,7 @@ function SignInPrompt({ onOpenAuth }) {
     <div className="mx-auto max-w-md px-4 py-24 text-center">
       <div className="relative mx-auto w-fit">
         <img src={`${import.meta.env.BASE_URL}avatar.png`} alt="Ông Bạn Chí Code" className="h-24 w-24 rounded-3xl border border-slate-700 shadow-glow" />
-        <span className="absolute -bottom-2 -right-2 flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700 bg-[#0F172A] text-sky-400">
+        <span className="absolute -bottom-2 -right-2 flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700 bg-surface text-sky-400">
           <Lock className="h-4 w-4" />
         </span>
       </div>
@@ -152,7 +152,7 @@ export default function AccountPage({
         { label: t('dash.kpiSolved'), value: t('dash.exercises', { n: solvedIds.length }), sub: t('dash.kpiSolvedSub', { n: readLessonIds.length }), icon: Code2, color: 'text-emerald-400 bg-emerald-400/15' },
         { label: t('dash.kpiCourses'), value: t('dash.courses', { n: ownedCourses.length }), sub: t('dash.kpiCoursesSub', { n: ownedProCount }), icon: BookOpen, color: 'text-violet-400 bg-violet-400/15' },
       ].map(({ label, value, sub, icon: Icon, color }) => (
-        <div key={label} className="rounded-2xl border border-slate-800 bg-[#0F172A] p-4 sm:p-5">
+        <div key={label} className="rounded-2xl border border-slate-800 bg-surface p-4 sm:p-5">
           <div className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${color}`}>
             <Icon className="h-5 w-5" />
           </div>
@@ -225,7 +225,7 @@ export default function AccountPage({
               <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border font-mono text-[11px] font-extrabold ${track.badgeColor}`}>{track.shortTag}</span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-white">{track.name}</span>
+                  <span className="font-bold text-white">{trackName(track, lang)}</span>
                   <span className="font-mono text-slate-400">{done}/{lessons.length}</span>
                 </span>
                 <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-slate-800">
@@ -242,7 +242,7 @@ export default function AccountPage({
   const coursesList = (limit) => (
     <div className="space-y-3">
       {ownedCourses.slice(0, limit).map((course) => (
-        <div key={course.id} className="flex flex-col justify-between gap-4 rounded-xl border border-slate-800 bg-[#0B1120] p-4 sm:flex-row sm:items-center">
+        <div key={course.id} className="flex flex-col justify-between gap-4 rounded-xl border border-slate-800 bg-canvas p-4 sm:flex-row sm:items-center">
           <div className="flex items-center gap-4">
             <span className={`hidden h-12 w-12 shrink-0 rounded-xl bg-gradient-to-br sm:block ${course.accent}`} />
             <div>
@@ -271,7 +271,7 @@ export default function AccountPage({
         <div
           key={badge.id}
           className={`flex items-center gap-3 rounded-xl border p-4 ${
-            badge.unlocked ? 'border-emerald-500/30 bg-emerald-500/10' : 'border-slate-800 bg-[#0B1120] opacity-55'
+            badge.unlocked ? 'border-emerald-500/30 bg-emerald-500/10' : 'border-slate-800 bg-canvas opacity-55'
           }`}
         >
           <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${badge.unlocked ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-500'}`}>
@@ -331,7 +331,7 @@ export default function AccountPage({
                   value={form.displayName}
                   maxLength={40}
                   onChange={(e) => setForm((f) => ({ ...f, displayName: e.target.value }))}
-                  className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#0B1120] px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-slate-700 bg-canvas px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none"
                 />
               </label>
               <label className="block text-xs font-semibold text-slate-300">
@@ -342,7 +342,7 @@ export default function AccountPage({
                   rows={3}
                   placeholder={t('acc.bioPh')}
                   onChange={(e) => setForm((f) => ({ ...f, bio: e.target.value }))}
-                  className="mt-1.5 w-full resize-none rounded-xl border border-slate-700 bg-[#0B1120] px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                  className="mt-1.5 w-full resize-none rounded-xl border border-slate-700 bg-canvas px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
                 />
               </label>
               <label className="block text-xs font-semibold text-slate-300">
@@ -355,7 +355,7 @@ export default function AccountPage({
                     autoCapitalize="none"
                     spellCheck={false}
                     onChange={(e) => setForm((f) => ({ ...f, username: e.target.value.toLowerCase().replace(/\s/g, '') }))}
-                    className="w-full rounded-xl border border-slate-700 bg-[#0B1120] py-2 pl-7 pr-3 text-sm text-white focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-700 bg-canvas py-2 pl-7 pr-3 text-sm text-white focus:border-sky-500 focus:outline-none"
                   />
                 </div>
                 <span className="mt-1 block text-[10px] font-normal text-slate-500">{t('auth.usernameRule')}</span>
@@ -367,7 +367,7 @@ export default function AccountPage({
                   value={form.email}
                   placeholder={t('acc.emailPh')}
                   onChange={(e) => setForm((f) => ({ ...f, email: e.target.value.trim() }))}
-                  className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#0B1120] px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-slate-700 bg-canvas px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
                 />
               </label>
               {formError && <p role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">{formError}</p>}
@@ -532,7 +532,7 @@ export default function AccountPage({
             <Card title={t('acc.ordersTitle')} className="mb-6">
               <div className="space-y-3">
                 {orders.map((o) => (
-                  <div key={o.code} className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-[#0B1120] p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div key={o.code} className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-canvas p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex min-w-0 items-start gap-3">
                       <Receipt className="mt-0.5 h-5 w-5 shrink-0 text-slate-500" />
                       <div className="min-w-0">

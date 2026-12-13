@@ -39,7 +39,7 @@ export default function MarkdownEditor({ value, onChange, minHeight = 420 }) {
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-700 bg-[#0B1120]">
+    <div className="overflow-hidden rounded-2xl border border-slate-700 bg-canvas">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/80 px-2 py-1.5">
         <div className="flex flex-wrap gap-0.5">
           {SNIPPETS.map((s) => (
@@ -48,7 +48,7 @@ export default function MarkdownEditor({ value, onChange, minHeight = 420 }) {
             </button>
           ))}
         </div>
-        <div className="flex rounded-lg bg-[#0B1120] p-0.5 text-[11px] font-bold">
+        <div className="flex rounded-lg bg-canvas p-0.5 text-[11px] font-bold">
           {[
             ['edit', Pencil, 'Soạn'],
             ['split', Columns2, 'Song song'],
@@ -78,7 +78,7 @@ export default function MarkdownEditor({ value, onChange, minHeight = 420 }) {
           />
         )}
         {mode !== 'edit' && (
-          <div className={`overflow-y-auto bg-[#0B1120] px-5 py-2 ${mode === 'split' ? 'hidden lg:block' : ''}`} style={{ maxHeight: Math.max(minHeight, 560) }}>
+          <div className={`overflow-y-auto bg-canvas px-5 py-2 ${mode === 'split' ? 'hidden lg:block' : ''}`} style={{ maxHeight: Math.max(minHeight, 560) }}>
             <Markdown blocks={blocks} />
           </div>
         )}

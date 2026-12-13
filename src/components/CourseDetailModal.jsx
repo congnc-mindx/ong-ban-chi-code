@@ -29,7 +29,7 @@ export default function CourseDetailModal({
 
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/80 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="animate-sheet-up relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-slate-800 bg-[#0F172A] shadow-2xl sm:max-h-[90vh] sm:rounded-3xl">
+      <div className="animate-sheet-up relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-slate-800 bg-surface shadow-2xl sm:max-h-[90vh] sm:rounded-3xl">
         {/* Header gradient */}
         <div className={`relative bg-gradient-to-br ${course.accent} p-6`}>
           <button
@@ -86,7 +86,7 @@ export default function CourseDetailModal({
                 return (
                   <div
                     key={mod.module}
-                    className="overflow-hidden rounded-xl border border-slate-800 bg-[#0B1120]"
+                    className="overflow-hidden rounded-xl border border-slate-800 bg-canvas"
                   >
                     <button
                       onClick={() => setOpenModuleIdx(open ? -1 : idx)}
@@ -117,7 +117,7 @@ export default function CourseDetailModal({
         </div>
 
         {/* Footer CTA */}
-        <div className="flex items-center justify-between gap-3 border-t border-slate-800 bg-[#0B1120] px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pb-4">
+        <div className="flex items-center justify-between gap-3 border-t border-slate-800 bg-canvas px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pb-4">
           <div>
             {course.price === 0 ? (
               <span className="text-xl font-extrabold text-emerald-400">{t('common.free')}</span>

@@ -61,6 +61,71 @@ function runJs(src) {
   return logs;
 }
 
+// ---------- Khối lệnh Scratch ----------
+// Viết trong markdown:  ```scratch
+//   event: khi bấm 🏁
+//   control: lặp lại 10
+//     motion: đi 10 bước        (thụt 2 dấu cách = nằm trong khối trên)
+const SCRATCH_CAT = {
+  event: { bg: '#FFBF00', fg: '#3b2a00', label: { vi: 'Sự kiện', en: 'Events' } },
+  motion: { bg: '#4C97FF', fg: '#fff', label: { vi: 'Chuyển động', en: 'Motion' } },
+  looks: { bg: '#9966FF', fg: '#fff', label: { vi: 'Hiển thị', en: 'Looks' } },
+  sound: { bg: '#CF63CF', fg: '#fff', label: { vi: 'Âm thanh', en: 'Sound' } },
+  control: { bg: '#FFAB19', fg: '#3b2500', label: { vi: 'Điều khiển', en: 'Control' } },
+  sensing: { bg: '#5CB1D6', fg: '#fff', label: { vi: 'Cảm biến', en: 'Sensing' } },
+  operator: { bg: '#59C059', fg: '#fff', label: { vi: 'Các phép toán', en: 'Operators' } },
+  variable: { bg: '#FF8C1A', fg: '#fff', label: { vi: 'Các biến số', en: 'Variables' } },
+  myblock: { bg: '#FF6680', fg: '#fff', label: { vi: 'Khối của tôi', en: 'My Blocks' } },
+  pen: { bg: '#0FBD8C', fg: '#fff', label: { vi: 'Bút vẽ', en: 'Pen' } },
+};
+
+export function ScratchBlocks({ code, title }) {
+  const { pick } = useI18n();
+  const lines = String(code || '')
+    .split('\n')
+    .filter((l) => l.trim())
+    .map((l) => {
+      const indent = Math.floor((l.match(/^ */)[0].length || 0) / 2);
+      const m = l.trim().match(/^(\w+):\s*(.*)$/);
+      const cat = m && SCRATCH_CAT[m[1]] ? m[1] : 'control';
+      const text = m && SCRATCH_CAT[m[1]] ? m[2] : l.trim();
+      return { indent, cat, text, end: text === 'end' || text === 'hết' };
+    });
+  const used = [...new Set(lines.filter((l) => !l.end).map((l) => l.cat))];
+  return (
+    <figure className="keep-dark my-6 overflow-hidden rounded-2xl border border-slate-800 bg-surface">
+      <div className="flex items-center gap-2 border-b border-slate-800 bg-slate-900/60 px-4 py-2.5">
+        <span className="font-mono text-xs text-slate-400">{title || 'Scratch'}</span>
+      </div>
+      <div className="overflow-x-auto bg-[#F9F9F9] p-5">
+        <div className="inline-flex min-w-max flex-col gap-[3px]">
+          {lines.map((l, i) =>
+            l.end ? (
+              <span key={i} style={{ marginLeft: (l.indent) * 20, background: SCRATCH_CAT[lines.slice(0, i).reverse().find((x) => x.indent === l.indent && !x.end)?.cat || 'control'].bg }} className="block h-3 w-24 rounded-b-md" />
+            ) : (
+              <span
+                key={i}
+                style={{ marginLeft: l.indent * 20, background: SCRATCH_CAT[l.cat].bg, color: SCRATCH_CAT[l.cat].fg }}
+                className={`block w-max px-3 py-1.5 text-[13px] font-bold shadow-[inset_0_-2px_0_rgba(0,0,0,0.15)] ${l.cat === 'event' && l.indent === 0 ? 'rounded-t-2xl rounded-b-md pt-2.5' : 'rounded-md'}`}
+              >
+                {l.text}
+              </span>
+            )
+          )}
+        </div>
+      </div>
+      <figcaption className="flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-800 px-4 py-2 text-[11px] text-slate-400">
+        {used.map((c) => (
+          <span key={c} className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-sm" style={{ background: SCRATCH_CAT[c].bg }} />
+            {pick(SCRATCH_CAT[c].label)}
+          </span>
+        ))}
+      </figcaption>
+    </figure>
+  );
+}
+
 export function CodeBlock({ code, lang, title, run, preview }) {
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
@@ -95,7 +160,7 @@ export function CodeBlock({ code, lang, title, run, preview }) {
   };
 
   return (
-    <figure className="not-prose my-6 overflow-hidden rounded-2xl border border-slate-800 bg-[#0B1120] shadow-xl shadow-sky-950/30">
+    <figure className="keep-dark not-prose my-6 overflow-hidden rounded-2xl border border-slate-800 bg-canvas shadow-xl shadow-sky-950/30">
       <div className="flex items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/90 px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-2">
           <span className="h-2.5 w-2.5 rounded-full bg-rose-500/80" />
@@ -166,7 +231,7 @@ export function CodeBlock({ code, lang, title, run, preview }) {
           onChange={(e) => setSrc(e.target.value)}
           spellCheck={false}
           rows={Math.min(18, src.split('\n').length + 1)}
-          className="code-editor block w-full resize-y bg-[#0B1120] p-4 font-mono text-xs leading-6 text-sky-100 focus:outline-none sm:text-[13px]"
+          className="code-editor block w-full resize-y bg-canvas p-4 font-mono text-xs leading-6 text-sky-100 focus:outline-none sm:text-[13px]"
         />
       ) : (
         <pre className="overflow-x-auto p-4 font-mono text-xs leading-6 text-slate-200 sm:text-[13px]">
@@ -189,7 +254,7 @@ export function CodeBlock({ code, lang, title, run, preview }) {
           <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t('md.result')}</p>
           <iframe
             title="preview"
-            sandbox=""
+            sandbox="allow-scripts allow-modals"
             srcDoc={`<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:16px;font-family:system-ui,sans-serif;background:#fff;color:#0f172a;">${src}</body></html>`}
             className="h-52 w-full rounded-xl border border-slate-700 bg-white"
           />
@@ -304,6 +369,7 @@ function Block({ b }) {
         </ol>
       );
     case 'code':
+      if (b.lang === 'scratch') return <ScratchBlocks code={b.code} title={b.title} />;
       return <CodeBlock {...b} />;
     case 'callout':
       return <Callout variant={b.variant} blocks={b.blocks} />;
@@ -342,7 +408,7 @@ function Block({ b }) {
             </thead>
             <tbody>
               {b.rows.map((r, i) => (
-                <tr key={i} className="odd:bg-[#0B1120] even:bg-[#0F172A]">
+                <tr key={i} className="odd:bg-canvas even:bg-surface">
                   {r.map((c, j) => (
                     <td key={j} className="border-b border-slate-800/70 px-4 py-3 align-top text-slate-300">
                       <Inline text={c} />

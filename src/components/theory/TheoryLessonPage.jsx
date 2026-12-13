@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, Circle, Clock, Info, Menu, X, Play, GraduationCap } from 'lucide-react';
-import { THEORY_TRACKS, getTrack, getLesson, findSameConcept } from '../../content/theory';
+import { trackName, THEORY_TRACKS, getTrack, getLesson, findSameConcept } from '../../content/theory';
 import { useI18n } from '../../i18n';
 import { hrefFor, navigate } from '../../router';
 import Markdown from '../content/Markdown';
@@ -13,7 +13,7 @@ export default function TheoryLessonPage({ trackId, lessonSlug, readLessonIds, o
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    if (lesson && track) document.title = `${lesson.title} · ${track.name} · Ông Bạn Chí Code`;
+    if (lesson && track) document.title = `${lesson.title} · ${trackName(track, lang)} · Ông Bạn Chí Code`;
     setMenuOpen(false);
     // Trên điện thoại: cuộn chip ngôn ngữ đang chọn vào giữa thanh
     document.querySelector('[data-track-active="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
@@ -43,13 +43,13 @@ export default function TheoryLessonPage({ trackId, lessonSlug, readLessonIds, o
 
   const LessonList = (
     <div>
-      <div className="mb-4 rounded-2xl border border-slate-800 bg-[#0F172A] p-4">
+      <div className="mb-4 rounded-2xl border border-slate-800 bg-surface p-4">
         <div className="flex items-center gap-3">
           <span className={`flex h-10 w-10 items-center justify-center rounded-xl border font-mono text-sm font-extrabold ${track.badgeColor}`}>
             {track.shortTag}
           </span>
           <div>
-            <p className="text-sm font-extrabold text-white">{track.name}</p>
+            <p className="text-sm font-extrabold text-white">{trackName(track, lang)}</p>
             <p className="text-[11px] text-slate-400">{t('theory.progressOf', { done: doneCount, total: lessons.length })}</p>
           </div>
         </div>
@@ -96,9 +96,9 @@ export default function TheoryLessonPage({ trackId, lessonSlug, readLessonIds, o
       <ReadingProgress />
 
       {/* Thanh chọn ngôn ngữ lập trình */}
-      <div className="border-b border-slate-800/80 bg-[#0F172A]/60">
+      <div className="border-b border-slate-800/80 bg-surface/60">
         <div className="mx-auto flex max-w-7xl items-center gap-3 overflow-x-auto px-4 py-3 sm:px-6 lg:px-8">
-          <a href={hrefFor('theory')} className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-700 bg-[#0B1120] px-3 py-1.5 text-xs font-bold text-slate-300 transition hover:border-sky-500/50 hover:text-white">
+          <a href={hrefFor('theory')} className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-700 bg-canvas px-3 py-1.5 text-xs font-bold text-slate-300 transition hover:border-sky-500/50 hover:text-white">
             <GraduationCap className="h-3.5 w-3.5" />
             {t('nav.theory')}
           </a>
@@ -114,7 +114,7 @@ export default function TheoryLessonPage({ trackId, lessonSlug, readLessonIds, o
                 tr.id === track.id ? tr.badgeColor : 'border-slate-800 text-slate-400 hover:border-slate-600 hover:text-white'
               }`}
             >
-              {tr.name}
+              {trackName(tr, lang)}
             </button>
           ))}
         </div>
@@ -124,7 +124,7 @@ export default function TheoryLessonPage({ trackId, lessonSlug, readLessonIds, o
         {/* Nút mở danh sách bài trên điện thoại */}
         <button
           onClick={() => setMenuOpen((o) => !o)}
-          className="mb-6 flex w-full items-center justify-between rounded-2xl border border-slate-800 bg-[#0F172A] px-4 py-3 text-sm font-bold text-white lg:hidden"
+          className="mb-6 flex w-full items-center justify-between rounded-2xl border border-slate-800 bg-surface px-4 py-3 text-sm font-bold text-white lg:hidden"
         >
           <span className="flex items-center gap-2">
             <Menu className="h-4 w-4 text-sky-400" />
@@ -169,7 +169,7 @@ export default function TheoryLessonPage({ trackId, lessonSlug, readLessonIds, o
             </div>
 
             {/* Đánh dấu đã hiểu + luyện tập */}
-            <div className="mt-12 flex flex-col gap-4 rounded-2xl border border-slate-800 bg-gradient-to-r from-slate-900 via-[#0F172A] to-sky-950/60 p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-12 flex flex-col gap-4 rounded-2xl border border-slate-800 bg-gradient-to-r from-slate-900 via-surface to-sky-950/60 p-6 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-base font-extrabold text-white">{isRead ? t('theory.doneTitle') : t('theory.checkTitle')}</p>
                 <p className="mt-1 text-xs text-slate-400">{t('theory.checkSub')}</p>
@@ -192,7 +192,7 @@ export default function TheoryLessonPage({ trackId, lessonSlug, readLessonIds, o
                     className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-slate-950 transition hover:bg-emerald-400"
                   >
                     <Play className="h-3.5 w-3.5 fill-current" />
-                    {t('theory.practice', { name: track.name })}
+                    {t('theory.practice', { name: trackName(THEORY_TRACKS.find((x) => x.id === track.practiceId) || track, lang) })}
                   </button>
                 )}
               </div>
@@ -201,7 +201,7 @@ export default function TheoryLessonPage({ trackId, lessonSlug, readLessonIds, o
             {/* Bài trước / sau */}
             <nav className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2" aria-label={t('theory.lessonNav')}>
               {prev ? (
-                <a href={hrefFor('theory', track.id, prev.slug)} className="group rounded-2xl border border-slate-800 bg-[#0F172A] p-4 transition hover:border-sky-500/40">
+                <a href={hrefFor('theory', track.id, prev.slug)} className="group rounded-2xl border border-slate-800 bg-surface p-4 transition hover:border-sky-500/40">
                   <span className="flex items-center gap-1 text-[11px] font-semibold text-slate-500">
                     <ArrowLeft className="h-3.5 w-3.5" /> {t('theory.prev')}
                   </span>
@@ -211,7 +211,7 @@ export default function TheoryLessonPage({ trackId, lessonSlug, readLessonIds, o
                 <span />
               )}
               {next ? (
-                <a href={hrefFor('theory', track.id, next.slug)} className="group rounded-2xl border border-slate-800 bg-[#0F172A] p-4 text-right transition hover:border-sky-500/40">
+                <a href={hrefFor('theory', track.id, next.slug)} className="group rounded-2xl border border-slate-800 bg-surface p-4 text-right transition hover:border-sky-500/40">
                   <span className="flex items-center justify-end gap-1 text-[11px] font-semibold text-slate-500">
                     {t('theory.next')} <ArrowRight className="h-3.5 w-3.5" />
                   </span>

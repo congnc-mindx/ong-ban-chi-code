@@ -22,6 +22,7 @@ import { ADMIN_EMAIL } from './cms/api';
 import { useI18n } from './i18n';
 import { useLearner } from './store/useLearner';
 import MobileTabBar from './components/MobileTabBar';
+import FeedbackModal from './components/FeedbackModal';
 
 // Trang quản trị tải riêng (người xem thường không phải tải phần này)
 const AdminPage = lazy(() => import('./admin/AdminPage'));
@@ -46,6 +47,7 @@ export default function App() {
   const [detailCourse, setDetailCourse] = useState(null);
   const [designSystemOpen, setDesignSystemOpen] = useState(false);
   const [toast, setToast] = useState(null);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const openLogin = () => setAuthMode('login');
 
   // Mỗi trang có đường dẫn riêng (#/blog/..., #/ly-thuyet/...), nút Back hoạt động bình thường.
@@ -133,6 +135,11 @@ export default function App() {
     if (justLoggedIn || activePage === 'account') navigate('admin');
   }, [learner.authReady, user, isAdmin, activePage]);
 
+  // Tài khoản bị quản trị khóa: đã tự đăng xuất, báo cho người dùng
+  useEffect(() => {
+    if (learner.lockedNotice) showToast(t('toast.locked'));
+  }, [learner.lockedNotice]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const fallback = <div className="min-h-[60vh]" aria-busy="true" />;
 
   const authModal = (
@@ -150,7 +157,7 @@ export default function App() {
   // Trang quản trị: giao diện riêng toàn màn hình, không header/footer của website
   if (activePage === 'admin')
     return (
-      <div className="min-h-[100dvh] bg-[#0B1120] text-slate-100">
+      <div className="min-h-[100dvh] bg-canvas text-slate-100">
         <Suspense fallback={fallback}>
           <AdminPage tab={route.params[0] || ''} user={user} authReady={learner.authReady} onOpenAuth={openLogin} onLogout={handleLogout} />
         </Suspense>
@@ -159,7 +166,7 @@ export default function App() {
     );
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0B1120] pb-[calc(4rem+env(safe-area-inset-bottom))] text-slate-100 md:pb-0">
+    <div className="flex min-h-screen flex-col bg-canvas pb-[calc(4rem+env(safe-area-inset-bottom))] text-slate-100 md:pb-0">
       <Navbar
         activePage={activePage}
         user={user}
@@ -168,6 +175,7 @@ export default function App() {
         onOpenAuth={openLogin}
         onLogout={handleLogout}
         isAdmin={isAdmin}
+        onOpenFeedback={() => setFeedbackOpen(true)}
         cartCount={cartIds.length}
         onOpenCart={() => setCartOpen(true)}
         xp={xp}
@@ -247,6 +255,7 @@ export default function App() {
       </main>
 
       <Footer
+        onOpenFeedback={() => setFeedbackOpen(true)}
         onNavigate={handleNavigate}
         onOpenLegal={handleOpenLegal}
         onOpenDesignSystem={() => setDesignSystemOpen(true)}
@@ -277,11 +286,13 @@ export default function App() {
         onOpenLegal={handleOpenLegal}
       />
 
+      <FeedbackModal open={feedbackOpen} onClose={() => setFeedbackOpen(false)} user={user} />
+
       <DesignSystemModal isOpen={designSystemOpen} onClose={() => setDesignSystemOpen(false)} />
 
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-4 right-4 z-[60] rounded-2xl text-center md:bottom-5 md:left-auto md:right-5 md:text-left border border-sky-500/40 bg-[#0F172A] px-5 py-3 text-xs font-bold text-sky-200 shadow-2xl shadow-sky-950/80">
+        <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-4 right-4 z-[60] rounded-2xl text-center md:bottom-5 md:left-auto md:right-5 md:text-left border border-sky-500/40 bg-surface px-5 py-3 text-xs font-bold text-sky-200 shadow-2xl shadow-sky-950/80">
           {toast}
         </div>
       )}

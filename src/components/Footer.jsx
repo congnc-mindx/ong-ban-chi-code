@@ -1,3 +1,4 @@
+import { MailHeartIcon } from './FeedbackModal';
 import React from 'react';
 import { Palette, Mail, Phone, MapPin, Clock, MessageCircle, ArrowUpRight } from 'lucide-react';
 import { OWNER, LEGAL_DOCS, ownerRows } from '../data/legal';
@@ -19,14 +20,14 @@ const base = import.meta.env.BASE_URL;
 // Chân trang theo yêu cầu công khai thông tin của Luật Thương mại điện tử 2025
 // và Nghị định 248/2026/NĐ-CP: thông tin chủ sở hữu, liên hệ, đường dẫn tới các
 // chính sách, biểu tượng đã thông báo Bộ Công Thương.
-export default function Footer({ onOpenLegal, onOpenDesignSystem }) {
+export default function Footer({ onOpenLegal, onOpenDesignSystem, onOpenFeedback }) {
   const { t } = useI18n();
   const year = new Date().getFullYear();
   const socials = SOCIALS.filter((s) => OWNER[s.id]);
   const link = 'text-left text-slate-400 transition hover:text-white';
 
   return (
-    <footer className="border-t border-slate-800/80 bg-[#0B1120] text-xs text-slate-400">
+    <footer className="border-t border-slate-800/80 bg-canvas text-xs text-slate-400">
       {/* Theo dõi kênh: YouTube, TikTok, Facebook */}
       {socials.length > 0 && (
         <div className="border-b border-slate-800/80">
@@ -42,7 +43,7 @@ export default function Footer({ onOpenLegal, onOpenDesignSystem }) {
                   href={OWNER[id]}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`group flex items-center gap-3 rounded-2xl border border-slate-800 bg-[#0F172A] px-4 py-3 transition ${tone}`}
+                  className={`group flex items-center gap-3 rounded-2xl border border-slate-800 bg-surface px-4 py-3 transition ${tone}`}
                 >
                   <span className="ic flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
                     <Icon className="h-[18px] w-[18px]" />
@@ -114,6 +115,11 @@ export default function Footer({ onOpenLegal, onOpenDesignSystem }) {
             </li>
             <li className="flex gap-2"><Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-400" />
               {OWNER.email ? <a href={`mailto:${OWNER.email}`} className="break-all hover:text-white">{OWNER.email}</a> : <Value />}
+            </li>
+            <li>
+              <button onClick={onOpenFeedback} className="flex gap-2 text-left font-semibold text-pink-400 hover:text-pink-300">
+                <MailHeartIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {t('nav.feedback')}
+              </button>
             </li>
             {OWNER.supportHours && <li className="flex gap-2"><Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-400" />{OWNER.supportHours}</li>}
           </ul>

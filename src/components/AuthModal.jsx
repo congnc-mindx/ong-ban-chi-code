@@ -26,7 +26,7 @@ function GoogleIcon() {
 }
 
 const inputCls =
-  'w-full rounded-xl border border-slate-700 bg-[#0B1120] px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20';
+  'w-full rounded-xl border border-slate-700 bg-canvas px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20';
 
 // mode: 'login' | 'register' | null (đóng). Mặc định mở tab Đăng nhập.
 export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOpenLegal, onLocalLogin, isCloud }) {
@@ -157,7 +157,7 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
       aria-label={view === 'register' ? t('auth.register') : t('auth.login')}
     >
       {/* Chiều cao cố định để chuyển tab không bị nhảy */}
-      <div className="animate-sheet-up relative grid h-[min(620px,92dvh)] w-full grid-cols-1 overflow-hidden rounded-t-3xl border border-slate-800 bg-[#0F172A] shadow-2xl sm:h-[min(560px,92dvh)] sm:max-w-[46rem] sm:rounded-3xl md:grid-cols-[17rem_1fr]">
+      <div className="animate-sheet-up relative grid h-[min(620px,92dvh)] w-full grid-cols-1 overflow-hidden rounded-t-3xl border border-slate-800 bg-surface shadow-2xl sm:h-[min(560px,92dvh)] sm:max-w-[46rem] sm:rounded-3xl md:grid-cols-[17rem_1fr]">
         <button
           onClick={onClose}
           className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900/80 text-slate-400 hover:text-white"
@@ -167,7 +167,7 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
         </button>
 
         {/* Bảng thương hiệu (máy tính) */}
-        <div className="relative hidden flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-sky-600 via-blue-700 to-[#111C3A] p-7 text-center md:flex">
+        <div className="relative hidden flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-sky-600 via-blue-700 to-navy p-7 text-center md:flex">
           <div className="pointer-events-none absolute -top-16 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full bg-sky-300/30 blur-3xl" />
           <img src={`${base}avatar.png`} alt="Ông Bạn Chí Code" className="relative h-32 w-32 rounded-[2rem] shadow-2xl ring-4 ring-white/15" />
           <p className="relative mt-5 text-lg font-extrabold leading-snug text-white">Ông Bạn Chí Code</p>
@@ -205,7 +205,7 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
                   <p className="text-[11px] italic text-slate-400">{t('auth.slogan')}</p>
                 </div>
               </div>
-              <div className="grid grid-cols-2 rounded-xl border border-slate-800 bg-[#0B1120] p-1 text-xs font-bold sm:text-[13px]">
+              <div className="grid grid-cols-2 rounded-xl border border-slate-800 bg-canvas p-1 text-xs font-bold sm:text-[13px]">
                 {[
                   ['login', t('auth.login')],
                   ['register', t('auth.register')],

@@ -25,7 +25,7 @@ export default function DesignSystemModal({ isOpen, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
-      <div className="relative max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-800 bg-[#0F172A] p-6 shadow-2xl">
+      <div className="relative max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-800 bg-surface p-6 shadow-2xl">
         <button
           onClick={onClose}
           aria-label={t('common.close')}
@@ -49,7 +49,7 @@ export default function DesignSystemModal({ isOpen, onClose }) {
             <button
               key={c.hex}
               onClick={() => copyHex(c.hex)}
-              className="rounded-2xl border border-slate-800 bg-[#0B1120] p-3 text-left transition hover:border-sky-500/40"
+              className="rounded-2xl border border-slate-800 bg-canvas p-3 text-left transition hover:border-sky-500/40"
             >
               <div
                 className="h-12 w-full rounded-xl border border-white/10"
@@ -69,7 +69,7 @@ export default function DesignSystemModal({ isOpen, onClose }) {
           ))}
         </div>
 
-        <div className="mt-6 rounded-2xl border border-slate-800 bg-[#0B1120] p-4">
+        <div className="mt-6 rounded-2xl border border-slate-800 bg-canvas p-4">
           <p className="text-xs font-bold text-slate-300">{t('ds.typo')}</p>
           <p className="mt-2 text-lg font-extrabold text-white">
             Be Vietnam Pro — Tiêu đề & Văn bản tiếng Việt rõ dấu

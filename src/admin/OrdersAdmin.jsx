@@ -50,7 +50,7 @@ export default function OrdersAdmin({ onCount }) {
           ['Tổng đơn', (orders || []).length, 'text-white'],
           ['Doanh thu đã nhận', money(revenue), 'text-sky-300'],
         ].map(([label, v, cls]) => (
-          <div key={label} className="rounded-2xl border border-slate-800 bg-[#0F172A] p-4">
+          <div key={label} className="rounded-2xl border border-slate-800 bg-surface p-4">
             <p className="text-[11px] text-slate-500">{label}</p>
             <p className={`mt-1 text-xl font-extrabold ${cls}`}>{v}</p>
           </div>
@@ -61,7 +61,7 @@ export default function OrdersAdmin({ onCount }) {
         title="Đơn hàng"
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex rounded-xl border border-slate-800 bg-[#0B1120] p-1 text-xs font-bold">
+            <div className="flex rounded-xl border border-slate-800 bg-canvas p-1 text-xs font-bold">
               {[
                 ['pending', 'Chờ xác nhận'],
                 ['paid', 'Đã thanh toán'],
@@ -91,7 +91,7 @@ export default function OrdersAdmin({ onCount }) {
             {shown.map((o) => {
               const st = STATUS[o.status] || STATUS.pending;
               return (
-                <div key={o.code} className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-[#0B1120] p-4 lg:flex-row lg:items-center lg:justify-between">
+                <div key={o.code} className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-canvas p-4 lg:flex-row lg:items-center lg:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <button onClick={() => navigator.clipboard?.writeText(o.code)} className="inline-flex items-center gap-1 font-mono text-sm font-bold text-white hover:text-sky-300" title="Sao chép mã">

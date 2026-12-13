@@ -37,17 +37,18 @@ service cloud.firestore {
     // sau khi xác nhận chuyển khoản — trình duyệt không tự mở khóa được.
     match /users/{uid} {
       allow read: if isMe(uid) || isAdmin();
-      // Quản trị mở khóa khóa học khi xác nhận đơn
+      // Quản trị: mở/thu hồi khóa học, khóa/mở tài khoản
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ownedCourseIds']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ownedCourseIds', 'locked', 'lockReason']);
       allow create: if isAdmin()
-        && request.resource.data.keys().hasOnly(['ownedCourseIds']);
+        && request.resource.data.keys().hasOnly(['ownedCourseIds', 'locked', 'lockReason']);
       allow create: if isMe(uid)
         && request.resource.data.keys().hasOnly([
           'username', 'displayName', 'bio', 'email', 'xp', 'streak', 'lastActive',
           'activity', 'solvedIds', 'readLessonIds', 'updatedAt'
         ]);
       allow update: if isMe(uid)
+        && !resource.data.get('locked', false)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'displayName', 'bio', 'email', 'xp', 'streak', 'lastActive',
           'activity', 'solvedIds', 'readLessonIds', 'updatedAt', 'username'
@@ -82,9 +83,26 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paidAt']);
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
+        && (!exists(/databases/$(database)/documents/users/$(request.auth.uid))
+            || !get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('locked', false))
         && request.resource.data.status == 'pending'
         && request.resource.data.keys().hasOnly(['code', 'uid', 'email', 'username', 'items', 'amount', 'status', 'createdAt']);
       allow delete: if false;
+    }
+
+    // Góp ý: ai cũng gửi được (kể cả khách), chỉ quản trị đọc / đánh dấu / xóa
+    match /feedback/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['kind', 'message', 'email', 'page', 'uid', 'username', 'status', 'createdAt'])
+        && request.resource.data.kind in ['idea', 'bug', 'love']
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 5
+        && request.resource.data.message.size() <= 2000
+        && request.resource.data.email is string && request.resource.data.email.size() <= 120
+        && request.resource.data.status == 'new'
+        && (request.resource.data.uid == '' || (signedIn() && request.resource.data.uid == request.auth.uid));
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
     }
   }
 }

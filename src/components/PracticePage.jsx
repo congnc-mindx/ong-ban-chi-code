@@ -95,7 +95,7 @@ export default function PracticePage({
               <div
                 key={lang.id}
                 onClick={() => onSelectLanguage(lang.id)}
-                className={`group flex cursor-pointer flex-col justify-between rounded-2xl border border-slate-800 bg-[#0F172A] p-6 transition duration-200 hover:-translate-y-1 ${lang.glowColor}`}
+                className={`group flex cursor-pointer flex-col justify-between rounded-2xl border border-slate-800 bg-surface p-6 transition duration-200 hover:-translate-y-1 ${lang.glowColor}`}
               >
                 <div>
                   <TrackHeader id={lang.id} shortTag={lang.shortTag} name={lang.name} badgeColor={lang.badgeColor} size="lg" as="h2" />
@@ -167,11 +167,11 @@ export default function PracticePage({
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6">
       {/* IDE Top Toolbar */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-[#0F172A] px-3 py-3 sm:px-4 lg:mb-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-surface px-3 py-3 sm:px-4 lg:mb-4">
         <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={() => onSelectLanguage(null)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-[#0B1120] px-3 py-1.5 text-xs font-bold text-slate-300 transition hover:border-sky-500/50 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-canvas px-3 py-1.5 text-xs font-bold text-slate-300 transition hover:border-sky-500/50 hover:text-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             {t('practice.changeLang')}
@@ -229,8 +229,8 @@ export default function PracticePage({
 
       {/* Cấp độ + danh sách bài (khi bài tập có chia level) */}
       {levels.length > 0 && (
-        <div className="mb-3 rounded-2xl border border-slate-800 bg-[#0F172A] p-2 sm:p-3 lg:mb-4">
-          <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#0B1120] p-1 sm:inline-grid sm:w-auto">
+        <div className="mb-3 rounded-2xl border border-slate-800 bg-surface p-2 sm:p-3 lg:mb-4">
+          <div className="grid grid-cols-3 gap-1 rounded-xl bg-canvas p-1 sm:inline-grid sm:w-auto">
             {levels.map((lv) => {
               const list = allEx.filter((e) => e.level === lv);
               const done = list.filter((e) => solvedIds.includes(e.id)).length;
@@ -271,8 +271,8 @@ export default function PracticePage({
       )}
 
       {/* Điện thoại: chuyển giữa 3 khung + nút chạy luôn trong tầm tay */}
-      <div className="sticky top-16 z-20 -mx-4 mb-4 flex items-center gap-2 border-b border-slate-800 bg-[#0B1120]/95 px-4 py-2.5 backdrop-blur sm:-mx-6 sm:px-6 lg:hidden">
-        <div className="grid flex-1 grid-cols-3 rounded-xl border border-slate-800 bg-[#0F172A] p-1 text-xs font-bold">
+      <div className="sticky top-16 z-20 -mx-4 mb-4 flex items-center gap-2 border-b border-slate-800 bg-canvas/95 px-4 py-2.5 backdrop-blur sm:-mx-6 sm:px-6 lg:hidden">
+        <div className="grid flex-1 grid-cols-3 rounded-xl border border-slate-800 bg-surface p-1 text-xs font-bold">
           {[
             ['task', t('practice.paneTask')],
             ['code', t('practice.paneCode')],
@@ -315,7 +315,7 @@ export default function PracticePage({
       {/* 3-Pane IDE Workspace */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Pane 1: Đề bài & Gợi ý từng bước */}
-        <div className={`${mobilePane === 'task' ? 'flex' : 'hidden'} flex-col rounded-2xl border border-slate-800 bg-[#0F172A] p-5 lg:col-span-4 lg:flex lg:min-h-[600px]`}>
+        <div className={`${mobilePane === 'task' ? 'flex' : 'hidden'} flex-col rounded-2xl border border-slate-800 bg-surface p-5 lg:col-span-4 lg:flex lg:min-h-[600px]`}>
           <div className="flex items-center justify-between gap-2">
             <span className="rounded-md bg-sky-500/15 px-2.5 py-0.5 text-xs font-bold text-sky-300">
               {exercise.difficulty}
@@ -348,7 +348,7 @@ export default function PracticePage({
             {exercise.examples.map((ex, i) => (
               <div
                 key={i}
-                className="rounded-xl border border-slate-800 bg-[#0B1120] p-3 font-mono text-xs"
+                className="rounded-xl border border-slate-800 bg-canvas p-3 font-mono text-xs"
               >
                 <p className="text-slate-400">
                   Input: <span className="text-sky-300">{ex.input}</span>
@@ -400,8 +400,8 @@ export default function PracticePage({
         </div>
 
         {/* Pane 2: Trình soạn thảo Code */}
-        <div className={`${mobilePane === 'code' ? 'flex' : 'hidden'} min-h-[60vh] flex-col overflow-hidden rounded-2xl border border-slate-800 bg-[#0B1120] lg:col-span-5 lg:flex lg:min-h-[600px]`}>
-          <div className="flex items-center justify-between border-b border-slate-800 bg-[#0F172A] px-4 py-2.5">
+        <div className={`${mobilePane === 'code' ? 'flex' : 'hidden'} keep-dark min-h-[60vh] flex-col overflow-hidden rounded-2xl border border-slate-800 bg-canvas lg:col-span-5 lg:flex lg:min-h-[600px]`}>
+          <div className="flex items-center justify-between border-b border-slate-800 bg-surface px-4 py-2.5">
             <span className="font-mono text-xs font-semibold text-slate-300">
               main.{activeLanguage.id === 'javascript' ? 'js' : activeLanguage.id === 'python' ? 'py' : activeLanguage.id === 'htmlcss' ? 'html' : activeLanguage.id}
             </span>
@@ -412,7 +412,7 @@ export default function PracticePage({
 
           <div className="relative flex flex-1">
             {/* Line numbers */}
-            <div className="select-none border-r border-slate-800/80 bg-[#0B1120] px-3 py-4 text-right font-mono text-xs leading-6 text-slate-600">
+            <div className="select-none border-r border-slate-800/80 bg-canvas px-3 py-4 text-right font-mono text-xs leading-6 text-slate-600">
               {code.split('\n').map((_, idx) => (
                 <div key={idx}>{idx + 1}</div>
               ))}
@@ -427,7 +427,7 @@ export default function PracticePage({
         </div>
 
         {/* Pane 3: Kết quả Test Cases / Live HTML Preview */}
-        <div className={`${mobilePane === 'result' ? 'flex' : 'hidden'} min-h-[50vh] flex-col overflow-hidden rounded-2xl border border-slate-800 bg-[#0F172A] lg:col-span-3 lg:flex lg:min-h-[600px]`}>
+        <div className={`${mobilePane === 'result' ? 'flex' : 'hidden'} min-h-[50vh] flex-col overflow-hidden rounded-2xl border border-slate-800 bg-surface lg:col-span-3 lg:flex lg:min-h-[600px]`}>
           <div className="flex items-center justify-between border-b border-slate-800 px-3 py-2">
             <div className="flex gap-1">
               <button
@@ -473,7 +473,7 @@ export default function PracticePage({
                   title="HTML Live Preview"
                   sandbox=""
                   srcDoc={`<!doctype html><html><body style="margin:16px;font-family:sans-serif;background:#0b1120;color:#fff;">${code}</body></html>`}
-                  className="min-h-[300px] w-full flex-1 rounded-xl border border-slate-700 bg-[#0B1120]"
+                  className="min-h-[300px] w-full flex-1 rounded-xl border border-slate-700 bg-canvas"
                 />
               </div>
             ) : running ? (
@@ -532,7 +532,7 @@ export default function PracticePage({
                     {testOutput.results.map((r, i) => (
                       <div
                         key={i}
-                        className="rounded-xl border border-slate-800 bg-[#0B1120] p-3 text-xs"
+                        className="rounded-xl border border-slate-800 bg-canvas p-3 text-xs"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-semibold text-slate-200">

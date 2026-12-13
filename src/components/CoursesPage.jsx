@@ -48,7 +48,7 @@ export default function CoursesPage({
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       {/* Header Banner */}
-      <div className="rounded-3xl border border-slate-800 bg-gradient-to-br from-[#0F172A] to-slate-900 p-6 sm:p-10">
+      <div className="rounded-3xl border border-slate-800 bg-gradient-to-br from-surface to-slate-900 p-6 sm:p-10">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-500/15 px-3 py-1 text-xs font-bold text-sky-300">
@@ -71,7 +71,7 @@ export default function CoursesPage({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('courses.search')}
-              className="w-full rounded-xl border border-slate-700 bg-[#0B1120] py-2.5 pl-10 pr-4 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+              className="w-full rounded-xl border border-slate-700 bg-canvas py-2.5 pl-10 pr-4 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
             />
           </div>
         </div>
@@ -86,7 +86,7 @@ export default function CoursesPage({
                 className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                   category === cat
                     ? 'bg-sky-500 text-slate-950'
-                    : 'border border-slate-800 bg-[#0B1120] text-slate-300 hover:border-slate-700 hover:text-white'
+                    : 'border border-slate-800 bg-canvas text-slate-300 hover:border-slate-700 hover:text-white'
                 }`}
               >
                 {locCategory(cat, lang)}
@@ -94,7 +94,7 @@ export default function CoursesPage({
             ))}
           </div>
 
-          <div className="flex rounded-xl border border-slate-800 bg-[#0B1120] p-1 text-xs font-semibold">
+          <div className="flex rounded-xl border border-slate-800 bg-canvas p-1 text-xs font-semibold">
             {[
               { id: 'all', label: t('courses.all') },
               { id: 'free', label: t('common.free') },
@@ -118,7 +118,7 @@ export default function CoursesPage({
 
       {/* Course Grid */}
       {filtered.length === 0 ? (
-        <div className="mt-12 rounded-2xl border border-slate-800 bg-[#0F172A] py-16 text-center">
+        <div className="mt-12 rounded-2xl border border-slate-800 bg-surface py-16 text-center">
           <p className="text-base font-bold text-white">{t('courses.emptyTitle')}</p>
           <p className="mt-1 text-sm text-slate-400">
             {t('courses.emptySub')}
@@ -133,7 +133,7 @@ export default function CoursesPage({
             return (
               <div
                 key={course.id}
-                className="flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-[#0F172A] transition duration-200 hover:-translate-y-1 hover:border-sky-500/40"
+                className="flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-surface transition duration-200 hover:-translate-y-1 hover:border-sky-500/40"
               >
                 {/* Cover */}
                 <div

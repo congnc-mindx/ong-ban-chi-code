@@ -23,7 +23,7 @@ export function Toc({ headings }) {
 
   if (!headings.length) return null;
   return (
-    <nav aria-label={t('md.toc')} className="rounded-2xl border border-slate-800 bg-[#0F172A] p-4">
+    <nav aria-label={t('md.toc')} className="rounded-2xl border border-slate-800 bg-surface p-4">
       <p className="mb-3 flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
         <ListTree className="h-3.5 w-3.5 text-sky-400" />
         {t('md.toc')}

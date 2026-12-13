@@ -31,7 +31,7 @@ export default function Testimonials() {
 
       <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         {items.map((it, i) => (
-          <figure key={i} className="relative flex flex-col justify-between rounded-2xl border border-slate-800 bg-[#0F172A] p-6">
+          <figure key={i} className="relative flex flex-col justify-between rounded-2xl border border-slate-800 bg-surface p-6">
             <Quote className="absolute right-5 top-5 h-8 w-8 text-sky-500/15" />
             <div>
               {it.rating > 0 && (

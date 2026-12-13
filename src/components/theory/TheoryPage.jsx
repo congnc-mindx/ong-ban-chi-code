@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { GraduationCap, ArrowRight, BookOpen, Clock, CheckCircle2, Shuffle, Lightbulb, Code2, Repeat } from 'lucide-react';
-import { THEORY_TRACKS, getTrackLessons } from '../../content/theory';
+import { trackName, THEORY_TRACKS, getTrackLessons } from '../../content/theory';
 import { COMPARE, COMPARE_LANGS } from '../../content/compare';
 import { useI18n } from '../../i18n';
 import { hrefFor } from '../../router';
@@ -20,9 +20,9 @@ export default function TheoryPage({ readLessonIds }) {
         <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_auto] lg:px-8 lg:py-20">
           {/* Ảnh thương hiệu + câu khẩu hiệu */}
           <div className="order-last hidden flex-col items-center lg:flex">
-            <div className="relative rounded-2xl border border-slate-700 bg-[#0F172A] px-4 py-3 text-sm font-semibold text-slate-200 shadow-xl">
+            <div className="relative rounded-2xl border border-slate-700 bg-surface px-4 py-3 text-sm font-semibold text-slate-200 shadow-xl">
               {t('auth.slogan')}
-              <span className="absolute -bottom-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 border-b border-r border-slate-700 bg-[#0F172A]" />
+              <span className="absolute -bottom-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 border-b border-r border-slate-700 bg-surface" />
             </div>
             <img src={`${import.meta.env.BASE_URL}avatar.png`} alt="Ông Bạn Chí Code" className="mt-5 h-48 w-48 rounded-[2.5rem] border border-slate-700 shadow-glow" />
           </div>
@@ -47,7 +47,7 @@ export default function TheoryPage({ readLessonIds }) {
               { icon: Code2, title: t('theory.how2'), desc: t('theory.how2Desc') },
               { icon: Repeat, title: t('theory.how3'), desc: t('theory.how3Desc') },
             ].map(({ icon: Icon, title, desc }, i) => (
-              <div key={title} className="flex gap-3 rounded-2xl border border-slate-800 bg-[#0F172A]/80 p-4 backdrop-blur">
+              <div key={title} className="flex gap-3 rounded-2xl border border-slate-800 bg-surface/80 p-4 backdrop-blur">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400">
                   <Icon className="h-4 w-4" />
                 </span>
@@ -80,13 +80,13 @@ export default function TheoryPage({ readLessonIds }) {
             return (
               <div
                 key={track.id}
-                className={`group flex flex-col justify-between rounded-2xl border border-slate-800 bg-[#0F172A] p-6 transition duration-200 hover:-translate-y-1 ${track.glowColor}`}
+                className={`group flex flex-col justify-between rounded-2xl border border-slate-800 bg-surface p-6 transition duration-200 hover:-translate-y-1 ${track.glowColor}`}
               >
                 <div>
                   <TrackHeader
                     id={track.id}
                     shortTag={track.shortTag}
-                    name={track.name}
+                    name={trackName(track, lang)}
                     badgeColor={track.badgeColor}
                     size="lg"
                     right={done === lessons.length && lessons.length > 0 ? <CheckCircle2 className="h-5 w-5 text-emerald-400" aria-label={t('theory.completed')} /> : null}
@@ -124,7 +124,7 @@ export default function TheoryPage({ readLessonIds }) {
                     href={next ? hrefFor('theory', track.id, next.slug) : hrefFor('theory', track.id)}
                     className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-800 py-2.5 text-xs font-bold text-white transition group-hover:bg-sky-500 group-hover:text-slate-950"
                   >
-                    {done > 0 && done < lessons.length ? t('theory.continue') : t('theory.start', { name: track.name })}
+                    {done > 0 && done < lessons.length ? t('theory.continue') : t('theory.start', { name: trackName(track, lang) })}
                     <ArrowRight className="h-4 w-4" />
                   </a>
                 </div>
@@ -135,7 +135,7 @@ export default function TheoryPage({ readLessonIds }) {
       </section>
 
       {/* COMPARE */}
-      <section className="border-y border-slate-800/80 bg-[#0F172A]/60 py-16">
+      <section className="border-y border-slate-800/80 bg-surface/60 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
@@ -156,7 +156,7 @@ export default function TheoryPage({ readLessonIds }) {
                 aria-selected={c.id === conceptId}
                 onClick={() => setConceptId(c.id)}
                 className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
-                  c.id === conceptId ? 'bg-sky-500 text-slate-950' : 'border border-slate-800 bg-[#0B1120] text-slate-300 hover:border-slate-700 hover:text-white'
+                  c.id === conceptId ? 'bg-sky-500 text-slate-950' : 'border border-slate-800 bg-canvas text-slate-300 hover:border-slate-700 hover:text-white'
                 }`}
               >
                 {pick(c.label)}

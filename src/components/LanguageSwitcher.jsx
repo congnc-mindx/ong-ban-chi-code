@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Globe, Check, ChevronDown } from 'lucide-react';
+import { Check } from 'lucide-react';
+import Flag from './Flag';
 import { LOCALES, useI18n } from '../i18n';
 
 // Nút đổi ngôn ngữ giao diện (VI / EN). Mặc định theo ngôn ngữ trình duyệt.
@@ -25,7 +26,7 @@ export default function LanguageSwitcher({ compact = false }) {
 
   if (compact) {
     return (
-      <div className="flex rounded-xl border border-slate-800 bg-[#0B1120] p-1 text-xs font-bold" role="group" aria-label={t('lang.label')}>
+      <div className="flex rounded-xl border border-slate-800 bg-canvas p-1 text-xs font-bold" role="group" aria-label={t('lang.label')}>
         {LOCALES.map((l) => (
           <button
             key={l.id}
@@ -35,7 +36,7 @@ export default function LanguageSwitcher({ compact = false }) {
               lang === l.id ? 'bg-sky-500 text-slate-950' : 'text-slate-400 hover:text-white'
             }`}
           >
-            <span aria-hidden>{l.flag}</span>
+            <Flag code={l.id} className="h-4 w-4" />
             {l.label}
           </button>
         ))}
@@ -43,6 +44,7 @@ export default function LanguageSwitcher({ compact = false }) {
     );
   }
 
+  // Gọn nhẹ: chỉ một lá cờ tròn, bấm mở danh sách ngôn ngữ
   return (
     <div ref={ref} className="relative">
       <button
@@ -50,19 +52,17 @@ export default function LanguageSwitcher({ compact = false }) {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={t('lang.label')}
-        title={t('lang.label')}
-        className="flex h-10 min-w-[2.5rem] items-center justify-center gap-1 rounded-xl border border-slate-800 bg-slate-900/80 px-2 text-xs sm:gap-1.5 sm:px-2.5 font-bold text-slate-300 transition hover:border-sky-500/40 hover:text-white"
+        title={`${t('lang.label')}: ${current.label}`}
+        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-2 sm:h-9 sm:w-9 transition hover:scale-105 ${open ? 'ring-sky-500/60' : 'ring-transparent hover:ring-slate-700'}`}
       >
-        <Globe className="hidden h-4 w-4 sm:block" />
-        {current.short}
-        <ChevronDown className={`hidden h-3 w-3 transition-transform sm:block ${open ? 'rotate-180' : ''}`} />
+        <Flag code={current.id} className="h-7 w-7 sm:h-8 sm:w-8" />
       </button>
       {open && (
         <ul
           role="listbox"
-          className="absolute right-0 top-12 z-50 w-48 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-800 bg-[#0F172A] p-1.5 shadow-2xl shadow-sky-950/60"
+          className="absolute right-0 top-12 z-50 w-48 max-w-[calc(100vw-2rem)] origin-top-right animate-[pop_.15s_ease-out] overflow-hidden rounded-2xl border border-slate-800 bg-surface p-1.5 shadow-2xl shadow-sky-950/40"
         >
-          {LOCALES.map((l) => (
+          {[...LOCALES].sort((a, b) => a.label.localeCompare(b.label)).map((l) => (
             <li key={l.id}>
               <button
                 role="option"
@@ -71,21 +71,16 @@ export default function LanguageSwitcher({ compact = false }) {
                   setLang(l.id);
                   setOpen(false);
                 }}
-                className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition ${
-                  lang === l.id ? 'bg-sky-500/15 text-sky-300' : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition ${
+                  lang === l.id ? 'bg-sky-500/10 text-white' : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'
                 }`}
               >
-                <span className="flex items-center gap-2">
-                  <span aria-hidden>{l.flag}</span>
-                  {l.label}
-                </span>
-                {lang === l.id && <Check className="h-3.5 w-3.5" />}
+                <Flag code={l.id} className="h-7 w-7" />
+                <span className="flex-1">{l.label}</span>
+                {lang === l.id && <Check className="h-4 w-4 text-sky-400" />}
               </button>
             </li>
           ))}
-          <li className="mt-1 border-t border-slate-800 px-3 pb-1 pt-2 text-[10px] leading-relaxed text-slate-500">
-            {t('lang.autoNote')}
-          </li>
         </ul>
       )}
     </div>

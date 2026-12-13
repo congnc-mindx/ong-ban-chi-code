@@ -10,7 +10,7 @@ export function Value({ v }) {
 
 export function OwnerTable() {
   return (
-    <dl className="grid grid-cols-1 gap-x-6 gap-y-3 rounded-2xl border border-slate-800 bg-[#0B1120] p-5 text-sm sm:grid-cols-[200px_1fr]">
+    <dl className="grid grid-cols-1 gap-x-6 gap-y-3 rounded-2xl border border-slate-800 bg-canvas p-5 text-sm sm:grid-cols-[200px_1fr]">
       {ownerRows().map(([k, v]) => (
         <React.Fragment key={k}>
           <dt className="font-semibold text-slate-400">{k}</dt>
@@ -75,7 +75,7 @@ export default function LegalPage({ docId, onOpenDoc }) {
         </nav>
 
         {/* Nội dung */}
-        <article className="rounded-3xl border border-slate-800 bg-[#0F172A] p-6 sm:p-10">
+        <article className="rounded-3xl border border-slate-800 bg-surface p-6 sm:p-10">
           {lang !== 'vi' && (
             <p lang="en" className="mb-6 flex items-start gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 px-4 py-3 text-xs leading-relaxed text-sky-200">
               <Info className="mt-0.5 h-4 w-4 shrink-0" />

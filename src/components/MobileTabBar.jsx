@@ -17,7 +17,7 @@ export default function MobileTabBar({ activePage }) {
   return (
     <nav
       aria-label={t('nav.aria')}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-800/90 bg-[#0B1120]/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-800/90 bg-canvas/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
     >
       <ul className="grid h-16 grid-cols-5">
         {TABS.map(({ id, key, icon: Icon }) => {

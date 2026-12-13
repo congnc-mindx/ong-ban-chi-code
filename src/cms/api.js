@@ -85,3 +85,62 @@ export async function cancelOrder(order) {
   const { db, fsMod } = await getFirebase();
   await fsMod.updateDoc(fsMod.doc(db, 'orders', order.code), { status: 'cancelled' });
 }
+
+// ---------- Thành viên: users/{uid} ----------
+export async function loadMembers() {
+  const { db, fsMod } = await getFirebase();
+  const snap = await fsMod.getDocs(fsMod.collection(db, 'users'));
+  const out = [];
+  snap.forEach((d) => {
+    const u = d.data();
+    out.push({
+      uid: d.id,
+      username: u.username || '',
+      displayName: u.displayName || '',
+      email: u.email || '',
+      bio: u.bio || '',
+      xp: u.xp || 0,
+      streak: u.streak || 0,
+      lastActive: u.lastActive || '',
+      solved: (u.solvedIds || []).length,
+      read: (u.readLessonIds || []).length,
+      ownedCourseIds: u.ownedCourseIds || [],
+      locked: !!u.locked,
+      lockReason: u.lockReason || '',
+      updatedAt: u.updatedAt?.toMillis?.() || 0,
+    });
+  });
+  return out;
+}
+
+export async function setMemberCourses(uid, ownedCourseIds) {
+  const { db, fsMod } = await getFirebase();
+  await fsMod.setDoc(fsMod.doc(db, 'users', uid), { ownedCourseIds }, { merge: true });
+}
+
+export async function setMemberLocked(uid, locked, lockReason = '') {
+  const { db, fsMod } = await getFirebase();
+  await fsMod.setDoc(fsMod.doc(db, 'users', uid), { locked, lockReason: locked ? lockReason : '' }, { merge: true });
+}
+
+// ---------- Góp ý: feedback/{id} ----------
+export async function loadFeedback() {
+  const { db, fsMod } = await getFirebase();
+  const snap = await fsMod.getDocs(fsMod.query(fsMod.collection(db, 'feedback'), fsMod.orderBy('createdAt', 'desc'), fsMod.limit(300)));
+  const out = [];
+  snap.forEach((d) => {
+    const f = d.data();
+    out.push({ id: d.id, ...f, createdAt: f.createdAt?.toMillis?.() || 0 });
+  });
+  return out;
+}
+
+export async function setFeedbackStatus(id, status) {
+  const { db, fsMod } = await getFirebase();
+  await fsMod.updateDoc(fsMod.doc(db, 'feedback', id), { status });
+}
+
+export async function deleteFeedback(id) {
+  const { db, fsMod } = await getFirebase();
+  await fsMod.deleteDoc(fsMod.doc(db, 'feedback', id));
+}

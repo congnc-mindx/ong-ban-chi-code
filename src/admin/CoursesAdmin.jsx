@@ -28,7 +28,7 @@ function toDraft(course) {
 
 function CoursePreview({ c }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-800 bg-[#0F172A]">
+    <div className="overflow-hidden rounded-2xl border border-slate-800 bg-surface">
       <div className={`h-28 bg-gradient-to-br p-4 ${c.accent}`}>
         <div className="flex items-center justify-between">
           <span className="rounded-lg bg-slate-950/65 px-2.5 py-1 text-xs font-bold text-white">{c.tag}</span>
@@ -68,7 +68,7 @@ function SyllabusEditor({ value = [], onChange }) {
   return (
     <div className="space-y-3">
       {value.map((m, i) => (
-        <div key={i} className="rounded-xl border border-slate-800 bg-[#0B1120] p-3">
+        <div key={i} className="rounded-xl border border-slate-800 bg-canvas p-3">
           <div className="mb-2 flex gap-1.5">
             <input value={m.module} onChange={(e) => set(i, { module: e.target.value })} placeholder={`Chương ${i + 1}: …`} className={`${inputCls} font-semibold`} />
             <IconBtn disabled={i === 0} onClick={() => move(i, -1)} label="Lên"><ChevronUp className="h-4 w-4" /></IconBtn>

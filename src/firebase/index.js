@@ -263,3 +263,18 @@ export async function sendVerification() {
   const { auth, authMod } = await getFirebase();
   if (auth.currentUser) await authMod.sendEmailVerification(auth.currentUser);
 }
+
+// ---------- Góp ý: feedback/{id} (ai cũng gửi được, chỉ quản trị đọc) ----------
+export async function submitFeedback({ kind, message, email, page, uid, username }) {
+  const { db, fsMod } = await getFirebase();
+  await fsMod.addDoc(fsMod.collection(db, 'feedback'), {
+    kind,
+    message: String(message).slice(0, 2000),
+    email: String(email || '').slice(0, 120),
+    page: String(page || '').slice(0, 200),
+    uid: uid || '',
+    username: username || '',
+    status: 'new',
+    createdAt: fsMod.serverTimestamp(),
+  });
+}

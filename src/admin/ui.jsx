@@ -3,7 +3,7 @@ import { Plus, X, ChevronUp, ChevronDown, Loader2, Check, RotateCcw } from 'luci
 
 // Các ô nhập dùng chung cho trang Quản trị
 export const inputCls =
-  'w-full rounded-xl border border-slate-700 bg-[#0B1120] px-3 py-2 text-sm text-white placeholder-slate-500 transition focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20';
+  'w-full rounded-xl border border-slate-700 bg-canvas px-3 py-2 text-sm text-white placeholder-slate-500 transition focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20';
 
 export function Field({ label, hint, children, className = '' }) {
   return (
@@ -52,7 +52,7 @@ export function Toggle({ checked, onChange, label }) {
 
 export function LocaleTabs({ value, onChange, missing = {} }) {
   return (
-    <div className="inline-flex rounded-xl border border-slate-800 bg-[#0B1120] p-1 text-xs font-bold">
+    <div className="inline-flex rounded-xl border border-slate-800 bg-canvas p-1 text-xs font-bold">
       {[
         ['vi', '🇻🇳 Tiếng Việt'],
         ['en', '🇬🇧 English'],
@@ -165,7 +165,7 @@ export function Btn({ children, onClick, variant = 'ghost', disabled, busy, type
 export function SaveBar({ dirty, saving, saved, error, onSave, onReset }) {
   if (!dirty && !saved && !error) return null;
   return (
-    <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-700 bg-[#0F172A]/95 px-4 py-3 shadow-2xl backdrop-blur md:bottom-4">
+    <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-700 bg-surface/95 px-4 py-3 shadow-2xl backdrop-blur md:bottom-4">
       <span className={`text-xs font-semibold ${error ? 'text-rose-300' : dirty ? 'text-amber-300' : 'text-emerald-400'}`}>
         {error || (dirty ? 'Có thay đổi chưa lưu' : (
           <span className="inline-flex items-center gap-1">
@@ -214,7 +214,7 @@ export function useSaver() {
 
 export function Card({ title, actions, children, className = '' }) {
   return (
-    <section className={`rounded-2xl border border-slate-800 bg-[#0F172A] p-4 sm:p-5 ${className}`}>
+    <section className={`rounded-2xl border border-slate-800 bg-surface p-4 sm:p-5 ${className}`}>
       {(title || actions) && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           {title && <h3 className="text-sm font-bold text-white">{title}</h3>}
@@ -246,7 +246,7 @@ export function GradientPicker({ value, onChange, mode = 'class' }) {
             type="button"
             onClick={() => onChange(v)}
             title={name}
-            className={`h-9 w-14 rounded-lg bg-gradient-to-br ${cls} ring-offset-2 ring-offset-[#0F172A] transition ${value === v ? 'ring-2 ring-white' : 'opacity-70 hover:opacity-100'}`}
+            className={`h-9 w-14 rounded-lg bg-gradient-to-br ${cls} ring-offset-2 ring-offset-surface transition ${value === v ? 'ring-2 ring-white' : 'opacity-70 hover:opacity-100'}`}
           />
         );
       })}

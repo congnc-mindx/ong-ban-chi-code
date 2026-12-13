@@ -73,7 +73,7 @@ export default function ActivityHeatmap({ activity = {}, streak = 0 }) {
   ];
 
   return (
-    <section className="rounded-2xl border border-slate-800 bg-[#0F172A] p-4 sm:p-6">
+    <section className="rounded-2xl border border-slate-800 bg-surface p-4 sm:p-6">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-base font-bold text-white">{t('acc.yearTotal', { n: total })}</h2>
         <p className="text-xs text-slate-500">{t('dash.heatSub')}</p>
@@ -82,7 +82,7 @@ export default function ActivityHeatmap({ activity = {}, streak = 0 }) {
       <div ref={scroller} className="overflow-x-auto pb-2 [scrollbar-width:thin]">
         <div className="flex w-max gap-2">
           {/* nhãn thứ */}
-          <div className="sticky left-0 z-10 bg-[#0F172A] pr-1.5 pt-5 text-[10px] text-slate-500" style={{ display: 'grid', gridTemplateRows: 'repeat(7, var(--cell))', rowGap: 'var(--gap)' }}>
+          <div className="sticky left-0 z-10 bg-surface pr-1.5 pt-5 text-[10px] text-slate-500" style={{ display: 'grid', gridTemplateRows: 'repeat(7, var(--cell))', rowGap: 'var(--gap)' }}>
             {[dayLabels[0], null, dayLabels[1], null, dayLabels[2], null, null].map((l, i) => (
               <span key={i} className="flex items-center whitespace-nowrap leading-none">
                 {l}
@@ -135,7 +135,7 @@ export default function ActivityHeatmap({ activity = {}, streak = 0 }) {
 
       <div className="mt-4 grid grid-cols-2 gap-2 border-t border-slate-800 pt-4 lg:grid-cols-4">
         {stats.map(({ icon: Icon, color, label, value }) => (
-          <div key={label} className="flex items-center gap-2.5 rounded-xl bg-[#0B1120] px-3 py-2.5">
+          <div key={label} className="flex items-center gap-2.5 rounded-xl bg-canvas px-3 py-2.5">
             <Icon className={`h-4 w-4 shrink-0 ${color}`} />
             <div className="min-w-0">
               <p className="truncate text-[11px] text-slate-500">{label}</p>

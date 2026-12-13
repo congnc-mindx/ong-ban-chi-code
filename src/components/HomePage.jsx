@@ -20,7 +20,7 @@ import { LANGUAGES } from '../data/languages';
 import { useI18n } from '../i18n';
 import { locCourse, locLanguage } from '../i18n/data';
 import { hrefFor } from '../router';
-import { THEORY_TRACKS, getTrackLessons } from '../content/theory';
+import { trackName, THEORY_TRACKS, getTrackLessons } from '../content/theory';
 import { getAllPosts } from '../content/blog';
 import { coverClass } from './blog/covers';
 import Testimonials from './Testimonials';
@@ -91,7 +91,7 @@ export default function HomePage({
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 px-6 py-3.5 text-sm font-bold text-slate-200 transition hover:border-sky-500/50 hover:bg-slate-800 hover:text-white"
               >
                 <GraduationCap className="h-4 w-4 text-sky-400" />
-                {t('home.ctaTheory')}
+                {t('home.ctaTheory', { n: THEORY_TRACKS.length })}
               </a>
             </div>
 
@@ -114,7 +114,7 @@ export default function HomePage({
 
           {/* Right: Interactive-look Code Terminal Card */}
           <div className="lg:col-span-5">
-            <div className="rounded-2xl border border-slate-800 bg-[#0F172A]/95 p-1 shadow-2xl shadow-sky-950/50">
+            <div className="keep-dark rounded-2xl border border-slate-800 bg-surface/95 p-1 shadow-2xl shadow-sky-950/50">
               <div className="flex items-center justify-between rounded-t-xl border-b border-slate-800 bg-slate-900/90 px-4 py-3">
                 <div className="flex items-center gap-2">
                   <span className="h-3 w-3 rounded-full bg-rose-500/80" />
@@ -186,17 +186,17 @@ export default function HomePage({
           <p className="mt-2 max-w-2xl text-sm text-slate-400">{t('home.theorySub')}</p>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {THEORY_TRACKS.map((track) => {
             const lessons = getTrackLessons(track.id, lang);
             const practice = LANGUAGES.find((l) => l.id === track.practiceId);
             return (
-              <div key={track.id} className={`group rounded-2xl border border-slate-800 bg-[#0F172A] p-5 transition duration-200 hover:-translate-y-1 ${track.glowColor}`}>
-                <TrackHeader id={track.id} shortTag={track.shortTag} name={track.name} badgeColor={track.badgeColor} />
+              <div key={track.id} className={`group rounded-2xl border border-slate-800 bg-surface p-5 transition duration-200 hover:-translate-y-1 ${track.glowColor}`}>
+                <TrackHeader id={track.id} shortTag={track.shortTag} name={trackName(track, lang)} badgeColor={track.badgeColor} />
                 <div className="mt-5 grid grid-cols-2 gap-2">
                   <a
                     href={hrefFor('theory', track.id)}
-                    className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-[#0B1120] px-3 py-2.5 text-xs font-bold text-slate-200 transition hover:border-violet-400/50 hover:text-white"
+                    className={`${practice ? '' : 'col-span-2 '}flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-canvas px-3 py-2.5 text-xs font-bold text-slate-200 transition hover:border-violet-400/50 hover:text-white`}
                   >
                     <GraduationCap className="h-4 w-4 text-violet-300" />
                     {t('nav.theory')}
@@ -205,7 +205,7 @@ export default function HomePage({
                   {practice && (
                     <button
                       onClick={() => onStartLanguage(practice.id)}
-                      className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-[#0B1120] px-3 py-2.5 text-xs font-bold text-slate-200 transition hover:border-emerald-400/50 hover:text-white"
+                      className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-canvas px-3 py-2.5 text-xs font-bold text-slate-200 transition hover:border-emerald-400/50 hover:text-white"
                     >
                       <Code2 className="h-4 w-4 text-emerald-300" />
                       {t('nav.practiceShort')}
@@ -224,7 +224,7 @@ export default function HomePage({
     why: (
       <>
       {/* VALUE PROPOSITION PILLARS */}
-      <section className="border-y border-slate-800/80 bg-[#0F172A]/60 py-16">
+      <section className="border-y border-slate-800/80 bg-surface/60 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-2xl font-extrabold text-white sm:text-3xl">
@@ -243,7 +243,7 @@ export default function HomePage({
             ].map(({ icon: Icon, title, desc }) => (
               <div
                 key={title}
-                className="rounded-2xl border border-slate-800 bg-[#0B1120] p-6 transition hover:border-sky-500/30"
+                className="rounded-2xl border border-slate-800 bg-canvas p-6 transition hover:border-sky-500/30"
               >
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400">
                   <Icon className="h-5 w-5" />
@@ -285,7 +285,7 @@ export default function HomePage({
             <div
               key={course.id}
               onClick={() => onSelectCourse(course)}
-              className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-800 bg-[#0F172A] transition duration-200 hover:-translate-y-1 hover:border-sky-500/40"
+              className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-800 bg-surface transition duration-200 hover:-translate-y-1 hover:border-sky-500/40"
             >
               <div className={`relative h-32 bg-gradient-to-br ${course.accent} p-5`}>
                 <span className="inline-block rounded-lg bg-slate-950/60 px-2.5 py-1 text-xs font-bold text-white backdrop-blur">
@@ -342,7 +342,7 @@ export default function HomePage({
               <a
                 key={post.slug}
                 href={hrefFor('blog', post.slug)}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-[#0F172A] transition duration-200 hover:-translate-y-1 hover:border-sky-500/40"
+                className="group flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-surface transition duration-200 hover:-translate-y-1 hover:border-sky-500/40"
               >
                 <div className={`relative h-28 p-5 ${coverClass(post.cover)}`}>
                   <Newspaper className="h-5 w-5 text-white/80" />
@@ -372,7 +372,7 @@ export default function HomePage({
       <>
       {/* BOTTOM CTA BANNER */}
       <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-3xl border border-sky-500/30 bg-gradient-to-r from-slate-900 via-[#0F172A] to-sky-950/70 p-8 sm:p-12">
+        <div className="relative overflow-hidden rounded-3xl border border-sky-500/30 bg-gradient-to-r from-slate-900 via-surface to-sky-950/70 p-8 sm:p-12">
           <div className="relative z-10 flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
             <div className="max-w-xl">
               <div className="inline-flex items-center gap-2 text-xs font-bold text-sky-400">

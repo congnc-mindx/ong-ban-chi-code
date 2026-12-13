@@ -92,7 +92,7 @@ export default function BlogPostPage({ slug }) {
           </div>
 
           {/* Share */}
-          <div className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-[#0F172A] px-5 py-4">
+          <div className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-surface px-5 py-4">
             <p className="text-sm font-bold text-white">{t('blog.share')}</p>
             <div className="flex gap-2">
               <button
@@ -115,7 +115,7 @@ export default function BlogPostPage({ slug }) {
 
           {/* CTA */}
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <a href={hrefFor('theory')} className="group flex items-center gap-4 rounded-2xl border border-slate-800 bg-[#0F172A] p-5 transition hover:border-sky-500/40">
+            <a href={hrefFor('theory')} className="group flex items-center gap-4 rounded-2xl border border-slate-800 bg-surface p-5 transition hover:border-sky-500/40">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400">
                 <GraduationCap className="h-5 w-5" />
               </span>
@@ -124,7 +124,7 @@ export default function BlogPostPage({ slug }) {
                 <span className="block text-xs text-slate-400">{t('blog.ctaTheorySub')}</span>
               </span>
             </a>
-            <a href={hrefFor('practice')} className="group flex items-center gap-4 rounded-2xl border border-slate-800 bg-[#0F172A] p-5 transition hover:border-emerald-500/40">
+            <a href={hrefFor('practice')} className="group flex items-center gap-4 rounded-2xl border border-slate-800 bg-surface p-5 transition hover:border-emerald-500/40">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
                 <Code2 className="h-5 w-5" />
               </span>
@@ -144,7 +144,7 @@ export default function BlogPostPage({ slug }) {
       </div>
 
       {related.length > 0 && (
-        <section className="border-t border-slate-800/80 bg-[#0F172A]/40">
+        <section className="border-t border-slate-800/80 bg-surface/40">
           <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
             <h2 className="text-xl font-extrabold text-white">{t('blog.related')}</h2>
             <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">

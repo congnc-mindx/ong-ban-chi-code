@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="vi" class="dark">
+<html lang="vi">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Ông Bạn Chí Code — Học Lập Trình Thực Chiến & Luyện Code Tương Tác</title>
-    <meta name="description" content="Ông bạn chỉ code, còn lại bạn tự làm nhé! Lý thuyết lập trình dễ hiểu, blog, luyện code tương tác và khóa học thực chiến." />
+    <meta name="description" content="Ông Bạn chỉ code, còn bạn tự làm nhé! Lý thuyết lập trình dễ hiểu, blog, luyện code tương tác và khóa học thực chiến." />
     <meta name="theme-color" content="#111C3A" />
 
     <!-- Favicon: ảnh đại diện Ông Bạn Chí Code -->
@@ -26,8 +26,14 @@
       href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+    <!-- Đặt giao diện sáng/tối trước khi vẽ trang để không bị nháy -->
+    <script>
+      try {
+        if (localStorage.getItem('obcc_theme') === 'light') document.documentElement.classList.add('light');
+      } catch (e) {}
+    </script>
   </head>
-  <body class="bg-[#0B1120] text-slate-100 antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <body class="bg-canvas text-slate-100 antialiased selection:bg-sky-500/30 selection:text-sky-200">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

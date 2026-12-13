@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { LayoutDashboard, Home, BookOpen, Newspaper, GraduationCap, MessageSquareQuote, Type, QrCode, Receipt, ShieldAlert, Loader2, MailCheck, ExternalLink, LogOut, Menu, X } from 'lucide-react';
+import { LayoutDashboard, Home, BookOpen, Newspaper, GraduationCap, MessageSquareQuote, Type, QrCode, Receipt, ShieldAlert, Loader2, MailCheck, ExternalLink, LogOut, Menu, X, Users, MessageCircleHeart } from 'lucide-react';
 import { hrefFor } from '../router';
 import { ADMIN_EMAIL } from '../cms/api';
 import { isFirebaseConfigured, sendVerification } from '../firebase';
@@ -16,6 +16,9 @@ import TextsAdmin from './TextsAdmin';
 import TestimonialsAdmin from './TestimonialsAdmin';
 import PaymentAdmin from './PaymentAdmin';
 import OrdersAdmin from './OrdersAdmin';
+import MembersAdmin from './MembersAdmin';
+import FeedbackAdmin from './FeedbackAdmin';
+import ThemeToggle from '../components/ThemeToggle';
 
 // =============================================================
 //  TRANG QUẢN TRỊ  #/admin
@@ -33,12 +36,14 @@ const TABS = [
   { id: 'chu-giao-dien', label: 'Chữ giao diện', icon: Type, el: TextsAdmin },
   { id: 'thanh-toan', label: 'Thanh toán', icon: QrCode, el: PaymentAdmin },
   { id: 'don-hang', label: 'Đơn hàng', icon: Receipt, el: OrdersAdmin },
+  { id: 'thanh-vien', label: 'Thành viên', icon: Users, el: MembersAdmin },
+  { id: 'gop-y', label: 'Góp ý', icon: MessageCircleHeart, el: FeedbackAdmin },
 ];
 
 // Màn hình toàn trang (chưa đăng nhập / chưa có quyền) — không có header của website
 function Gate({ icon: Icon, title, children }) {
   return (
-    <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#0B1120] px-4 py-10 text-center">
+    <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-canvas px-4 py-10 text-center">
       <a href={hrefFor('home')} className="mb-10 flex items-center gap-3">
         <img src={`${import.meta.env.BASE_URL}avatar.png`} alt="" className="h-10 w-10 rounded-xl" />
         <span className="text-left leading-tight">
@@ -48,7 +53,7 @@ function Gate({ icon: Icon, title, children }) {
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Quản trị</span>
         </span>
       </a>
-      <div className="w-full max-w-md rounded-3xl border border-slate-800 bg-[#0F172A] p-8">
+      <div className="w-full max-w-md rounded-3xl border border-slate-800 bg-surface p-8">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-500/15 text-sky-400">
           <Icon className="h-6 w-6" />
         </div>
@@ -71,7 +76,7 @@ function Overview() {
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map(([label, n, tab]) => (
-          <a key={label} href={hrefFor('admin', tab)} className="rounded-2xl border border-slate-800 bg-[#0F172A] p-5 transition hover:border-sky-500/40">
+          <a key={label} href={hrefFor('admin', tab)} className="rounded-2xl border border-slate-800 bg-surface p-5 transition hover:border-sky-500/40">
             <p className="text-xs text-slate-400">{label}</p>
             <p className="mt-1 text-3xl font-extrabold text-white">{n}</p>
           </a>
@@ -81,7 +86,7 @@ function Overview() {
         <ul className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
           {TABS.slice(1).map((t) => (
             <li key={t.id}>
-              <a href={hrefFor('admin', t.id)} className="flex items-center gap-3 rounded-xl border border-slate-800 bg-[#0B1120] px-4 py-3 text-slate-200 transition hover:border-sky-500/40 hover:text-white">
+              <a href={hrefFor('admin', t.id)} className="flex items-center gap-3 rounded-xl border border-slate-800 bg-canvas px-4 py-3 text-slate-200 transition hover:border-sky-500/40 hover:text-white">
                 <t.icon className="h-4 w-4 text-sky-400" />
                 {t.label}
               </a>
@@ -116,7 +121,7 @@ function Brand() {
 
 function UserBox({ user, onLogout }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-slate-800 bg-[#0B1120] p-2.5">
+    <div className="flex items-center gap-3 rounded-xl border border-slate-800 bg-canvas p-2.5">
       {user.photoURL ? (
         <img src={user.photoURL} alt="" referrerPolicy="no-referrer" className="h-8 w-8 shrink-0 rounded-full object-cover" />
       ) : (
@@ -134,7 +139,7 @@ function UserBox({ user, onLogout }) {
 }
 
 export default function AdminPage({ tab = '', user, authReady, onOpenAuth, onLogout }) {
-  const [pending, setPending] = useState(null);
+  const [badges, setBadges] = useState({});
   const [verifySent, setVerifySent] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -192,7 +197,7 @@ export default function AdminPage({ tab = '', user, authReady, onOpenAuth, onLog
         >
           <t.icon className="h-4 w-4 shrink-0" />
           {t.label}
-          {t.id === 'don-hang' && pending > 0 && <span className="ml-auto rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-slate-950">{pending}</span>}
+          {badges[t.id] > 0 && <span className="ml-auto rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-slate-950">{badges[t.id]}</span>}
         </a>
       ))}
     </nav>
@@ -200,24 +205,27 @@ export default function AdminPage({ tab = '', user, authReady, onOpenAuth, onLog
 
   const sidebarFoot = (
     <div className="space-y-2">
-      <a href={hrefFor('home')} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-400 transition hover:bg-slate-800/60 hover:text-white">
-        <ExternalLink className="h-4 w-4" /> Xem website
-      </a>
+      <div className="flex items-center gap-2">
+        <a href={hrefFor('home')} target="_blank" rel="noreferrer" className="flex flex-1 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-400 transition hover:bg-slate-800/60 hover:text-white">
+          <ExternalLink className="h-4 w-4" /> Xem website
+        </a>
+        <ThemeToggle />
+      </div>
       <UserBox user={user} onLogout={onLogout} />
     </div>
   );
 
   return (
-    <div className="min-h-[100dvh] bg-[#0B1120] lg:grid lg:grid-cols-[clamp(220px,15vw,300px)_minmax(0,1fr)]">
+    <div className="min-h-[100dvh] bg-canvas lg:grid lg:grid-cols-[clamp(220px,15vw,300px)_minmax(0,1fr)]">
       {/* Sidebar cố định (máy tính) */}
-      <aside className="sticky top-0 hidden h-[100dvh] flex-col gap-6 border-r border-slate-800/80 bg-[#0D1526] p-4 lg:flex">
+      <aside className="sticky top-0 hidden h-[100dvh] flex-col gap-6 border-r border-slate-800/80 bg-panel p-4 lg:flex">
         <Brand />
         <div className="min-h-0 flex-1 overflow-y-auto">{nav}</div>
         {sidebarFoot}
       </aside>
 
       {/* Thanh trên + menu trượt (điện thoại, máy tính bảng) */}
-      <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-slate-800/80 bg-[#0B1120]/90 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-xl lg:hidden">
+      <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-slate-800/80 bg-canvas/90 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-xl lg:hidden">
         <Brand />
         <button onClick={() => setMenuOpen(true)} aria-label="Mở menu" className="rounded-xl border border-slate-800 p-2 text-slate-300">
           <Menu className="h-5 w-5" />
@@ -226,7 +234,7 @@ export default function AdminPage({ tab = '', user, authReady, onOpenAuth, onLog
       {menuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <button className="absolute inset-0 bg-black/60" aria-label="Đóng menu" onClick={() => setMenuOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-[min(300px,85vw)] flex-col gap-6 border-r border-slate-800 bg-[#0D1526] p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+          <aside className="absolute inset-y-0 left-0 flex w-[min(300px,85vw)] flex-col gap-6 border-r border-slate-800 bg-panel p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
             <div className="flex items-center justify-between gap-2">
               <Brand />
               <button onClick={() => setMenuOpen(false)} aria-label="Đóng menu" className="rounded-lg p-2 text-slate-400">
@@ -246,7 +254,7 @@ export default function AdminPage({ tab = '', user, authReady, onOpenAuth, onLog
             <h1 className="text-2xl font-extrabold text-white">{active.label}</h1>
           </div>
         </div>
-        {Panel ? <Panel onCount={setPending} /> : <Overview />}
+        {Panel ? <Panel onCount={(n) => setBadges((b) => ({ ...b, [active.id]: n }))} /> : <Overview />}
       </main>
     </div>
   );

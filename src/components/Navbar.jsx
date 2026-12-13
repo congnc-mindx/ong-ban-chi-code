@@ -17,6 +17,8 @@ import {
   Settings2,
 } from 'lucide-react';
 import LanguageSwitcher from './LanguageSwitcher';
+import ThemeToggle from './ThemeToggle';
+import { MailHeartIcon } from './FeedbackModal';
 import { useI18n } from '../i18n';
 import { hrefFor } from '../router';
 
@@ -85,7 +87,7 @@ function LearnMenu({ activePage }) {
       {open && (
         // pt-2 làm "cầu nối" để rê chuột từ nút xuống menu không bị đóng
         <div className="absolute left-1/2 top-full z-50 w-[22rem] -translate-x-1/2 pt-2">
-          <div className="overflow-hidden rounded-2xl border border-slate-800 bg-[#0F172A] p-2 shadow-2xl shadow-sky-950/60">
+          <div className="overflow-hidden rounded-2xl border border-slate-800 bg-surface p-2 shadow-2xl shadow-sky-950/60">
             {LEARN_ITEMS.map(({ id, key, descKey, icon: Icon, tone }) => (
               <a
                 key={id}
@@ -143,7 +145,7 @@ function AccountMenu({ user, xp, streak, syncState, onLogout, isAdmin }) {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-12 z-50 w-[min(16rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-800 bg-[#0F172A] shadow-2xl shadow-sky-950/60">
+        <div className="absolute right-0 top-12 z-50 w-[min(16rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-800 bg-surface shadow-2xl shadow-sky-950/60">
           <div className="flex items-center gap-3 border-b border-slate-800 p-4">
             <Avatar user={user} size="h-10 w-10 text-sm" />
             <div className="min-w-0">
@@ -208,11 +210,11 @@ function AccountMenu({ user, xp, streak, syncState, onLogout, isAdmin }) {
   );
 }
 
-export default function Navbar({ activePage, user, authReady = true, syncState, onOpenAuth, onLogout, cartCount, onOpenCart, xp, streak, isAdmin = false }) {
+export default function Navbar({ activePage, user, authReady = true, syncState, onOpenAuth, onLogout, cartCount, onOpenCart, xp, streak, isAdmin = false, onOpenFeedback }) {
   const { t } = useI18n();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#0B1120]/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-canvas/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8">
         {/* Brand Logo */}
         <a href={hrefFor('home')} className="group flex min-w-0 items-center gap-2 text-left focus:outline-none sm:gap-3">
@@ -220,10 +222,10 @@ export default function Navbar({ activePage, user, authReady = true, syncState, 
             <Terminal className="h-5 w-5 text-white" />
           </div>
           <div className="min-w-0 leading-tight">
-            <span className="block truncate text-sm font-extrabold tracking-tight text-white sm:text-base">
-              Ông Bạn <span className="text-sky-400">Chí Code</span>
+            <span className="block whitespace-nowrap text-sm font-extrabold leading-tight tracking-tight text-white max-[440px]:leading-[1.05] sm:text-base">
+              Ông Bạn <span className="text-sky-400 max-[440px]:block">Chí Code</span>
             </span>
-            <span className="hidden text-[11px] font-medium text-slate-400 min-[400px]:block">{t('brand.tagline')}</span>
+            <span className="hidden text-[11px] font-medium text-slate-400 min-[441px]:block">{t('brand.tagline')}</span>
           </div>
         </a>
 
@@ -240,11 +242,20 @@ export default function Navbar({ activePage, user, authReady = true, syncState, 
 
         {/* Right Actions */}
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <button
+            onClick={onOpenFeedback}
+            aria-label={t('nav.feedback')}
+            title={t('nav.feedback')}
+            className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-800 bg-slate-900/80 text-slate-300 transition hover:border-pink-400/50 hover:text-pink-400 sm:flex"
+          >
+            <MailHeartIcon />
+          </button>
+          <ThemeToggle />
           <LanguageSwitcher />
 
           {!isAdmin && <button
             onClick={onOpenCart}
-            className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/80 text-slate-300 transition hover:border-sky-500/40 hover:text-white"
+            className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/80 sm:h-10 sm:w-10 text-slate-300 transition hover:border-sky-500/40 hover:text-white"
             aria-label={t('nav.openCart')}
           >
             <ShoppingCart className="h-4 w-4" />
