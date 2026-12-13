@@ -1,23 +1,24 @@
-import React, { useState, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import HomePage from './components/HomePage';
-import CoursesPage from './components/CoursesPage';
-import PracticePage from './components/PracticePage';
-import AccountPage from './components/AccountPage';
+const CoursesPage = lazy(() => import('./components/CoursesPage'));
+const PracticePage = lazy(() => import('./components/PracticePage'));
+const AccountPage = lazy(() => import('./components/AccountPage'));
 import AuthModal from './components/AuthModal';
 import CartDrawer from './components/CartDrawer';
 import CourseDetailModal from './components/CourseDetailModal';
 import DesignSystemModal from './components/DesignSystemModal';
-import LegalPage from './components/LegalPage';
-import BlogPage from './components/blog/BlogPage';
-import BlogPostPage from './components/blog/BlogPostPage';
-import TheoryPage from './components/theory/TheoryPage';
-import TheoryLessonPage from './components/theory/TheoryLessonPage';
+const LegalPage = lazy(() => import('./components/LegalPage'));
+const BlogPage = lazy(() => import('./components/blog/BlogPage'));
+const BlogPostPage = lazy(() => import('./components/blog/BlogPostPage'));
+const TheoryPage = lazy(() => import('./components/theory/TheoryPage'));
+const TheoryLessonPage = lazy(() => import('./components/theory/TheoryLessonPage'));
 import { getCourses } from './data/courses';
 import { useCms } from './cms/store';
 import { LANGUAGES } from './data/languages';
 import { parseHash, navigate } from './router';
+import { ADMIN_EMAIL } from './cms/api';
 import { useI18n } from './i18n';
 import { useLearner } from './store/useLearner';
 import MobileTabBar from './components/MobileTabBar';
@@ -83,7 +84,7 @@ export default function App() {
 
   const handleLogout = async () => {
     await learner.logout();
-    if (activePage === 'account') navigate('home');
+    if (activePage === 'account' || activePage === 'admin') navigate('home');
     showToast(t('toast.logout'));
   };
 
@@ -119,6 +120,43 @@ export default function App() {
   };
 
   const cartCourses = getCourses().filter((c) => cartIds.includes(c.id));
+  const isAdmin = (user?.authEmail || '').toLowerCase() === ADMIN_EMAIL;
+
+  // Tài khoản quản trị không dùng phần học: đăng nhập xong vào thẳng trang quản trị
+  const prevUid = useRef(undefined);
+  useEffect(() => {
+    if (!learner.authReady) return;
+    const before = prevUid.current;
+    prevUid.current = user?.uid || null;
+    if (!isAdmin) return;
+    const justLoggedIn = before === null && user;
+    if (justLoggedIn || activePage === 'account') navigate('admin');
+  }, [learner.authReady, user, isAdmin, activePage]);
+
+  const fallback = <div className="min-h-[60vh]" aria-busy="true" />;
+
+  const authModal = (
+    <AuthModal
+      mode={authMode}
+      onModeChange={setAuthMode}
+      onLocalLogin={learner.localLogin}
+      isCloud={learner.isCloud}
+      onClose={() => setAuthMode(null)}
+      onSuccess={handleAuthSuccess}
+      onOpenLegal={handleOpenLegal}
+    />
+  );
+
+  // Trang quản trị: giao diện riêng toàn màn hình, không header/footer của website
+  if (activePage === 'admin')
+    return (
+      <div className="min-h-[100dvh] bg-[#0B1120] text-slate-100">
+        <Suspense fallback={fallback}>
+          <AdminPage tab={route.params[0] || ''} user={user} authReady={learner.authReady} onOpenAuth={openLogin} onLogout={handleLogout} />
+        </Suspense>
+        {authModal}
+      </div>
+    );
 
   return (
     <div className="flex min-h-screen flex-col bg-[#0B1120] pb-[calc(4rem+env(safe-area-inset-bottom))] text-slate-100 md:pb-0">
@@ -129,6 +167,7 @@ export default function App() {
         syncState={learner.syncState}
         onOpenAuth={openLogin}
         onLogout={handleLogout}
+        isAdmin={isAdmin}
         cartCount={cartIds.length}
         onOpenCart={() => setCartOpen(true)}
         xp={xp}
@@ -136,6 +175,7 @@ export default function App() {
       />
 
       <main className="flex-1">
+        <Suspense fallback={fallback}>
         {activePage === 'home' && (
           <HomePage
             layout={cms.site?.home?.sections}
@@ -184,12 +224,6 @@ export default function App() {
 
         {activePage === 'legal' && <LegalPage docId={legalId} onOpenDoc={handleOpenLegal} />}
 
-        {activePage === 'admin' && (
-          <Suspense fallback={<div className="py-32 text-center text-sm text-slate-500">…</div>}>
-            <AdminPage tab={route.params[0] || ''} user={user} authReady={learner.authReady} onOpenAuth={openLogin} />
-          </Suspense>
-        )}
-
         {activePage === 'account' && (
           <AccountPage
             tab={route.params[0] || ''}
@@ -209,26 +243,19 @@ export default function App() {
             onLogout={handleLogout}
           />
         )}
+        </Suspense>
       </main>
 
-      {activePage !== 'admin' && <Footer
+      <Footer
         onNavigate={handleNavigate}
         onOpenLegal={handleOpenLegal}
         onOpenDesignSystem={() => setDesignSystemOpen(true)}
-      />}
+      />
 
       {/* Modals & Drawers */}
-      {activePage !== 'admin' && <MobileTabBar activePage={activePage} />}
+      <MobileTabBar activePage={activePage} />
 
-      <AuthModal
-        mode={authMode}
-        onModeChange={setAuthMode}
-        onLocalLogin={learner.localLogin}
-        isCloud={learner.isCloud}
-        onClose={() => setAuthMode(null)}
-        onSuccess={handleAuthSuccess}
-        onOpenLegal={handleOpenLegal}
-      />
+      {authModal}
 
       <CourseDetailModal
         course={detailCourse}

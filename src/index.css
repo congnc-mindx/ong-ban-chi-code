@@ -6,6 +6,13 @@
   html {
     scroll-behavior: smooth;
   }
+  /* Màn hình lớn (2K, 4K, 27"+): toàn bộ chữ, khoảng cách, độ rộng khung (đều theo rem)
+     phóng to mượt theo bề ngang — không còn bị “lọt thỏm” giữa màn hình. */
+  @media (min-width: 1536px) {
+    html {
+      font-size: clamp(16px, calc(16px + (100vw - 1536px) * 0.004), 22px);
+    }
+  }
   body {
     font-family: 'Be Vietnam Pro', system-ui, sans-serif;
     background-color: #0B1120;

@@ -19,7 +19,6 @@ import {
 import LanguageSwitcher from './LanguageSwitcher';
 import { useI18n } from '../i18n';
 import { hrefFor } from '../router';
-import { ADMIN_EMAIL } from '../cms/api';
 
 // Menu "Góc học tập": gom 3 trang học vào một dropdown cho thanh điều hướng gọn
 const LEARN_ITEMS = [
@@ -123,7 +122,7 @@ function Avatar({ user, size = 'h-8 w-8 text-xs' }) {
 }
 
 // Menu tài khoản kiểu GitHub: avatar → hồ sơ, tiến độ, khóa học, huy hiệu, đăng xuất
-function AccountMenu({ user, xp, streak, syncState, onLogout }) {
+function AccountMenu({ user, xp, streak, syncState, onLogout, isAdmin }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const ref = useDismiss(open, setOpen);
@@ -152,6 +151,14 @@ function AccountMenu({ user, xp, streak, syncState, onLogout }) {
               <p className="truncate text-xs text-slate-500">{user.email}</p>
             </div>
           </div>
+          {isAdmin ? (
+            <nav className="p-2" onClick={() => setOpen(false)}>
+              <a href={hrefFor('admin')} className={`${item} text-sky-300`}>
+                <Settings2 className="h-4 w-4" /> {t('nav.admin')}
+              </a>
+            </nav>
+          ) : (
+            <>
           <div className="flex items-center gap-3 border-b border-slate-800 px-4 py-2.5 text-xs font-bold">
             <span className="flex items-center gap-1 text-amber-400">
               <Flame className="h-3.5 w-3.5 fill-amber-400" />
@@ -181,12 +188,9 @@ function AccountMenu({ user, xp, streak, syncState, onLogout }) {
             <a href={hrefFor('account', 'huy-hieu')} className={item}>
               <Award className="h-4 w-4" /> {t('nav.myBadges')}
             </a>
-            {(user.authEmail || '').toLowerCase() === ADMIN_EMAIL && (
-              <a href={hrefFor('admin')} className={`${item} text-sky-300`}>
-                <Settings2 className="h-4 w-4" /> {t('nav.admin')}
-              </a>
-            )}
           </nav>
+            </>
+          )}
           <div className="border-t border-slate-800 p-2">
             <button
               onClick={() => {
@@ -204,7 +208,7 @@ function AccountMenu({ user, xp, streak, syncState, onLogout }) {
   );
 }
 
-export default function Navbar({ activePage, user, authReady = true, syncState, onOpenAuth, onLogout, cartCount, onOpenCart, xp, streak }) {
+export default function Navbar({ activePage, user, authReady = true, syncState, onOpenAuth, onLogout, cartCount, onOpenCart, xp, streak, isAdmin = false }) {
   const { t } = useI18n();
 
   return (
@@ -238,7 +242,7 @@ export default function Navbar({ activePage, user, authReady = true, syncState, 
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <LanguageSwitcher />
 
-          <button
+          {!isAdmin && <button
             onClick={onOpenCart}
             className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/80 text-slate-300 transition hover:border-sky-500/40 hover:text-white"
             aria-label={t('nav.openCart')}
@@ -249,12 +253,12 @@ export default function Navbar({ activePage, user, authReady = true, syncState, 
                 {cartCount}
               </span>
             )}
-          </button>
+          </button>}
 
           {!authReady ? (
             <span className="h-9 w-9 animate-pulse rounded-full bg-slate-800 md:w-40 md:rounded-xl" aria-hidden />
           ) : user ? (
-            <AccountMenu user={user} xp={xp} streak={streak} syncState={syncState} onLogout={onLogout} />
+            <AccountMenu user={user} xp={xp} streak={streak} syncState={syncState} onLogout={onLogout} isAdmin={isAdmin} />
           ) : (
             <button
               onClick={onOpenAuth}
