@@ -31,6 +31,7 @@ import { useI18n } from '../i18n';
 import { locCourse, locBadge, locLanguage } from '../i18n/data';
 import { THEORY_TRACKS, getTrackLessons } from '../content/theory';
 import { hrefFor } from '../router';
+import { authErrorKey } from '../firebase';
 
 // =============================================================
 //  TRANG TÀI KHOẢN (kiểu hồ sơ GitHub)
@@ -106,8 +107,10 @@ export default function AccountPage({
 }) {
   const { t, lang, date, money } = useI18n();
   const [editing, setEditing] = useState(false);
-  const [form, setForm] = useState({ displayName: '', bio: '' });
+  const [form, setForm] = useState({ displayName: '', bio: '', username: '', email: '' });
   const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [notice, setNotice] = useState('');
   if (!authReady)
     return (
       <div className="flex items-center justify-center gap-2 py-32 text-sm text-slate-400">
@@ -310,9 +313,13 @@ export default function AccountPage({
               onSubmit={async (e) => {
                 e.preventDefault();
                 setSaving(true);
+                setFormError('');
                 try {
-                  await onSaveProfile(form);
+                  const res = await onSaveProfile(form);
+                  setNotice(res?.emailSent ? t('acc.emailSent', { email: res.emailSent }) : '');
                   setEditing(false);
+                } catch (err) {
+                  setFormError(t(authErrorKey(err)));
                 } finally {
                   setSaving(false);
                 }
@@ -338,7 +345,32 @@ export default function AccountPage({
                   className="mt-1.5 w-full resize-none rounded-xl border border-slate-700 bg-[#0B1120] px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
                 />
               </label>
-              <p className="text-[11px] text-slate-500">@{handle}</p>
+              <label className="block text-xs font-semibold text-slate-300">
+                {t('acc.username')}
+                <div className="relative mt-1.5">
+                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-500">@</span>
+                  <input
+                    value={form.username}
+                    maxLength={20}
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    onChange={(e) => setForm((f) => ({ ...f, username: e.target.value.toLowerCase().replace(/\s/g, '') }))}
+                    className="w-full rounded-xl border border-slate-700 bg-[#0B1120] py-2 pl-7 pr-3 text-sm text-white focus:border-sky-500 focus:outline-none"
+                  />
+                </div>
+                <span className="mt-1 block text-[10px] font-normal text-slate-500">{t('auth.usernameRule')}</span>
+              </label>
+              <label className="block text-xs font-semibold text-slate-300">
+                {t('acc.email')}
+                <input
+                  type="email"
+                  value={form.email}
+                  placeholder={t('acc.emailPh')}
+                  onChange={(e) => setForm((f) => ({ ...f, email: e.target.value.trim() }))}
+                  className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#0B1120] px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                />
+              </label>
+              {formError && <p role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">{formError}</p>}
               <div className="flex gap-2">
                 <button type="submit" disabled={saving} className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-60">
                   {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
@@ -352,9 +384,14 @@ export default function AccountPage({
           ) : (
             <>
               {user.bio && <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-slate-300">{user.bio}</p>}
+              {notice && <p className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">{notice}</p>}
+              {!user.email && user.uid !== 'local' && (
+                <p className="mt-4 rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">{t('acc.noEmailWarn')}</p>
+              )}
               <button
                 onClick={() => {
-                  setForm({ displayName: user.name || '', bio: user.bio || '' });
+                  setForm({ displayName: user.name || '', bio: user.bio || '', username: user.username || '', email: user.email || '' });
+                  setFormError('');
                   setEditing(true);
                 }}
                 className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 py-2 text-sm font-bold text-white transition hover:border-sky-500/50"

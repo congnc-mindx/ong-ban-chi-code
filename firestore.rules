@@ -21,7 +21,10 @@ service cloud.firestore {
           'displayName', 'bio', 'email', 'xp', 'streak', 'lastActive',
           'activity', 'solvedIds', 'readLessonIds', 'updatedAt', 'username'
         ])
-        && (!('username' in resource.data) || request.resource.data.username == resource.data.username)
+        // đổi username: phải đã giữ chỗ tên mới trong usernames/ bằng chính uid này
+        && (!('username' in request.resource.data)
+            || ('username' in resource.data && request.resource.data.username == resource.data.username)
+            || get(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == request.auth.uid)
         && (!('xp' in request.resource.data) || (request.resource.data.xp is int && request.resource.data.xp >= 0));
     }
 
@@ -33,7 +36,11 @@ service cloud.firestore {
         && name.matches('^[a-z0-9][a-z0-9_.]{1,18}[a-z0-9]$')
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['uid', 'email']);
-      allow update, delete: if false;
+      // chủ tên được cập nhật email (khi đổi email) hoặc trả tên (khi đổi username)
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'email']);
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
     // Đơn chuyển khoản: người mua tạo đơn "pending" và xem đơn của mình.

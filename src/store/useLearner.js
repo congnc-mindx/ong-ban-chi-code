@@ -9,6 +9,9 @@ import {
   updateProfileInfo,
   createOrder,
   loadOrders,
+  changeUsername,
+  requestEmailChange,
+  syncUsernameEmail,
 } from '../firebase';
 
 // =============================================================
@@ -133,6 +136,7 @@ export function useLearner() {
         const raw = (await loadProgress(fbUser.uid)) || {};
         let username = raw.username || '';
         if (!username) username = await ensureUsername(fbUser); // đăng nhập Google lần đầu
+        else syncUsernameEmail(username, fbUser.uid, fbUser.authEmail).catch(() => {});
         setUser({ ...fbUser, username, name: raw.displayName || fbUser.name, bio: raw.bio || '' });
         const cloud = sanitize({ ...raw, ownedCourseIds: raw.ownedCourseIds || [] });
         loadOrders(fbUser.uid).then(setOrders).catch(() => {});
@@ -229,11 +233,27 @@ export function useLearner() {
     [user]
   );
 
+  // Lưu hồ sơ. Trả về { emailSent } nếu đã gửi thư xác nhận đổi email.
   const saveProfile = useCallback(
-    async ({ displayName, bio }) => {
-      const name = displayName.trim() || user.username || user.name;
-      if (isFirebaseConfigured) await updateProfileInfo(user.uid, { displayName: name, bio: bio.trim() });
-      setUser((u) => ({ ...u, name, bio: bio.trim() }));
+    async ({ displayName, bio, username = user.username, email = user.email }) => {
+      let nextUsername = user.username;
+      const result = {};
+      if (isFirebaseConfigured) {
+        if (username && username !== user.username) {
+          nextUsername = await changeUsername(user.uid, user.username, username, user.authEmail);
+        }
+        const name = displayName.trim() || nextUsername || user.name;
+        await updateProfileInfo(user.uid, { displayName: name, bio: bio.trim() });
+        if (email.trim() && email.trim() !== user.email) {
+          await requestEmailChange(email.trim());
+          result.emailSent = email.trim();
+        }
+        setUser((u) => ({ ...u, name, bio: bio.trim(), username: nextUsername }));
+      } else {
+        nextUsername = username || user.username;
+        setUser((u) => ({ ...u, name: displayName.trim() || nextUsername, bio: bio.trim(), username: nextUsername, email: email.trim() }));
+      }
+      return result;
     },
     [user]
   );

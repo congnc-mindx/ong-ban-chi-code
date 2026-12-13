@@ -93,7 +93,7 @@ export default function TheoryPage({ readLessonIds }) {
                     )}
                   </div>
                   <h3 className="mt-5 text-xl font-extrabold text-white group-hover:text-sky-300">{track.name}</h3>
-                  <p className="mt-2 text-xs leading-relaxed text-slate-400">{pick(track.desc)}</p>
+                  <p className="mt-2 truncate text-xs text-slate-400" title={pick(track.desc)}>{pick(track.desc)}</p>
 
                   <ol className="mt-4 space-y-1.5">
                     {lessons.slice(0, 5).map((l, i) => (

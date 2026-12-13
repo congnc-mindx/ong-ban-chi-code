@@ -26,12 +26,19 @@ export { isFirebaseConfigured };
 
 // ---------- Tài khoản ----------
 
+// Đăng ký chỉ bằng username: Firebase cần email nên dùng email "giả" nội bộ,
+// người học có thể thêm email thật sau trong "Chỉnh sửa hồ sơ".
+export const SYNTHETIC_DOMAIN = 'users.ongbanchicode.invalid';
+export const isSyntheticEmail = (e) => String(e || '').endsWith(`@${SYNTHETIC_DOMAIN}`);
+
 function toUser(fbUser) {
   if (!fbUser) return null;
+  const email = isSyntheticEmail(fbUser.email) ? '' : fbUser.email || '';
   return {
     uid: fbUser.uid,
-    name: fbUser.displayName || (fbUser.email || '').split('@')[0] || 'Bạn Chí Code',
-    email: fbUser.email || '',
+    name: fbUser.displayName || email.split('@')[0] || 'Bạn Chí Code',
+    email,
+    authEmail: fbUser.email || '',
     photoURL: fbUser.photoURL || '',
     createdAt: fbUser.metadata?.creationTime || '',
   };
@@ -61,26 +68,69 @@ export async function isUsernameTaken(username) {
   return snap.exists();
 }
 
-async function claimUsername(username, uid, email) {
+async function claimUsername(username, uid, authEmail) {
   const { db, fsMod } = await getFirebase();
-  await fsMod.setDoc(fsMod.doc(db, 'usernames', username), { uid, email });
-  await fsMod.setDoc(fsMod.doc(db, 'users', uid), { username, displayName: username, email }, { merge: true });
+  await fsMod.setDoc(fsMod.doc(db, 'usernames', username), { uid, email: authEmail });
+  await fsMod.setDoc(
+    fsMod.doc(db, 'users', uid),
+    { username, displayName: username, email: isSyntheticEmail(authEmail) ? '' : authEmail },
+    { merge: true }
+  );
 }
 
-export async function registerWithEmail(rawUsername, email, password) {
-  const username = normalizeUsername(rawUsername);
+// Đăng ký bằng MỘT ô: email HOẶC username (+ mật khẩu)
+export async function registerWithIdentifier(identifier, password) {
+  const id = String(identifier || '').trim();
+  const { auth, authMod } = await getFirebase();
+  if (id.includes('@')) {
+    const cred = await authMod.createUserWithEmailAndPassword(auth, id, password);
+    const username = await ensureUsername(toUser(cred.user));
+    if (username) await authMod.updateProfile(cred.user, { displayName: username });
+    return { ...toUser(cred.user), name: username || toUser(cred.user).name, username };
+  }
+  const username = normalizeUsername(id);
   if (!USERNAME_RE.test(username)) throw appError('app/username-invalid');
   if (await isUsernameTaken(username)) throw appError('app/username-taken');
-  const { auth, authMod } = await getFirebase();
-  const cred = await authMod.createUserWithEmailAndPassword(auth, email, password);
+  const cred = await authMod.createUserWithEmailAndPassword(auth, `${username}@${SYNTHETIC_DOMAIN}`, password);
   try {
-    await claimUsername(username, cred.user.uid, email);
+    await claimUsername(username, cred.user.uid, cred.user.email);
     await authMod.updateProfile(cred.user, { displayName: username });
   } catch (err) {
     await cred.user.delete().catch(() => {});
     throw err?.code === 'permission-denied' ? appError('app/username-taken') : err;
   }
   return { ...toUser(cred.user), name: username, username };
+}
+
+// Đổi username: giữ chỗ tên mới → cập nhật hồ sơ → trả tên cũ
+export async function changeUsername(uid, oldName, rawNew, authEmail) {
+  const next = normalizeUsername(rawNew);
+  if (next === oldName) return next;
+  if (!USERNAME_RE.test(next)) throw appError('app/username-invalid');
+  if (await isUsernameTaken(next)) throw appError('app/username-taken');
+  const { db, fsMod } = await getFirebase();
+  await fsMod.setDoc(fsMod.doc(db, 'usernames', next), { uid, email: authEmail });
+  await fsMod.setDoc(fsMod.doc(db, 'users', uid), { username: next }, { merge: true });
+  if (oldName) await fsMod.deleteDoc(fsMod.doc(db, 'usernames', oldName)).catch(() => {});
+  return next;
+}
+
+// Thêm/đổi email: Firebase gửi thư xác nhận, bấm link xong email mới có hiệu lực
+export async function requestEmailChange(newEmail) {
+  const { auth, authMod } = await getFirebase();
+  await authMod.verifyBeforeUpdateEmail(auth.currentUser, newEmail.trim());
+}
+
+// Sau khi email đổi xong: cập nhật bảng username → email để đăng nhập bằng username vẫn chạy
+export async function syncUsernameEmail(username, uid, authEmail) {
+  if (!username) return;
+  const { db, fsMod } = await getFirebase();
+  const ref = fsMod.doc(db, 'usernames', username);
+  const snap = await fsMod.getDoc(ref);
+  if (snap.exists() && snap.data().uid === uid && snap.data().email !== authEmail) {
+    await fsMod.setDoc(ref, { uid, email: authEmail });
+    await fsMod.setDoc(fsMod.doc(db, 'users', uid), { email: isSyntheticEmail(authEmail) ? '' : authEmail }, { merge: true });
+  }
 }
 
 export async function loginWithIdentifier(identifier, password) {
@@ -105,7 +155,7 @@ export async function ensureUsername(user) {
     const candidate = i === 0 ? padded : `${padded}${Math.floor(100 + Math.random() * 900)}`;
     try {
       if (await isUsernameTaken(candidate)) continue;
-      await claimUsername(candidate, user.uid, user.email);
+      await claimUsername(candidate, user.uid, user.authEmail || user.email);
       return candidate;
     } catch {
       // thử tên khác
@@ -143,7 +193,15 @@ export async function loginWithGoogle() {
   return toUser(cred.user);
 }
 
-export async function sendResetEmail(email) {
+export async function sendResetEmail(identifier) {
+  const id = String(identifier || '').trim();
+  let email = id;
+  if (!id.includes('@')) {
+    const { db, fsMod } = await getFirebase();
+    const snap = await fsMod.getDoc(fsMod.doc(db, 'usernames', normalizeUsername(id)));
+    email = snap.exists() ? snap.data().email : '';
+  }
+  if (!email || isSyntheticEmail(email)) throw appError('auth/missing-email');
   const { auth, authMod } = await getFirebase();
   await authMod.sendPasswordResetEmail(auth, email);
 }
@@ -194,6 +252,8 @@ export function authErrorKey(err) {
     'app/username-taken': 'auth.errUsernameTaken',
     'app/username-invalid': 'auth.errUsernameInvalid',
     'permission-denied': 'auth.errGeneric',
+    'auth/requires-recent-login': 'auth.errRecentLogin',
+    'auth/missing-email': 'auth.errNoEmail',
   };
   return map[code] || 'auth.errGeneric';
 }

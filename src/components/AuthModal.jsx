@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { X, CheckCircle2, Sparkles, Eye, EyeOff, Loader2, ArrowLeft, MailCheck, Info, AtSign, XCircle } from 'lucide-react';
 import { useI18n } from '../i18n';
 import {
-  registerWithEmail,
+  registerWithIdentifier,
   loginWithIdentifier,
   loginWithGoogle,
   sendResetEmail,
@@ -32,9 +32,7 @@ const inputCls =
 export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOpenLegal, onLocalLogin, isCloud }) {
   const { t } = useI18n();
   const [view, setView] = useState(mode || 'login'); // login | register | reset
-  const [identifier, setIdentifier] = useState(''); // email hoặc username (đăng nhập)
-  const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
+  const [identifier, setIdentifier] = useState(''); // email HOẶC username (cả đăng nhập lẫn đăng ký)
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [agreed, setAgreed] = useState(false);
@@ -63,10 +61,11 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
     };
   }, [mode, onClose]);
 
-  // Kiểm tra username còn trống (đợi người dùng ngừng gõ 400ms)
+  // Đăng ký bằng username: kiểm tra tên còn trống (đợi ngừng gõ 400ms)
+  const isEmailId = identifier.includes('@');
   useEffect(() => {
-    if (view !== 'register') return undefined;
-    const u = normalizeUsername(username);
+    if (view !== 'register' || identifier.includes('@')) return setNameState('');
+    const u = normalizeUsername(identifier);
     if (!u) return setNameState('');
     if (!USERNAME_RE.test(u)) return setNameState('invalid');
     if (!isCloud) return setNameState('ok');
@@ -77,7 +76,7 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
         .catch(() => setNameState(''));
     }, 400);
     return () => clearTimeout(timer);
-  }, [username, view, isCloud]);
+  }, [identifier, view, isCloud]);
 
   if (!mode) return null;
 
@@ -93,6 +92,7 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    if (!identifier.trim()) return setError(t('auth.errNeedId'));
     if (view === 'register') {
       if (nameState === 'invalid') return setError(t('auth.errUsernameInvalid'));
       if (nameState === 'taken') return setError(t('auth.errUsernameTaken'));
@@ -102,8 +102,8 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
 
     if (!isCloud) {
       if (view === 'reset') return setResetSent(true);
-      const handle = view === 'register' ? normalizeUsername(username) : normalizeUsername(identifier.split('@')[0]);
-      const u = { name: handle || 'ban', username: handle || 'ban', email: view === 'register' ? email.trim() : identifier.includes('@') ? identifier.trim() : '' };
+      const handle = normalizeUsername(identifier.split('@')[0]).replace(/[^a-z0-9_.]/g, '') || 'ban';
+      const u = { name: handle, username: handle, email: isEmailId ? identifier.trim() : '' };
       onLocalLogin(u);
       return onSuccess(u);
     }
@@ -111,10 +111,10 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
     setBusy('email');
     try {
       if (view === 'reset') {
-        await sendResetEmail(email.trim());
+        await sendResetEmail(identifier);
         setResetSent(true);
       } else {
-        const u = view === 'register' ? await registerWithEmail(username, email.trim(), password) : await loginWithIdentifier(identifier, password);
+        const u = view === 'register' ? await registerWithIdentifier(identifier, password) : await loginWithIdentifier(identifier, password);
         onSuccess(u);
       }
     } catch (err) {
@@ -146,7 +146,7 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
     ok: <span className="flex items-center gap-1 text-emerald-400"><CheckCircle2 className="h-3.5 w-3.5" />{t('auth.usernameOk')}</span>,
     taken: <span className="flex items-center gap-1 text-rose-400"><XCircle className="h-3.5 w-3.5" />{t('auth.errUsernameTaken')}</span>,
     invalid: <span className="text-amber-300">{t('auth.usernameRule')}</span>,
-  }[nameState] || <span className="text-slate-500">{t('auth.usernameRule')}</span>;
+  }[nameState] || <span className="text-slate-500">{t('auth.regHint')}</span>;
 
   return (
     <div
@@ -183,8 +183,10 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
         </div>
 
         {/* Form */}
-        <div className="overflow-y-auto overscroll-contain px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 sm:px-7 sm:py-7">
-          <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-700 sm:hidden" aria-hidden />
+        <div className="flex flex-col overflow-y-auto overscroll-contain px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 sm:px-8 sm:py-7">
+          <div className="mx-auto mb-3 h-1.5 w-10 shrink-0 rounded-full bg-slate-700 sm:hidden" aria-hidden />
+          {/* my-auto: căn form vào giữa cột theo chiều dọc */}
+          <div className="my-auto w-full">
 
           {view === 'reset' ? (
             <div>
@@ -203,7 +205,7 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
                   <p className="text-[11px] italic text-slate-400">{t('auth.slogan')}</p>
                 </div>
               </div>
-              <div className="grid grid-cols-2 rounded-xl border border-slate-800 bg-[#0B1120] p-1 text-xs font-bold sm:mr-10 sm:text-[13px]">
+              <div className="grid grid-cols-2 rounded-xl border border-slate-800 bg-[#0B1120] p-1 text-xs font-bold sm:text-[13px]">
                 {[
                   ['login', t('auth.login')],
                   ['register', t('auth.register')],
@@ -232,60 +234,31 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
           {view === 'reset' && resetSent ? (
             <div className="mt-6 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-5 text-sm text-emerald-100">
               <MailCheck className="mb-2 h-6 w-6 text-emerald-300" />
-              {t('auth.resetSent', { email })}
+              {t('auth.resetSent', { email: identifier })}
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="mt-4 space-y-3" noValidate>
-              {view === 'login' && (
-                <input
-                  aria-label={t('auth.identifier')}
-                  type="text"
-                  autoComplete="username"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  required
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder={t('auth.identifier')}
-                  className={inputCls}
-                />
-              )}
-
-              {view === 'register' && (
-                <div>
-                  <div className="relative">
-                    <AtSign className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-                    <input
-                      aria-label="Username"
-                      type="text"
-                      autoComplete="username"
-                      autoCapitalize="none"
-                      spellCheck={false}
-                      required
-                      maxLength={20}
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/\s/g, ''))}
-                      placeholder="username"
-                      className={`${inputCls} pl-10`}
-                    />
-                  </div>
-                  <p className="mt-1 min-h-[1rem] px-1 text-[11px]">{nameHint}</p>
+              <div>
+                <div className="relative">
+                  <AtSign className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                  <input
+                    aria-label={t('auth.identifier')}
+                    type="text"
+                    inputMode="email"
+                    autoComplete={view === 'register' ? 'email' : 'username'}
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    required
+                    value={identifier}
+                    onChange={(e) => setIdentifier(e.target.value.replace(/\s/g, ''))}
+                    placeholder={t('auth.identifier')}
+                    className={`${inputCls} pl-10`}
+                  />
                 </div>
-              )}
-
-              {(view === 'register' || view === 'reset') && (
-                <input
-                  aria-label="Email"
-                  type="email"
-                  inputMode="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Email"
-                  className={inputCls}
-                />
-              )}
+                {view === 'register' && (
+                  <p className="mt-1 min-h-[1rem] px-1 text-[11px]">{isEmailId ? <span className="text-slate-500">{t('auth.regEmailHint')}</span> : nameHint}</p>
+                )}
+              </div>
 
               {view !== 'reset' && (
                 <div className="relative">
@@ -374,6 +347,7 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
               </button>
             </>
           )}
+          </div>
         </div>
       </div>
     </div>

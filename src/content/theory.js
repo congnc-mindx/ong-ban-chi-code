@@ -28,8 +28,8 @@ export const THEORY_TRACKS = [
     accent: 'from-amber-400 to-orange-500',
     practiceId: 'javascript',
     desc: {
-      vi: 'Ngôn ngữ của trình duyệt: làm web động, game nhỏ, cả server với Node.js.',
-      en: 'The language of the browser: interactive websites, small games and even servers with Node.js.',
+      vi: 'Làm web động, game nhỏ và cả server Node.js.',
+      en: 'Interactive websites, small games and Node.js servers.',
     },
   },
   {
@@ -41,8 +41,8 @@ export const THEORY_TRACKS = [
     accent: 'from-emerald-400 to-teal-500',
     practiceId: 'python',
     desc: {
-      vi: 'Cú pháp gần với tiếng Anh, hợp cho người mới, tự động hóa và AI.',
-      en: 'Reads almost like English — great for beginners, automation and AI.',
+      vi: 'Dễ đọc như tiếng Anh, hợp người mới, AI.',
+      en: 'Reads like English — great for beginners and AI.',
     },
   },
   {
@@ -54,8 +54,8 @@ export const THEORY_TRACKS = [
     accent: 'from-sky-500 to-cyan-400',
     practiceId: 'htmlcss',
     desc: {
-      vi: 'Bộ khung và lớp áo của mọi trang web. Học xong là tự dựng được trang của mình.',
-      en: 'The skeleton and the clothes of every web page. Learn them and build your own site.',
+      vi: 'Khung và giao diện của mọi trang web.',
+      en: 'The structure and style of every web page.',
     },
   },
   {
@@ -67,8 +67,8 @@ export const THEORY_TRACKS = [
     accent: 'from-violet-500 to-fuchsia-500',
     practiceId: 'cpp',
     desc: {
-      vi: 'Nhanh và mạnh: thi tin học, thuật toán, game engine, phần mềm hệ thống.',
-      en: 'Fast and powerful: programming contests, algorithms, game engines and system software.',
+      vi: 'Nhanh, mạnh: thi Tin học, thuật toán, game.',
+      en: 'Fast and powerful: contests, algorithms, games.',
     },
   },
   {
@@ -80,8 +80,8 @@ export const THEORY_TRACKS = [
     accent: 'from-rose-500 to-orange-500',
     practiceId: 'java',
     desc: {
-      vi: 'Chặt chẽ, hướng đối tượng: ứng dụng Android, hệ thống ngân hàng, backend lớn.',
-      en: 'Strict and object-oriented: Android apps, banking systems and large backends.',
+      vi: 'Chặt chẽ, hướng đối tượng: Android, backend.',
+      en: 'Strict, object-oriented: Android and backends.',
     },
   },
 ];
