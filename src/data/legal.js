@@ -40,8 +40,12 @@ export const OWNER = {
   phone: '',
   email: '',
   zalo: '', // số Zalo hoặc đường dẫn
-  facebook: '',
+
+  // Mạng xã hội hiện ở chân trang. KIỂM TRA LẠI đường dẫn TikTok và Facebook
+  // cho đúng trang của bạn (để '' nếu chưa có thì nút đó sẽ ẩn).
   youtube: 'https://www.youtube.com/@ongbanchicode',
+  tiktok: 'https://www.tiktok.com/@ongbanchicode',
+  facebook: 'https://www.facebook.com/ongbanchicode',
   supportHours: '8:00 – 21:00, Thứ Hai đến Chủ nhật',
 
   // Sau khi được xác nhận thông báo website:

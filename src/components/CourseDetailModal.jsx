@@ -9,18 +9,23 @@ import {
   BookOpen,
   Star,
 } from 'lucide-react';
+import { useI18n } from '../i18n';
+import { locCourse } from '../i18n/data';
+import { COURSES } from '../data/courses';
 
 export default function CourseDetailModal({
-  course,
+  course: courseProp,
   isOwned,
   inCart,
   onClose,
   onAddToCart,
   onStartLanguage,
 }) {
+  const { t, lang, money, num } = useI18n();
   const [openModuleIdx, setOpenModuleIdx] = useState(0);
 
-  if (!course) return null;
+  if (!courseProp) return null;
+  const course = locCourse(COURSES.find((c) => c.id === courseProp.id) || courseProp, lang);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
@@ -29,6 +34,7 @@ export default function CourseDetailModal({
         <div className={`relative bg-gradient-to-br ${course.accent} p-6`}>
           <button
             onClick={onClose}
+            aria-label={t('common.close')}
             className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-xl bg-slate-950/50 text-white hover:bg-slate-950/80"
           >
             <X className="h-4 w-4" />
@@ -44,11 +50,11 @@ export default function CourseDetailModal({
               <Clock className="h-3.5 w-3.5" /> {course.duration}
             </span>
             <span className="flex items-center gap-1">
-              <BookOpen className="h-3.5 w-3.5" /> {course.lessons} bài học
+              <BookOpen className="h-3.5 w-3.5" /> {t('common.lessonsCount', { n: course.lessons })}
             </span>
             <span className="flex items-center gap-1">
               <Star className="h-3.5 w-3.5 fill-amber-300 text-amber-300" /> {course.rating} (
-              {course.students.toLocaleString('vi-VN')} học viên)
+              {t('detail.students', { n: num(course.students) })})
             </span>
           </div>
         </div>
@@ -57,7 +63,7 @@ export default function CourseDetailModal({
         <div className="flex-1 space-y-6 overflow-y-auto p-6">
           <div>
             <h3 className="text-sm font-bold uppercase tracking-wider text-sky-400">
-              Bạn sẽ làm được gì sau khóa học?
+              {t('detail.outcomes')}
             </h3>
             <ul className="mt-3 space-y-2">
               {course.highlights.map((h) => (
@@ -72,7 +78,7 @@ export default function CourseDetailModal({
           {/* Syllabus Accordion */}
           <div>
             <h3 className="text-sm font-bold uppercase tracking-wider text-sky-400">
-              Nội dung chương trình học
+              {t('detail.syllabus')}
             </h3>
             <div className="mt-3 space-y-2.5">
               {course.syllabus.map((mod, idx) => {
@@ -114,14 +120,14 @@ export default function CourseDetailModal({
         <div className="flex items-center justify-between border-t border-slate-800 bg-[#0B1120] px-6 py-4">
           <div>
             {course.price === 0 ? (
-              <span className="text-xl font-extrabold text-emerald-400">Miễn phí</span>
+              <span className="text-xl font-extrabold text-emerald-400">{t('common.free')}</span>
             ) : (
               <div className="flex items-baseline gap-2">
                 <span className="text-xl font-extrabold text-white">
-                  {course.price.toLocaleString('vi-VN')}đ
+                  {money(course.price)}
                 </span>
                 <span className="text-xs text-slate-500 line-through">
-                  {course.originalPrice.toLocaleString('vi-VN')}đ
+                  {money(course.originalPrice)}
                 </span>
               </div>
             )}
@@ -136,12 +142,12 @@ export default function CourseDetailModal({
               className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-400"
             >
               <Play className="h-4 w-4 fill-current" />
-              Vào học ngay
+              {t('detail.start')}
             </button>
           ) : inCart ? (
             <span className="inline-flex items-center gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 px-5 py-2.5 text-sm font-bold text-sky-300">
               <CheckCircle2 className="h-4 w-4" />
-              Đã ở trong giỏ
+              {t('detail.inCart')}
             </span>
           ) : (
             <button
@@ -152,7 +158,7 @@ export default function CourseDetailModal({
               className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-glow"
             >
               <ShoppingCart className="h-4 w-4" />
-              Thêm vào giỏ hàng
+              {t('common.addToCart')}
             </button>
           )}
         </div>

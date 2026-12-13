@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { X, Terminal, CheckCircle2, Sparkles } from 'lucide-react';
+import { useI18n } from '../i18n';
 
 export default function AuthModal({ isOpen, onClose, onSuccess, onOpenLegal }) {
+  const { t } = useI18n();
   const [mode, setMode] = useState('register'); // register | login
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -35,7 +37,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess, onOpenLegal }) {
         <button
           onClick={onClose}
           className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900/80 text-slate-400 hover:text-white"
-          aria-label="Đóng"
+          aria-label={t('common.close')}
         >
           <X className="h-4 w-4" />
         </button>
@@ -47,18 +49,18 @@ export default function AuthModal({ isOpen, onClose, onSuccess, onOpenLegal }) {
               <Terminal className="h-6 w-6 text-white" />
             </div>
             <h2 className="mt-5 text-2xl font-extrabold leading-tight text-white">
-              Bắt đầu hành trình lập trình cùng Ông Bạn Chí Code
+              {t('auth.title')}
             </h2>
             <p className="mt-2 text-xs leading-relaxed text-sky-100/85">
-              Một tài khoản duy nhất để luyện code 5 ngôn ngữ, lưu điểm XP và học toàn bộ khóa học Pro.
+              {t('auth.sub')}
             </p>
           </div>
 
           <ul className="space-y-2.5 text-xs font-medium text-sky-50">
             {[
-              'Chấm code trực tiếp trên trình duyệt',
-              'Đồng bộ Streak & Góc học tập',
-              'Tặng mã CHICODE20 giảm 20% khóa Pro',
+              t('auth.perk1'),
+              t('auth.perk2'),
+              t('auth.perk3'),
             ].map((item) => (
               <li key={item} className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-300" />
@@ -80,7 +82,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess, onOpenLegal }) {
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              Tạo tài khoản miễn phí
+              {t('auth.register')}
             </button>
             <button
               type="button"
@@ -91,7 +93,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess, onOpenLegal }) {
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              Đã có tài khoản
+              {t('auth.login')}
             </button>
           </div>
 
@@ -99,14 +101,14 @@ export default function AuthModal({ isOpen, onClose, onSuccess, onOpenLegal }) {
             {mode === 'register' && (
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                  Tên hiển thị của bạn
+                  {t('auth.name')}
                 </label>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Ví dụ: Nguyễn Chí Công"
+                  placeholder={t('auth.namePh')}
                   className="w-full rounded-xl border border-slate-700 bg-[#0B1120] px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
                 />
               </div>
@@ -125,7 +127,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess, onOpenLegal }) {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-300">Mật khẩu</label>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-300">{t('auth.password')}</label>
               <input
                 type="password"
                 required
@@ -146,10 +148,10 @@ export default function AuthModal({ isOpen, onClose, onSuccess, onOpenLegal }) {
                   className="mt-0.5 h-4 w-4 shrink-0 accent-sky-500"
                 />
                 <span>
-                  Tôi đồng ý với{' '}
-                  <button type="button" onClick={() => onOpenLegal('dieu-khoan')} className="font-semibold text-sky-400 hover:underline">Điều khoản sử dụng</button>{' '}
-                  và cho phép xử lý dữ liệu cá nhân theo{' '}
-                  <button type="button" onClick={() => onOpenLegal('bao-mat')} className="font-semibold text-sky-400 hover:underline">Chính sách bảo vệ dữ liệu cá nhân</button>.
+                  {t('auth.agreePre')}{' '}
+                  <button type="button" onClick={() => onOpenLegal('dieu-khoan')} className="font-semibold text-sky-400 hover:underline">{t('legal.terms')}</button>{' '}
+                  {t('auth.agreeMid')}{' '}
+                  <button type="button" onClick={() => onOpenLegal('bao-mat')} className="font-semibold text-sky-400 hover:underline">{t('legal.privacy')}</button>.
                 </span>
               </label>
             )}
@@ -158,13 +160,13 @@ export default function AuthModal({ isOpen, onClose, onSuccess, onOpenLegal }) {
               type="submit"
               className="w-full rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 py-3 text-sm font-bold text-white shadow-glow transition hover:brightness-110"
             >
-              {mode === 'register' ? 'Bắt đầu học miễn phí' : 'Tiếp tục vào học'}
+              {mode === 'register' ? t('auth.submitRegister') : t('auth.submitLogin')}
             </button>
           </form>
 
           <div className="my-5 flex items-center gap-3">
             <span className="h-px flex-1 bg-slate-800" />
-            <span className="text-[11px] text-slate-500">hoặc trải nghiệm nhanh</span>
+            <span className="text-[11px] text-slate-500">{t('auth.or')}</span>
             <span className="h-px flex-1 bg-slate-800" />
           </div>
 
@@ -174,7 +176,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess, onOpenLegal }) {
             className="flex w-full items-center justify-center gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 py-2.5 text-xs font-bold text-sky-300 transition hover:bg-sky-500/20"
           >
             <Sparkles className="h-4 w-4" />
-            Vào nhanh bằng tài khoản Demo
+            {t('auth.demo')}
           </button>
         </div>
       </div>

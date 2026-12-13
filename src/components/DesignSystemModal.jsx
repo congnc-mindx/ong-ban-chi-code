@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, Copy, Check } from 'lucide-react';
+import { useI18n } from '../i18n';
 
 const COLOR_TOKENS = [
   { name: 'Canvas Dark', hex: '#0B1120', usage: 'Nền chính toàn trang' },
@@ -11,6 +12,7 @@ const COLOR_TOKENS = [
 ];
 
 export default function DesignSystemModal({ isOpen, onClose }) {
+  const { t } = useI18n();
   const [copiedHex, setCopiedHex] = useState('');
 
   if (!isOpen) return null;
@@ -26,19 +28,20 @@ export default function DesignSystemModal({ isOpen, onClose }) {
       <div className="relative max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-800 bg-[#0F172A] p-6 shadow-2xl">
         <button
           onClick={onClose}
+          aria-label={t('common.close')}
           className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-xl bg-slate-800 text-slate-400 hover:text-white"
         >
           <X className="h-4 w-4" />
         </button>
 
         <span className="text-xs font-bold uppercase tracking-wider text-sky-400">
-          Tài liệu nội bộ UI Kit
+          {t('ds.eyebrow')}
         </span>
         <h2 className="mt-1 text-xl font-extrabold text-white">
           Design System — Ông Bạn Chí Code
         </h2>
         <p className="mt-1 text-xs text-slate-400">
-          Quy chuẩn màu sắc & typography dùng chung cho toàn bộ dự án React + Tailwind. Nhấn vào ô màu để sao chép mã HEX.
+          {t('ds.sub')}
         </p>
 
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -67,7 +70,7 @@ export default function DesignSystemModal({ isOpen, onClose }) {
         </div>
 
         <div className="mt-6 rounded-2xl border border-slate-800 bg-[#0B1120] p-4">
-          <p className="text-xs font-bold text-slate-300">Typography chuẩn</p>
+          <p className="text-xs font-bold text-slate-300">{t('ds.typo')}</p>
           <p className="mt-2 text-lg font-extrabold text-white">
             Be Vietnam Pro — Tiêu đề & Văn bản tiếng Việt rõ dấu
           </p>

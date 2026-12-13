@@ -11,9 +11,18 @@ import {
   BookOpen,
   Star,
   Zap,
+  GraduationCap,
+  Newspaper,
+  Clock,
 } from 'lucide-react';
 import { COURSES } from '../data/courses';
 import { LANGUAGES } from '../data/languages';
+import { useI18n } from '../i18n';
+import { locCourse, locLanguage } from '../i18n/data';
+import { hrefFor } from '../router';
+import { THEORY_TRACKS, getTrackLessons } from '../content/theory';
+import { getAllPosts } from '../content/blog';
+import { coverClass } from './blog/covers';
 
 export default function HomePage({
   user,
@@ -22,7 +31,9 @@ export default function HomePage({
   onStartLanguage,
   onSelectCourse,
 }) {
-  const featuredCourses = COURSES.slice(0, 3);
+  const { t, lang, money, num, date } = useI18n();
+  const featuredCourses = COURSES.slice(0, 3).map((c) => locCourse(c, lang));
+  const latestPosts = getAllPosts(lang).slice(0, 3);
 
   const handlePrimaryCTA = () => {
     if (user) {
@@ -42,18 +53,18 @@ export default function HomePage({
           <div className="lg:col-span-7">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-sky-500/30 bg-sky-500/10 px-3.5 py-1.5 text-xs font-semibold text-sky-300">
               <Sparkles className="h-3.5 w-3.5" />
-              Nền tảng học lập trình tương tác + Lộ trình thực chiến
+              {t('home.badge')}
             </div>
 
             <h1 className="text-4xl font-extrabold leading-[1.15] tracking-tight text-white sm:text-5xl lg:text-6xl">
-              Học lập trình cùng{' '}
+              {t('home.titleLead')}{' '}
               <span className="bg-gradient-to-r from-sky-400 via-cyan-300 to-blue-500 bg-clip-text text-transparent">
                 Ông Bạn Chí Code
               </span>
             </h1>
 
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-              Không học lý thuyết suông. Chọn ngôn ngữ yêu thích, gõ code trực tiếp trên trình duyệt với hệ thống chấm test tự động, tích lũy XP mỗi ngày và bứt tốc sự nghiệp qua các khóa học Pro thực chiến.
+              {t('home.subtitle')}
             </p>
 
             {/* Dual CTA */}
@@ -63,32 +74,32 @@ export default function HomePage({
                 className="inline-flex items-center gap-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 px-6 py-3.5 text-sm font-bold text-white shadow-glow transition hover:brightness-110 active:scale-[0.98]"
               >
                 <Zap className="h-4 w-4" />
-                {user ? 'Vào luyện code ngay' : 'Bắt đầu miễn phí'}
+                {user ? t('home.ctaPractice') : t('cta.startFree')}
                 <ArrowRight className="h-4 w-4" />
               </button>
 
-              <button
-                onClick={() => onNavigate('practice')}
+              <a
+                href={hrefFor('theory')}
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 px-6 py-3.5 text-sm font-bold text-slate-200 transition hover:border-sky-500/50 hover:bg-slate-800 hover:text-white"
               >
-                <Code2 className="h-4 w-4 text-sky-400" />
-                Code thử ngay (5 ngôn ngữ)
-              </button>
+                <GraduationCap className="h-4 w-4 text-sky-400" />
+                {t('home.ctaTheory')}
+              </a>
             </div>
 
             {/* Trust Stats */}
             <div className="mt-10 grid max-w-lg grid-cols-3 gap-6 border-t border-slate-800/90 pt-7">
               <div>
                 <p className="text-2xl font-extrabold text-white">15.000+</p>
-                <p className="text-xs font-medium text-slate-400">Học viên đang luyện</p>
+                <p className="text-xs font-medium text-slate-400">{t('home.statLearners')}</p>
               </div>
               <div>
                 <p className="text-2xl font-extrabold text-sky-400">200+</p>
-                <p className="text-xs font-medium text-slate-400">Bài tập chấm tự động</p>
+                <p className="text-xs font-medium text-slate-400">{t('home.statExercises')}</p>
               </div>
               <div>
                 <p className="text-2xl font-extrabold text-emerald-400">4.9/5</p>
-                <p className="text-xs font-medium text-slate-400">Đánh giá khóa học</p>
+                <p className="text-xs font-medium text-slate-400">{t('home.statRating')}</p>
               </div>
             </div>
           </div>
@@ -116,13 +127,13 @@ export default function HomePage({
                     <span className="text-sky-400">function</span>{' '}
                     <span className="text-amber-300">tinhTongDonHang</span>(giaGoc, giam) {'{\n'}
                     {'  '}
-                    <span className="text-slate-500">// Áp dụng mã CHICODE20 cực mượt</span>
+                    <span className="text-slate-500">{t('home.codeComment')}</span>
                     {'\n'}
                     {'  '}
                     <span className="text-sky-400">return</span> Math.
                     <span className="text-emerald-300">round</span>(giaGoc * (1 - giam / 100));
                     {'\n}\n\n'}
-                    <span className="text-slate-500">// Kết quả Test Case #1</span>
+                    <span className="text-slate-500">{t('home.codeResult')}</span>
                     {'\n'}
                     <span className="text-emerald-400">✔</span> tinhTongDonHang(500000, 20) ==={' '}
                     <span className="text-sky-300">400000</span>
@@ -134,10 +145,10 @@ export default function HomePage({
                     <CheckCircle2 className="h-5 w-5 text-emerald-400" />
                     <div>
                       <p className="font-sans text-xs font-bold text-emerald-300">
-                        Vượt qua toàn bộ Test Cases!
+                        {t('home.passedAll')}
                       </p>
                       <p className="font-sans text-[11px] text-emerald-200/70">
-                        +50 XP • Giữ vững chuỗi học tập
+                        {t('home.passedSub')}
                       </p>
                     </div>
                   </div>
@@ -146,7 +157,7 @@ export default function HomePage({
                     className="inline-flex items-center gap-1 rounded-lg bg-emerald-500 px-3 py-1.5 font-sans text-xs font-bold text-slate-950 transition hover:bg-emerald-400"
                   >
                     <Play className="h-3 w-3 fill-current" />
-                    Thử ngay
+                    {t('home.tryNow')}
                   </button>
                 </div>
               </div>
@@ -160,23 +171,23 @@ export default function HomePage({
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-sky-400">
-              Chọn ngôn ngữ bạn muốn chinh phục
+              {t('home.langEyebrow')}
             </p>
             <h2 className="mt-1 text-2xl font-extrabold text-white sm:text-3xl">
-              Bắt đầu luyện code chỉ sau 1 cú nhấp chuột
+              {t('home.langTitle')}
             </h2>
           </div>
           <button
             onClick={() => onNavigate('practice')}
             className="inline-flex items-center gap-1.5 text-sm font-bold text-sky-400 transition hover:text-sky-300"
           >
-            Xem tất cả ngôn ngữ
+            {t('home.langAll')}
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {LANGUAGES.map((lang) => (
+          {LANGUAGES.map((l) => locLanguage(l, lang)).map((lang) => (
             <button
               key={lang.id}
               onClick={() => onStartLanguage(lang.id)}
@@ -190,7 +201,7 @@ export default function HomePage({
                     {lang.shortTag}
                   </span>
                   <span className="text-xs font-medium text-slate-400">
-                    {lang.totalExercises} bài tập
+                    {t('common.exercisesCount', { n: lang.totalExercises })}
                   </span>
                 </div>
                 <h3 className="mt-4 text-base font-bold text-white group-hover:text-sky-300">
@@ -201,10 +212,43 @@ export default function HomePage({
                 </p>
               </div>
               <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-sky-400">
-                Luyện ngay <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                {t('home.practiceNow')} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
               </span>
             </button>
           ))}
+        </div>
+      </section>
+
+      {/* THEORY TEASER */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-sky-400">{t('home.theoryEyebrow')}</p>
+            <h2 className="mt-1 text-2xl font-extrabold text-white sm:text-3xl">{t('home.theoryTitle')}</h2>
+            <p className="mt-2 max-w-2xl text-sm text-slate-400">{t('home.theorySub')}</p>
+          </div>
+          <a href={hrefFor('theory')} className="inline-flex items-center gap-1.5 text-sm font-bold text-sky-400 hover:text-sky-300">
+            {t('home.theoryAll')}
+            <ArrowRight className="h-4 w-4" />
+          </a>
+        </div>
+        <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+          {THEORY_TRACKS.map((track) => {
+            const lessons = getTrackLessons(track.id, lang);
+            return (
+              <a
+                key={track.id}
+                href={hrefFor('theory', track.id)}
+                className={`group rounded-2xl border border-slate-800 bg-[#0F172A] p-5 transition duration-200 hover:-translate-y-1 ${track.glowColor}`}
+              >
+                <span className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border font-mono text-sm font-extrabold ${track.badgeColor}`}>
+                  {track.shortTag}
+                </span>
+                <h3 className="mt-4 text-base font-bold text-white group-hover:text-sky-300">{track.name}</h3>
+                <p className="mt-1 text-xs text-slate-400">{t('common.lessonsCount', { n: lessons.length })}</p>
+              </a>
+            );
+          })}
         </div>
       </section>
 
@@ -213,30 +257,18 @@ export default function HomePage({
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-2xl font-extrabold text-white sm:text-3xl">
-              Vì sao học viên chọn Ông Bạn Chí Code?
+              {t('home.whyTitle')}
             </h2>
             <p className="mt-3 text-sm text-slate-400 sm:text-base">
-              Thiết kế tối ưu theo hành trình người học lập trình thực tế: học xong hiểu bản chất, có sản phẩm mang đi xin việc.
+              {t('home.whySub')}
             </p>
           </div>
 
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
             {[
-              {
-                icon: Code2,
-                title: 'Học đến đâu, thực hành đến đó',
-                desc: 'IDE 3 khung trực quan với gợi ý mở dần từng bước giúp bạn tự giải được bài thay vì chép đáp án.',
-              },
-              {
-                icon: Trophy,
-                title: 'Gamification giữ lửa mỗi ngày',
-                desc: 'Tích điểm XP, duy trì chuỗi Streak và theo dõi bản đồ nhiệt 12 tuần ngay trong Góc học tập.',
-              },
-              {
-                icon: ShieldCheck,
-                title: 'Lộ trình Pro gắn dự án thật',
-                desc: 'Các khóa học trả phí đi sâu vào kiến trúc dự án React, Tailwind, Python AI và phỏng vấn thực chiến.',
-              },
+              { icon: Code2, title: t('home.why1Title'), desc: t('home.why1Desc') },
+              { icon: Trophy, title: t('home.why2Title'), desc: t('home.why2Desc') },
+              { icon: ShieldCheck, title: t('home.why3Title'), desc: t('home.why3Desc') },
             ].map(({ icon: Icon, title, desc }) => (
               <div
                 key={title}
@@ -258,17 +290,17 @@ export default function HomePage({
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-sky-400">
-              Khóa học nổi bật
+              {t('home.featuredEyebrow')}
             </p>
             <h2 className="mt-1 text-2xl font-extrabold text-white sm:text-3xl">
-              Từ nền tảng miễn phí đến dự án Pro
+              {t('home.featuredTitle')}
             </h2>
           </div>
           <button
             onClick={() => onNavigate('courses')}
             className="inline-flex items-center gap-1.5 text-sm font-bold text-sky-400 hover:text-sky-300"
           >
-            Khám phá toàn bộ khóa học
+            {t('home.featuredAll')}
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>
@@ -285,7 +317,7 @@ export default function HomePage({
                   {course.tag}
                 </span>
                 <p className="mt-4 font-mono text-xs font-semibold text-white/90">
-                  {course.category} • {course.lessons} bài học
+                  {course.category} • {t('common.lessonsCount', { n: course.lessons })}
                 </p>
               </div>
               <div className="flex flex-1 flex-col justify-between p-5">
@@ -301,10 +333,10 @@ export default function HomePage({
                   <div className="flex items-center gap-1 text-xs font-semibold text-amber-400">
                     <Star className="h-3.5 w-3.5 fill-amber-400" />
                     {course.rating}
-                    <span className="ml-1 text-slate-500">({course.students.toLocaleString('vi-VN')})</span>
+                    <span className="ml-1 text-slate-500">({num(course.students)})</span>
                   </div>
                   <span className="text-sm font-extrabold text-sky-400">
-                    {course.price === 0 ? 'Miễn phí' : `${course.price.toLocaleString('vi-VN')}đ`}
+                    {course.price === 0 ? t('common.free') : money(course.price)}
                   </span>
                 </div>
               </div>
@@ -313,6 +345,47 @@ export default function HomePage({
         </div>
       </section>
 
+      {/* LATEST BLOG POSTS */}
+      {latestPosts.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-sky-400">{t('home.blogEyebrow')}</p>
+              <h2 className="mt-1 text-2xl font-extrabold text-white sm:text-3xl">{t('home.blogTitle')}</h2>
+            </div>
+            <a href={hrefFor('blog')} className="inline-flex items-center gap-1.5 text-sm font-bold text-sky-400 hover:text-sky-300">
+              {t('home.blogAll')}
+              <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {latestPosts.map((post) => (
+              <a
+                key={post.slug}
+                href={hrefFor('blog', post.slug)}
+                className="group flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-[#0F172A] transition duration-200 hover:-translate-y-1 hover:border-sky-500/40"
+              >
+                <div className={`relative h-28 p-5 ${coverClass(post.cover)}`}>
+                  <Newspaper className="h-5 w-5 text-white/80" />
+                  {post.tags[0] && (
+                    <span className="absolute bottom-4 left-5 rounded-lg bg-slate-950/60 px-2.5 py-1 text-xs font-bold text-white backdrop-blur">
+                      {post.tags[0]}
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-1 flex-col justify-between p-5">
+                  <h3 className="text-base font-bold leading-snug text-white group-hover:text-sky-300">{post.title}</h3>
+                  <p className="mt-4 flex items-center gap-3 text-xs text-slate-500">
+                    <span>{date(post.date)}</span>
+                    <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{t('blog.readMinutes', { n: post.readMinutes })}</span>
+                  </p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* BOTTOM CTA BANNER */}
       <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
         <div className="relative overflow-hidden rounded-3xl border border-sky-500/30 bg-gradient-to-r from-slate-900 via-[#0F172A] to-sky-950/70 p-8 sm:p-12">
@@ -320,13 +393,13 @@ export default function HomePage({
             <div className="max-w-xl">
               <div className="inline-flex items-center gap-2 text-xs font-bold text-sky-400">
                 <Users className="h-4 w-4" />
-                Mã ưu đãi cho thành viên mới: CHICODE20 (-20%)
+                {t('home.bannerCoupon')}
               </div>
               <h2 className="mt-2 text-2xl font-extrabold text-white sm:text-3xl">
-                Sẵn sàng viết dòng code đầu tiên hôm nay chưa?
+                {t('home.bannerTitle')}
               </h2>
               <p className="mt-2 text-sm text-slate-300">
-                Tạo tài khoản trong 10 giây để lưu toàn bộ tiến độ luyện tập, điểm XP và mở khóa kho bài tập miễn phí.
+                {t('home.bannerSub')}
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -334,7 +407,7 @@ export default function HomePage({
                 onClick={handlePrimaryCTA}
                 className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-6 py-3.5 text-sm font-bold text-slate-950 transition hover:bg-sky-400"
               >
-                {user ? 'Mở Góc học tập' : 'Bắt đầu miễn phí ngay'}
+                {user ? t('home.openDashboard') : t('home.startFreeNow')}
                 <ArrowRight className="h-4 w-4" />
               </button>
               <button
@@ -342,7 +415,7 @@ export default function HomePage({
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/70 px-5 py-3.5 text-sm font-bold text-white hover:border-sky-500/40"
               >
                 <BookOpen className="h-4 w-4 text-sky-400" />
-                Xem khóa học
+                {t('home.viewCourses')}
               </button>
             </div>
           </div>

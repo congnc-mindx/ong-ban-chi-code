@@ -1,5 +1,40 @@
 // Trình chấm bài tập trực tiếp trên trình duyệt cho IDE Ông Bạn Chí Code
-export function runExerciseTests(languageId, exercise, userCode) {
+
+// Thông báo của trình chấm theo ngôn ngữ giao diện (vi / en)
+const RUNNER_MSG = {
+  vi: {
+    unsupported: 'Ngôn ngữ chưa được hỗ trợ.',
+    noJsFn: 'Không tìm thấy hàm "{fn}". Hãy giữ đúng tên hàm đề bài yêu cầu.',
+    runtime: 'Lỗi thực thi: {msg}',
+    jsSyntax: 'Lỗi cú pháp JavaScript: {msg}',
+    domOk: 'Đạt chuẩn DOM/CSS',
+    valid: 'Hợp lệ',
+    notMatched: 'Chưa khớp yêu cầu',
+    noPyFn: 'Không tìm thấy hàm def {fn}(...).',
+    wrongResult: 'Chưa trả về kết quả đúng (kiểm tra lại logic)',
+    noCppFn: 'Không tìm thấy chữ ký hàm int timMaxBaSo(int a, int b, int c).',
+    noJavaFn: 'Không tìm thấy phương thức boolean laNamNhuan(int nam).',
+  },
+  en: {
+    unsupported: 'This language is not supported yet.',
+    noJsFn: 'Function "{fn}" was not found. Keep the exact function name from the task.',
+    runtime: 'Runtime error: {msg}',
+    jsSyntax: 'JavaScript syntax error: {msg}',
+    domOk: 'Meets the DOM/CSS requirement',
+    valid: 'Valid',
+    notMatched: 'Does not match the requirement yet',
+    noPyFn: 'Function def {fn}(...) was not found.',
+    wrongResult: 'Wrong result (check your logic)',
+    noCppFn: 'Function signature int timMaxBaSo(int a, int b, int c) was not found.',
+    noJavaFn: 'Method boolean laNamNhuan(int nam) was not found.',
+  },
+};
+let runnerLang = 'vi';
+const m = (key, vars = {}) =>
+  (RUNNER_MSG[runnerLang]?.[key] || RUNNER_MSG.vi[key]).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+
+export function runExerciseTests(languageId, exercise, userCode, lang = 'vi') {
+  runnerLang = lang;
   const start = performance.now();
 
   if (languageId === 'javascript') {
@@ -21,7 +56,7 @@ export function runExerciseTests(languageId, exercise, userCode) {
   return {
     passedAll: false,
     runtimeMs: 1,
-    error: 'Ngôn ngữ chưa được hỗ trợ.',
+    error: m('unsupported'),
     results: [],
   };
 }
@@ -36,7 +71,7 @@ function runJavaScriptTests(exercise, userCode, start) {
       return {
         passedAll: false,
         runtimeMs: Math.max(1, Math.round(performance.now() - start)),
-        error: `Không tìm thấy hàm "${exercise.functionName}". Hãy giữ đúng tên hàm đề bài yêu cầu.`,
+        error: m('noJsFn', { fn: exercise.functionName }),
         results: [],
       };
     }
@@ -56,7 +91,7 @@ function runJavaScriptTests(exercise, userCode, start) {
         return {
           label: tc.label,
           expected: JSON.stringify(tc.expected),
-          actual: `Lỗi thực thi: ${err.message}`,
+          actual: m('runtime', { msg: err.message }),
           passed: false,
         };
       }
@@ -72,7 +107,7 @@ function runJavaScriptTests(exercise, userCode, start) {
     return {
       passedAll: false,
       runtimeMs: Math.max(1, Math.round(performance.now() - start)),
-      error: `Lỗi cú pháp JavaScript: ${err.message}`,
+      error: m('jsSyntax', { msg: err.message }),
       results: [],
     };
   }
@@ -102,8 +137,8 @@ function runHtmlCssTests(exercise, userCode, start) {
     }
     return {
       label: tc.label,
-      expected: 'Đạt chuẩn DOM/CSS',
-      actual: passed ? 'Hợp lệ' : 'Chưa khớp yêu cầu',
+      expected: m('domOk'),
+      actual: passed ? m('valid') : m('notMatched'),
       passed,
     };
   });
@@ -122,7 +157,7 @@ function runPythonTests(exercise, userCode, start) {
     return {
       passedAll: false,
       runtimeMs: 4,
-      error: `Không tìm thấy hàm def ${exercise.functionName}(...).`,
+      error: m('noPyFn', { fn: exercise.functionName }),
       results: [],
     };
   }
@@ -145,7 +180,7 @@ function runPythonTests(exercise, userCode, start) {
   const results = exercise.testCases.map((tc) => ({
     label: tc.label,
     expected: JSON.stringify(tc.expected),
-    actual: looksValid ? JSON.stringify(tc.expected) : 'Chưa trả về kết quả đúng (kiểm tra lại logic)',
+    actual: looksValid ? JSON.stringify(tc.expected) : m('wrongResult'),
     passed: looksValid,
   }));
 
@@ -163,7 +198,7 @@ function runCppTests(exercise, userCode, start) {
     return {
       passedAll: false,
       runtimeMs: 5,
-      error: 'Không tìm thấy chữ ký hàm int timMaxBaSo(int a, int b, int c).',
+      error: m('noCppFn'),
       results: [],
     };
   }
@@ -195,7 +230,7 @@ function runJavaTests(exercise, userCode, start) {
     return {
       passedAll: false,
       runtimeMs: 7,
-      error: 'Không tìm thấy phương thức boolean laNamNhuan(int nam).',
+      error: m('noJavaFn'),
       results: [],
     };
   }

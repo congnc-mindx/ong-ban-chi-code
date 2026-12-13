@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { X, Trash2, Tag, ShieldCheck, ShoppingBag } from 'lucide-react';
 import { POLICY } from '../data/legal';
+import { useI18n } from '../i18n';
+import { locCourse } from '../i18n/data';
 
 export default function CartDrawer({
   isOpen,
@@ -10,6 +12,7 @@ export default function CartDrawer({
   onCheckout,
   onOpenLegal,
 }) {
+  const { t, lang, money } = useI18n();
   const [couponInput, setCouponInput] = useState('');
   const [discountApplied, setDiscountApplied] = useState(false);
   const [couponMsg, setCouponMsg] = useState('');
@@ -24,10 +27,10 @@ export default function CartDrawer({
   const handleApplyCoupon = () => {
     if (couponInput.trim().toUpperCase() === 'CHICODE20') {
       setDiscountApplied(true);
-      setCouponMsg('Áp dụng thành công mã CHICODE20 (-20%)!');
+      setCouponMsg('ok');
     } else {
       setDiscountApplied(false);
-      setCouponMsg('Mã không hợp lệ. Thử nhập: CHICODE20');
+      setCouponMsg('bad');
     }
   };
 
@@ -39,11 +42,12 @@ export default function CartDrawer({
           <div className="flex items-center gap-2">
             <ShoppingBag className="h-5 w-5 text-sky-400" />
             <h2 className="text-base font-extrabold text-white">
-              Giỏ hàng ({cartCourses.length})
+              {t('cart.title', { n: cartCourses.length })}
             </h2>
           </div>
           <button
             onClick={onClose}
+            aria-label={t('common.close')}
             className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 text-slate-400 hover:text-white"
           >
             <X className="h-4 w-4" />
@@ -55,13 +59,13 @@ export default function CartDrawer({
           {cartCourses.length === 0 ? (
             <div className="py-16 text-center">
               <ShoppingBag className="mx-auto h-10 w-10 text-slate-700" />
-              <p className="mt-3 text-sm font-bold text-slate-300">Giỏ hàng đang trống</p>
+              <p className="mt-3 text-sm font-bold text-slate-300">{t('cart.empty')}</p>
               <p className="mt-1 text-xs text-slate-500">
-                Chọn khóa học Pro bạn muốn nâng cấp ở trang Khóa học nhé.
+                {t('cart.emptySub')}
               </p>
             </div>
           ) : (
-            cartCourses.map((course) => (
+            cartCourses.map((c) => locCourse(c, lang)).map((course) => (
               <div
                 key={course.id}
                 className="flex items-start justify-between gap-3 rounded-2xl border border-slate-800 bg-[#0B1120] p-4"
@@ -72,13 +76,13 @@ export default function CartDrawer({
                   </span>
                   <h3 className="mt-0.5 text-sm font-bold text-white">{course.title}</h3>
                   <p className="mt-2 text-sm font-extrabold text-emerald-400">
-                    {course.price.toLocaleString('vi-VN')}đ
+                    {money(course.price)}
                   </p>
                 </div>
                 <button
                   onClick={() => onRemoveItem(course.id)}
                   className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-500/15 hover:text-rose-400"
-                  aria-label="Xóa khóa học"
+                  aria-label={t('cart.remove')}
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -97,7 +101,7 @@ export default function CartDrawer({
                   type="text"
                   value={couponInput}
                   onChange={(e) => setCouponInput(e.target.value)}
-                  placeholder="Nhập mã CHICODE20"
+                  placeholder={t('cart.couponPh')}
                   className="w-full rounded-xl border border-slate-700 bg-[#0F172A] py-2 pl-9 pr-3 font-mono text-xs uppercase text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
                 />
               </div>
@@ -105,7 +109,7 @@ export default function CartDrawer({
                 onClick={handleApplyCoupon}
                 className="rounded-xl border border-sky-500/40 bg-sky-500/15 px-4 text-xs font-bold text-sky-300 hover:bg-sky-500/25"
               >
-                Áp dụng
+                {t('cart.apply')}
               </button>
             </div>
             {couponMsg && (
@@ -114,27 +118,27 @@ export default function CartDrawer({
                   discountApplied ? 'text-emerald-400' : 'text-amber-400'
                 }`}
               >
-                {couponMsg}
+                {couponMsg === 'ok' ? t('cart.couponOk') : t('cart.couponBad')}
               </p>
             )}
 
             <div className="mt-4 space-y-2 border-t border-slate-800 pt-4 text-xs">
               <div className="flex justify-between text-slate-400">
-                <span>Tạm tính</span>
-                <span>{subtotal.toLocaleString('vi-VN')}đ</span>
+                <span>{t('cart.subtotal')}</span>
+                <span>{money(subtotal)}</span>
               </div>
               {discount > 0 && (
                 <div className="flex justify-between text-emerald-400">
-                  <span>Giảm giá (CHICODE20)</span>
-                  <span>-{discount.toLocaleString('vi-VN')}đ</span>
+                  <span>{t('cart.discount')}</span>
+                  <span>-{money(discount)}</span>
                 </div>
               )}
               <div className="flex justify-between pt-1 text-base font-extrabold text-white">
-                <span>Tổng thanh toán</span>
-                <span className="text-sky-400">{total.toLocaleString('vi-VN')}đ</span>
+                <span>{t('cart.total')}</span>
+                <span className="text-sky-400">{money(total)}</span>
               </div>
               <p className="text-[11px] text-slate-500">
-                {POLICY.pricesIncludeTax ? 'Giá đã bao gồm thuế theo quy định. ' : ''}Khóa học trực tuyến, không phí giao hàng; kích hoạt ngay khi thanh toán được xác nhận.
+                {POLICY.pricesIncludeTax ? t('cart.taxIncluded') + ' ' : ''}{t('cart.deliveryNote')}
               </p>
             </div>
 
@@ -146,10 +150,10 @@ export default function CartDrawer({
                 className="mt-0.5 h-4 w-4 shrink-0 accent-sky-500"
               />
               <span>
-                Tôi đã đọc và đồng ý với{' '}
-                <button type="button" onClick={() => onOpenLegal('dieu-khoan')} className="font-semibold text-sky-400 underline-offset-2 hover:underline">Điều khoản sử dụng</button>,{' '}
-                <button type="button" onClick={() => onOpenLegal('hoan-tien')} className="font-semibold text-sky-400 underline-offset-2 hover:underline">Chính sách hoàn tiền</button> và{' '}
-                <button type="button" onClick={() => onOpenLegal('bao-mat')} className="font-semibold text-sky-400 underline-offset-2 hover:underline">Chính sách bảo vệ dữ liệu cá nhân</button>.
+                {t('cart.agreePre')}{' '}
+                <button type="button" onClick={() => onOpenLegal('dieu-khoan')} className="font-semibold text-sky-400 underline-offset-2 hover:underline">{t('legal.terms')}</button>,{' '}
+                <button type="button" onClick={() => onOpenLegal('hoan-tien')} className="font-semibold text-sky-400 underline-offset-2 hover:underline">{t('legal.refund')}</button> {t('common.and')}{' '}
+                <button type="button" onClick={() => onOpenLegal('bao-mat')} className="font-semibold text-sky-400 underline-offset-2 hover:underline">{t('legal.privacy')}</button>.
               </span>
             </label>
 
@@ -166,7 +170,7 @@ export default function CartDrawer({
               className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 py-3 text-sm font-bold text-white shadow-glow transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100"
             >
               <ShieldCheck className="h-4 w-4" />
-              Thanh toán & Mở khóa ngay
+              {t('cart.checkout')}
             </button>
           </div>
         )}

@@ -10,6 +10,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { COURSES, COURSE_CATEGORIES } from '../data/courses';
+import { useI18n } from '../i18n';
+import { locCourse, locCategory } from '../i18n/data';
 
 export default function CoursesPage({
   ownedCourseIds,
@@ -18,12 +20,15 @@ export default function CoursesPage({
   onSelectCourse,
   onStartLanguage,
 }) {
+  const { t, lang, money } = useI18n();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('Tất cả');
   const [priceFilter, setPriceFilter] = useState('all'); // all | free | pro
 
   const filtered = useMemo(() => {
-    return COURSES.filter((course) => {
+    return COURSES.filter((raw) => {
+      const course = { ...locCourse(raw, lang), category: raw.category };
+      const shown = locCourse(raw, lang);
       const matchCat = category === 'Tất cả' || course.category === category;
       const matchPrice =
         priceFilter === 'all' ||
@@ -34,10 +39,11 @@ export default function CoursesPage({
         !q ||
         course.title.toLowerCase().includes(q) ||
         course.shortDesc.toLowerCase().includes(q) ||
-        course.category.toLowerCase().includes(q);
+        raw.title.toLowerCase().includes(q) ||
+        shown.category.toLowerCase().includes(q);
       return matchCat && matchPrice && matchSearch;
-    });
-  }, [search, category, priceFilter]);
+    }).map((c) => locCourse(c, lang));
+  }, [search, category, priceFilter, lang]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -47,13 +53,13 @@ export default function CoursesPage({
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-500/15 px-3 py-1 text-xs font-bold text-sky-300">
               <Sparkles className="h-3.5 w-3.5" />
-              Hệ thống khóa học Ông Bạn Chí Code
+              {t('courses.badge')}
             </span>
             <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-              Lộ trình bài bản từ con số 0 đến làm dự án thật
+              {t('courses.title')}
             </h1>
             <p className="mt-2 text-sm text-slate-400 sm:text-base">
-              Nhập mã <span className="rounded bg-sky-500/20 px-1.5 py-0.5 font-mono font-bold text-sky-300">CHICODE20</span> trong giỏ hàng để được giảm ngay 20% mọi khóa học Pro.
+              {t('courses.couponPre')} <span className="rounded bg-sky-500/20 px-1.5 py-0.5 font-mono font-bold text-sky-300">CHICODE20</span> {t('courses.couponPost')}
             </p>
           </div>
 
@@ -64,7 +70,7 @@ export default function CoursesPage({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Tìm khóa học React, Python, C++..."
+              placeholder={t('courses.search')}
               className="w-full rounded-xl border border-slate-700 bg-[#0B1120] py-2.5 pl-10 pr-4 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
             />
           </div>
@@ -83,16 +89,16 @@ export default function CoursesPage({
                     : 'border border-slate-800 bg-[#0B1120] text-slate-300 hover:border-slate-700 hover:text-white'
                 }`}
               >
-                {cat}
+                {locCategory(cat, lang)}
               </button>
             ))}
           </div>
 
           <div className="flex rounded-xl border border-slate-800 bg-[#0B1120] p-1 text-xs font-semibold">
             {[
-              { id: 'all', label: 'Tất cả' },
-              { id: 'free', label: 'Miễn phí' },
-              { id: 'pro', label: 'Khóa Pro' },
+              { id: 'all', label: t('courses.all') },
+              { id: 'free', label: t('common.free') },
+              { id: 'pro', label: t('courses.pro') },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -113,9 +119,9 @@ export default function CoursesPage({
       {/* Course Grid */}
       {filtered.length === 0 ? (
         <div className="mt-12 rounded-2xl border border-slate-800 bg-[#0F172A] py-16 text-center">
-          <p className="text-base font-bold text-white">Không tìm thấy khóa học phù hợp</p>
+          <p className="text-base font-bold text-white">{t('courses.emptyTitle')}</p>
           <p className="mt-1 text-sm text-slate-400">
-            Thử đổi từ khóa hoặc chọn lại bộ lọc "Tất cả".
+            {t('courses.emptySub')}
           </p>
         </div>
       ) : (
@@ -167,7 +173,7 @@ export default function CoursesPage({
                       </span>
                       <span className="flex items-center gap-1">
                         <BookOpen className="h-3.5 w-3.5 text-sky-400" />
-                        {course.lessons} bài
+                        {t('common.lessonsShort', { n: course.lessons })}
                       </span>
                       <span className="flex items-center gap-1 font-semibold text-amber-400">
                         <Star className="h-3.5 w-3.5 fill-amber-400" />
@@ -181,14 +187,14 @@ export default function CoursesPage({
                     <div className="flex items-baseline justify-between">
                       <div>
                         {course.price === 0 ? (
-                          <span className="text-lg font-extrabold text-emerald-400">Miễn phí</span>
+                          <span className="text-lg font-extrabold text-emerald-400">{t('common.free')}</span>
                         ) : (
                           <div className="flex items-baseline gap-2">
                             <span className="text-lg font-extrabold text-white">
-                              {course.price.toLocaleString('vi-VN')}đ
+                              {money(course.price)}
                             </span>
                             <span className="text-xs text-slate-500 line-through">
-                              {course.originalPrice.toLocaleString('vi-VN')}đ
+                              {money(course.originalPrice)}
                             </span>
                           </div>
                         )}
@@ -197,7 +203,7 @@ export default function CoursesPage({
                         onClick={() => onSelectCourse(course)}
                         className="text-xs font-semibold text-sky-400 hover:text-sky-300"
                       >
-                        Xem lộ trình
+                        {t('courses.viewSyllabus')}
                       </button>
                     </div>
 
@@ -208,7 +214,7 @@ export default function CoursesPage({
                           className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500/15 py-2.5 text-xs font-bold text-emerald-300 ring-1 ring-emerald-500/30 transition hover:bg-emerald-500/25"
                         >
                           <Play className="h-3.5 w-3.5 fill-current" />
-                          Vào học & Luyện code ngay
+                          {t('courses.startLearning')}
                         </button>
                       ) : inCart ? (
                         <button
@@ -216,7 +222,7 @@ export default function CoursesPage({
                           className="flex w-full items-center justify-center gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 py-2.5 text-xs font-bold text-sky-300"
                         >
                           <CheckCircle2 className="h-4 w-4" />
-                          Đã thêm vào giỏ hàng
+                          {t('courses.inCart')}
                         </button>
                       ) : (
                         <button
@@ -224,7 +230,7 @@ export default function CoursesPage({
                           className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 py-2.5 text-xs font-bold text-white transition hover:brightness-110"
                         >
                           <ShoppingCart className="h-3.5 w-3.5" />
-                          Thêm vào giỏ hàng
+                          {t('common.addToCart')}
                         </button>
                       )}
                     </div>

@@ -1,0 +1,49 @@
+// =============================================================
+//  ĐIỀU HƯỚNG BẰNG HASH (#/...) — chạy tốt trên GitHub Pages, mỗi trang
+//  có đường dẫn riêng để chia sẻ, nút Back của trình duyệt hoạt động.
+//
+//  #/                         Trang chủ
+//  #/khoa-hoc                 Khóa học
+//  #/ly-thuyet                Lý thuyết (chọn ngôn ngữ)
+//  #/ly-thuyet/python         Bài đầu tiên của Python
+//  #/ly-thuyet/python/bien    Một bài lý thuyết
+//  #/luyen-code               Luyện code (chọn ngôn ngữ)
+//  #/luyen-code/python        IDE luyện Python
+//  #/blog                     Danh sách bài viết
+//  #/blog/ten-bai-viet        Một bài viết
+//  #/goc-hoc-tap              Góc học tập
+//  #/chinh-sach/bao-mat       Trang chính sách
+// =============================================================
+
+const PAGE_TO_SLUG = {
+  home: '',
+  courses: 'khoa-hoc',
+  theory: 'ly-thuyet',
+  practice: 'luyen-code',
+  blog: 'blog',
+  dashboard: 'goc-hoc-tap',
+  legal: 'chinh-sach',
+};
+const SLUG_TO_PAGE = Object.fromEntries(Object.entries(PAGE_TO_SLUG).map(([k, v]) => [v, k]));
+
+export function parseHash(hash = window.location.hash) {
+  const path = hash.replace(/^#\/?/, '').split('?')[0];
+  const parts = path.split('/').filter(Boolean).map(decodeURIComponent);
+  const page = SLUG_TO_PAGE[parts[0] || ''] || 'home';
+  return { page, params: parts.slice(1) };
+}
+
+export function hrefFor(page, ...params) {
+  const slug = PAGE_TO_SLUG[page] ?? '';
+  const rest = params.filter(Boolean).map(encodeURIComponent);
+  return '#/' + [slug, ...rest].filter(Boolean).join('/');
+}
+
+export function navigate(page, ...params) {
+  const target = hrefFor(page, ...params);
+  if (window.location.hash === target) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  window.location.hash = target;
+}

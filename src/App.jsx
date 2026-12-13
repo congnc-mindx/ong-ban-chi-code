@@ -10,22 +10,31 @@ import CartDrawer from './components/CartDrawer';
 import CourseDetailModal from './components/CourseDetailModal';
 import DesignSystemModal from './components/DesignSystemModal';
 import LegalPage from './components/LegalPage';
+import BlogPage from './components/blog/BlogPage';
+import BlogPostPage from './components/blog/BlogPostPage';
+import TheoryPage from './components/theory/TheoryPage';
+import TheoryLessonPage from './components/theory/TheoryLessonPage';
 import { COURSES } from './data/courses';
+import { LANGUAGES } from './data/languages';
+import { parseHash, navigate } from './router';
+import { useI18n } from './i18n';
 
 const STORAGE_KEY = 'obcc_state_v1';
-const LEGAL_HASH = '#/chinh-sach/';
-const legalFromHash = () => (location.hash.startsWith(LEGAL_HASH) ? location.hash.slice(LEGAL_HASH.length) : null);
 
 export default function App() {
-  const [activePage, setActivePage] = useState(() => (legalFromHash() ? 'legal' : 'home')); // home | courses | practice | dashboard | legal
-  const [legalId, setLegalId] = useState(() => legalFromHash() || 'gioi-thieu');
-  const [selectedLanguageId, setSelectedLanguageId] = useState(null);
+  const { t } = useI18n();
+  const [route, setRoute] = useState(() => parseHash());
+  const activePage = route.page; // home | courses | theory | practice | blog | dashboard | legal
+  const legalId = activePage === 'legal' ? route.params[0] || 'gioi-thieu' : 'gioi-thieu';
+  const selectedLanguageId =
+    activePage === 'practice' && LANGUAGES.some((l) => l.id === route.params[0]) ? route.params[0] : null;
 
   const [user, setUser] = useState(null);
   const [xp, setXp] = useState(180);
   const [streak, setStreak] = useState(7);
   const [solvedIds, setSolvedIds] = useState([]);
   const [ownedCourseIds, setOwnedCourseIds] = useState([]);
+  const [readLessonIds, setReadLessonIds] = useState([]);
   const [cartIds, setCartIds] = useState([]);
 
   const [authOpen, setAuthOpen] = useState(false);
@@ -45,6 +54,7 @@ export default function App() {
         if (typeof parsed.streak === 'number') setStreak(parsed.streak);
         if (Array.isArray(parsed.solvedIds)) setSolvedIds(parsed.solvedIds);
         if (Array.isArray(parsed.ownedCourseIds)) setOwnedCourseIds(parsed.ownedCourseIds);
+        if (Array.isArray(parsed.readLessonIds)) setReadLessonIds(parsed.readLessonIds);
       }
     } catch {
       // ignore storage errors
@@ -56,69 +66,56 @@ export default function App() {
     try {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ user, xp, streak, solvedIds, ownedCourseIds })
+        JSON.stringify({ user, xp, streak, solvedIds, ownedCourseIds, readLessonIds })
       );
     } catch {
       // ignore
     }
-  }, [user, xp, streak, solvedIds, ownedCourseIds]);
+  }, [user, xp, streak, solvedIds, ownedCourseIds, readLessonIds]);
+
+  // Mỗi trang có đường dẫn riêng (#/blog/..., #/ly-thuyet/...), nút Back hoạt động bình thường.
+  useEffect(() => {
+    const onHash = () => {
+      setRoute(parseHash());
+      setCartOpen(false);
+      setAuthOpen(false);
+      window.scrollTo({ top: 0 });
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  // Tiêu đề tab mặc định (các trang blog, lý thuyết, chính sách tự đặt tiêu đề riêng)
+  useEffect(() => {
+    if (['blog', 'theory', 'legal'].includes(activePage) && route.params.length) return;
+    const key = { home: 'meta.home', courses: 'nav.courses', theory: 'nav.theory', practice: 'nav.practice', blog: 'nav.blog', dashboard: 'nav.dashboard' }[activePage];
+    document.title = activePage === 'home' ? t('meta.home') : `${t(key)} · Ông Bạn Chí Code`;
+  }, [activePage, route.params.length, t]);
 
   const showToast = (message) => {
     setToast(message);
     setTimeout(() => setToast(null), 3200);
   };
 
-  // Trang chính sách có đường dẫn riêng (…/#/chinh-sach/bao-mat) để gửi cho khách
-  // và cho cơ quan quản lý khi kiểm tra hồ sơ thông báo website.
-  useEffect(() => {
-    const onHash = () => {
-      const id = legalFromHash();
-      if (id) { setLegalId(id); setActivePage('legal'); }
-    };
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
-  }, []);
-
-  const handleOpenLegal = (id) => {
-    setLegalId(id);
-    setActivePage('legal');
-    setCartOpen(false);
-    setAuthOpen(false);
-    history.replaceState(null, '', LEGAL_HASH + id);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleNavigate = (page) => {
-    if (location.hash.startsWith(LEGAL_HASH)) history.replaceState(null, '', location.pathname + location.search);
-    if (page === 'practice') {
-      // Khi nhấn "Luyện code" trên thanh điều hướng, luôn hiển thị màn hình chọn ngôn ngữ trước
-      setSelectedLanguageId(null);
-    }
-    setActivePage(page);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleStartLanguage = (langId) => {
-    setSelectedLanguageId(langId);
-    setActivePage('practice');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const handleOpenLegal = (id) => navigate('legal', id);
+  const handleNavigate = (page) => navigate(page);
+  const handleStartLanguage = (langId) => navigate('practice', langId);
 
   const handleAuthSuccess = (userData) => {
     setUser(userData);
     setAuthOpen(false);
-    showToast(`Chào mừng ${userData.name} gia nhập Ông Bạn Chí Code!`);
+    showToast(t('toast.welcome', { name: userData.name }));
   };
 
   const handleLogout = () => {
     setUser(null);
-    showToast('Đã đăng xuất tài khoản.');
+    showToast(t('toast.logout'));
   };
 
   const handleAddToCart = (course) => {
     if (!cartIds.includes(course.id)) {
       setCartIds((prev) => [...prev, course.id]);
-      showToast(`Đã thêm "${course.title}" vào giỏ hàng.`);
+      showToast(t('toast.addedToCart'));
     }
   };
 
@@ -130,15 +127,25 @@ export default function App() {
     setOwnedCourseIds((prev) => Array.from(new Set([...prev, ...cartIds])));
     setCartIds([]);
     setCartOpen(false);
-    setActivePage('dashboard');
-    showToast('Thanh toán thành công! Khóa học đã được mở khóa trong Góc học tập.');
+    navigate('dashboard');
+    showToast(t('toast.checkout'));
   };
 
   const handleMarkSolved = (exerciseId, rewardXp) => {
     if (!solvedIds.includes(exerciseId)) {
       setSolvedIds((prev) => [...prev, exerciseId]);
       setXp((prev) => prev + rewardXp);
-      showToast(`Xuất sắc! Bạn nhận được +${rewardXp} XP.`);
+      showToast(t('toast.solved', { xp: rewardXp }));
+    }
+  };
+
+  const handleToggleLessonRead = (lessonId) => {
+    if (readLessonIds.includes(lessonId)) {
+      setReadLessonIds((prev) => prev.filter((id) => id !== lessonId));
+    } else {
+      setReadLessonIds((prev) => [...prev, lessonId]);
+      setXp((prev) => prev + 10);
+      showToast(t('toast.lessonRead'));
     }
   };
 
@@ -179,18 +186,32 @@ export default function App() {
           />
         )}
 
+        {activePage === 'theory' &&
+          (route.params[0] ? (
+            <TheoryLessonPage
+              trackId={route.params[0]}
+              lessonSlug={route.params[1]}
+              readLessonIds={readLessonIds}
+              onToggleRead={handleToggleLessonRead}
+              onStartLanguage={handleStartLanguage}
+            />
+          ) : (
+            <TheoryPage readLessonIds={readLessonIds} />
+          ))}
+
         {activePage === 'practice' && (
           <PracticePage
             selectedLanguageId={selectedLanguageId}
-            onSelectLanguage={setSelectedLanguageId}
+            onSelectLanguage={(id) => (id ? navigate('practice', id) : navigate('practice'))}
             solvedIds={solvedIds}
             onMarkSolved={handleMarkSolved}
           />
         )}
 
-        {activePage === 'legal' && (
-          <LegalPage docId={legalId} onOpenDoc={handleOpenLegal} />
-        )}
+        {activePage === 'blog' &&
+          (route.params[0] ? <BlogPostPage slug={route.params[0]} /> : <BlogPage />)}
+
+        {activePage === 'legal' && <LegalPage docId={legalId} onOpenDoc={handleOpenLegal} />}
 
         {activePage === 'dashboard' && (
           <DashboardPage
@@ -199,6 +220,7 @@ export default function App() {
             streak={streak}
             solvedIds={solvedIds}
             ownedCourseIds={ownedCourseIds}
+            readLessonIds={readLessonIds}
             onOpenAuth={() => setAuthOpen(true)}
             onStartLanguage={handleStartLanguage}
             onNavigate={handleNavigate}
@@ -238,10 +260,7 @@ export default function App() {
         onOpenLegal={handleOpenLegal}
       />
 
-      <DesignSystemModal
-        isOpen={designSystemOpen}
-        onClose={() => setDesignSystemOpen(false)}
-      />
+      <DesignSystemModal isOpen={designSystemOpen} onClose={() => setDesignSystemOpen(false)} />
 
       {/* Toast Notification */}
       {toast && (

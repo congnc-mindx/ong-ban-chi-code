@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
-import { FileText, ChevronRight } from 'lucide-react';
+import { FileText, ChevronRight, Info } from 'lucide-react';
 import { LEGAL_DOCS, legalDoc, ownerRows, OWNER } from '../data/legal';
+import { useI18n } from '../i18n';
 
 // Ô thông tin còn trống hiện "Đang cập nhật" màu vàng để chủ website dễ nhận ra.
 export function Value({ v }) {
@@ -43,6 +44,7 @@ function Block({ item }) {
 }
 
 export default function LegalPage({ docId, onOpenDoc }) {
+  const { t, lang } = useI18n();
   const doc = legalDoc(docId);
   useEffect(() => { document.title = `${doc.title} · ${OWNER.brand}`; }, [doc]);
 
@@ -74,13 +76,19 @@ export default function LegalPage({ docId, onOpenDoc }) {
 
         {/* Nội dung */}
         <article className="rounded-3xl border border-slate-800 bg-[#0F172A] p-6 sm:p-10">
-          <div className="flex items-center gap-3">
+          {lang !== 'vi' && (
+            <p lang="en" className="mb-6 flex items-start gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 px-4 py-3 text-xs leading-relaxed text-sky-200">
+              <Info className="mt-0.5 h-4 w-4 shrink-0" />
+              {t('legal.viOnly')}
+            </p>
+          )}
+          <div lang="vi" className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400">
               <FileText className="h-5 w-5" />
             </div>
             <h1 className="text-xl font-extrabold text-white sm:text-2xl">{doc.title}</h1>
           </div>
-          <div className="mt-8 space-y-8 text-sm leading-relaxed text-slate-300">
+          <div lang="vi" className="mt-8 space-y-8 text-sm leading-relaxed text-slate-300">
             {doc.sections.map(s => (
               <section key={s.heading} className="space-y-3">
                 <h2 className="text-base font-bold text-white">{s.heading}</h2>

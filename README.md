@@ -9,6 +9,9 @@ Hệ thống website học lập trình tương tác và bán khóa học cho th
   - Bước 1: Chọn ngôn ngữ trước khi học (`JavaScript`, `Python`, `HTML/CSS`, `C++`, `Java`).
   - Bước 2: IDE 3 khung chấm bài trực tiếp, gợi ý mở dần từng bước, Live Preview cho HTML/CSS, cộng XP đồng bộ tức thì.
 - **Góc học tập**: Theo dõi Streak, cấp độ XP, biểu đồ học 7 ngày, bản đồ nhiệt 12 tuần, khóa học đã sở hữu và huy hiệu.
+- **Lý thuyết** (`#/ly-thuyet`): 5 ngôn ngữ (JavaScript, Python, HTML/CSS, C++, Java), mỗi bài có code chạy thử / xem trước, mục lục, đánh dấu "đã hiểu" (+10 XP), chuyển sang cùng chủ đề ở ngôn ngữ khác và bảng **So sánh nhanh** cú pháp.
+- **Blog** (`#/blog`): lọc theo thẻ, tìm kiếm, bài nổi bật, mục lục, chia sẻ, bài liên quan.
+- **Song ngữ Việt / Anh**: tự chọn theo ngôn ngữ trình duyệt, đổi bằng nút VI/EN trên thanh điều hướng.
 - **Tài khoản**: Gộp gọn vào nút **"Bắt đầu miễn phí"** (kèm chế độ vào nhanh Demo).
 
 ## Hướng dẫn chạy dự án
@@ -21,3 +24,35 @@ Build bản Production:
 ```bash
 npm run build
 ```
+
+## Viết bài blog mới
+Tạo file `src/content/blog/<duong-dan-bai>.vi.md` (thêm `.en.md` nếu có bản tiếng Anh):
+```md
+---
+title: Tiêu đề bài
+description: Một câu tóm tắt
+date: 2026-12-20
+tags: [Mẹo học, Python]
+cover: sky        # sky | amber | emerald | violet | rose | indigo
+featured: true    # tùy chọn: ghim lên đầu
+---
+
+## Tiêu đề mục
+Nội dung **Markdown**, `code`, [link](https://...).
+
+```js run
+console.log("Khối JS có nút Chạy thử");
+```
+
+> [!TIP]
+> Hộp mẹo (còn có [!NOTE] và [!WARN])
+```
+Ảnh để trong `public/blog/` rồi chèn `![mô tả](blog/anh.png)`.
+
+## Thêm bài lý thuyết
+Tạo file `src/content/theory/<ngon-ngu>/<so-thu-tu>-<duong-dan>.vi.md` với frontmatter `title`, `summary`, `concept` (intro, variables, conditions, loops, functions…). Thêm ngôn ngữ mới: khai báo trong `THEORY_TRACKS` ở `src/content/theory.js`.
+
+## Đa ngôn ngữ
+- Chữ giao diện: `src/i18n/messages.js` (mỗi khóa có ở cả `vi` và `en`).
+- Bản tiếng Anh của khóa học, bài tập: `src/i18n/data.js`.
+- Trang chính sách chỉ có tiếng Việt (bản chính thức theo quy định).
