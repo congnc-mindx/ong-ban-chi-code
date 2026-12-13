@@ -39,6 +39,7 @@ function toUser(fbUser) {
     name: fbUser.displayName || email.split('@')[0] || 'Bạn Chí Code',
     email,
     authEmail: fbUser.email || '',
+    emailVerified: !!fbUser.emailVerified,
     photoURL: fbUser.photoURL || '',
     createdAt: fbUser.metadata?.creationTime || '',
   };
@@ -256,4 +257,9 @@ export function authErrorKey(err) {
     'auth/missing-email': 'auth.errNoEmail',
   };
   return map[code] || 'auth.errGeneric';
+}
+
+export async function sendVerification() {
+  const { auth, authMod } = await getFirebase();
+  if (auth.currentUser) await authMod.sendEmailVerification(auth.currentUser);
 }

@@ -70,3 +70,12 @@ Tiến độ làm khi **chưa đăng nhập** sẽ tự gộp vào tài khoản 
 
 ## Username
 Đăng ký chỉ cần **email hoặc username** + mật khẩu; đăng nhập bằng email **hoặc** username. Đăng ký bằng username thì tài khoản dùng email nội bộ `…@users.ongbanchicode.invalid` (không gửi thư được) cho tới khi người học thêm email thật trong "Chỉnh sửa hồ sơ" (Firebase gửi thư xác nhận). Đăng ký bằng email thì username được tạo tự động và đổi được trong hồ sơ. Bảng `usernames/{username}` lưu `{ uid, email }` để tra email khi đăng nhập bằng username (chỉ đọc được từng tên, không liệt kê được). Đăng nhập Google lần đầu sẽ tự tạo username từ email. Tên hiển thị và giới thiệu sửa ở trang tài khoản → "Chỉnh sửa hồ sơ".
+
+
+## Trang quản trị (#/admin)
+
+- Tài khoản quản trị: **ngchicong.dev@gmail.com** (email phải được xác minh — đăng nhập bằng Google là xong).
+- Sau khi cập nhật code: Firebase Console → Firestore → **Rules** → dán lại nội dung `firestore.rules` → **Publish**.
+- Mở `https://<tên>.github.io/ong-ban-chi-code/#/admin` hoặc menu tài khoản → “Quản trị website”.
+- Nội dung sửa trong admin lưu ở các collection `cms`, `cms_courses`, `cms_posts`, `cms_lessons`; bản gốc trong code vẫn giữ, nút “Về bản gốc” xóa bản sửa.
+- Ảnh: dán link ảnh công khai (chưa dùng Firebase Storage).

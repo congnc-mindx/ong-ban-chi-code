@@ -1,0 +1,279 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Plus, Search, Star, Clock, BookOpen, Trash2, EyeOff, RotateCcw, ChevronUp, ChevronDown, X } from 'lucide-react';
+import { getCourses, COURSE_DEFAULTS, COURSES, COURSE_CATEGORIES } from '../data/courses';
+import { LANGUAGES } from '../data/languages';
+import { locCourse } from '../i18n/data';
+import { saveCourse, removeCourseDoc } from '../cms/api';
+import { useCms } from '../cms/store';
+import { Field, Input, NumberInput, TextArea, Select, Toggle, LocaleTabs, ListEditor, Btn, SaveBar, useSaver, Card, GradientPicker, IconBtn, slugify, inputCls } from './ui';
+
+const LEVELS = ['Cơ bản', 'Cơ bản - Trung cấp', 'Trung cấp', 'Trung cấp - Nâng cao', 'Nâng cao'];
+const TAGS = ['Miễn phí', 'Pro', 'Bán chạy', 'Mới nhất'];
+const money = (n) => `${Number(n || 0).toLocaleString('vi-VN')}đ`;
+
+// Bản để sửa: tiếng Việt ở trường gốc, tiếng Anh trong `en`
+function toDraft(course) {
+  const en = locCourse({ ...course, en: course.en }, 'en');
+  return {
+    ...COURSE_DEFAULTS,
+    ...course,
+    en: {
+      title: course.en?.title ?? (en.title !== course.title ? en.title : ''),
+      shortDesc: course.en?.shortDesc ?? (en.shortDesc !== course.shortDesc ? en.shortDesc : ''),
+      highlights: course.en?.highlights ?? (en.highlights !== course.highlights ? en.highlights : []),
+      syllabus: course.en?.syllabus ?? (en.syllabus !== course.syllabus ? en.syllabus : []),
+    },
+  };
+}
+
+function CoursePreview({ c }) {
+  return (
+    <div className="overflow-hidden rounded-2xl border border-slate-800 bg-[#0F172A]">
+      <div className={`h-28 bg-gradient-to-br p-4 ${c.accent}`}>
+        <div className="flex items-center justify-between">
+          <span className="rounded-lg bg-slate-950/65 px-2.5 py-1 text-xs font-bold text-white">{c.tag}</span>
+          <span className="rounded-lg bg-white/20 px-2.5 py-1 text-xs font-semibold text-white">{c.level}</span>
+        </div>
+        <p className="mt-5 font-mono text-xs font-bold text-white/95">{c.category}</p>
+      </div>
+      <div className="p-4">
+        <h4 className="text-sm font-bold leading-snug text-white">{c.title || 'Tên khóa học'}</h4>
+        <p className="mt-1.5 line-clamp-2 text-xs text-slate-400">{c.shortDesc || 'Mô tả ngắn'}</p>
+        <div className="mt-3 flex gap-3 text-[11px] text-slate-400">
+          <span className="flex items-center gap-1"><Clock className="h-3 w-3 text-sky-400" />{c.duration}</span>
+          <span className="flex items-center gap-1"><BookOpen className="h-3 w-3 text-sky-400" />{c.lessons} bài</span>
+          <span className="flex items-center gap-1 text-amber-400"><Star className="h-3 w-3 fill-amber-400" />{c.rating}</span>
+        </div>
+        <div className="mt-3 border-t border-slate-800 pt-3">
+          {Number(c.price) === 0 ? (
+            <span className="text-base font-extrabold text-emerald-400">Miễn phí</span>
+          ) : (
+            <span className="text-base font-extrabold text-white">
+              {money(c.price)} <span className="text-xs font-normal text-slate-500 line-through">{money(c.originalPrice)}</span>
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SyllabusEditor({ value = [], onChange }) {
+  const set = (i, patch) => onChange(value.map((m, k) => (k === i ? { ...m, ...patch } : m)));
+  const move = (i, d) => {
+    const n = [...value];
+    [n[i], n[i + d]] = [n[i + d], n[i]];
+    onChange(n);
+  };
+  return (
+    <div className="space-y-3">
+      {value.map((m, i) => (
+        <div key={i} className="rounded-xl border border-slate-800 bg-[#0B1120] p-3">
+          <div className="mb-2 flex gap-1.5">
+            <input value={m.module} onChange={(e) => set(i, { module: e.target.value })} placeholder={`Chương ${i + 1}: …`} className={`${inputCls} font-semibold`} />
+            <IconBtn disabled={i === 0} onClick={() => move(i, -1)} label="Lên"><ChevronUp className="h-4 w-4" /></IconBtn>
+            <IconBtn disabled={i === value.length - 1} onClick={() => move(i, 1)} label="Xuống"><ChevronDown className="h-4 w-4" /></IconBtn>
+            <IconBtn danger onClick={() => onChange(value.filter((_, k) => k !== i))} label="Xóa chương"><X className="h-4 w-4" /></IconBtn>
+          </div>
+          <ListEditor items={m.items} onChange={(items) => set(i, { items })} placeholder="Thêm bài học (Enter)" />
+        </div>
+      ))}
+      <Btn onClick={() => onChange([...value, { module: `Chương ${value.length + 1}: `, items: [] }])}>
+        <Plus className="h-3.5 w-3.5" /> Thêm chương
+      </Btn>
+    </div>
+  );
+}
+
+export default function CoursesAdmin() {
+  const cms = useCms();
+  const all = useMemo(() => getCourses({ includeDeleted: true }), [cms.version]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [q, setQ] = useState('');
+  const [selectedId, setSelectedId] = useState(all[0]?.id || null);
+  const [draft, setDraft] = useState(null);
+  const [original, setOriginal] = useState(null);
+  const [loc, setLoc] = useState('vi');
+  const saver = useSaver();
+  const isNew = draft && !all.some((c) => c.id === draft.id && !draft.__new);
+
+  useEffect(() => {
+    const c = all.find((x) => x.id === selectedId);
+    if (c) {
+      const d = toDraft(c);
+      setDraft(d);
+      setOriginal(JSON.stringify(d));
+    }
+  }, [selectedId, cms.version]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const dirty = draft && JSON.stringify(draft) !== original;
+  const set = (patch) => setDraft((d) => ({ ...d, ...patch }));
+  const setEn = (patch) => setDraft((d) => ({ ...d, en: { ...d.en, ...patch } }));
+  const builtin = draft && COURSES.some((c) => c.id === draft.id);
+  const edited = draft && cms.courses?.[draft.id];
+
+  const save = () =>
+    saver.run(async () => {
+      const { builtin: _b, __new, idTouched, ...data } = draft;
+      if (!data.id) throw new Error('Thiếu mã khóa học');
+      await saveCourse(data.id, data);
+      await cms.reload();
+      setSelectedId(data.id);
+    });
+
+  const addNew = () => {
+    const d = toDraft({ ...COURSE_DEFAULTS, id: '', title: '', __new: true, order: all.length });
+    setSelectedId(null);
+    setDraft(d);
+    setOriginal('');
+  };
+
+  const list = all.filter((c) => !q || `${c.title} ${c.id} ${c.category}`.toLowerCase().includes(q.toLowerCase()));
+
+  return (
+    <div className="grid grid-cols-1 gap-5 xl:grid-cols-[280px_minmax(0,1fr)_300px]">
+      {/* Danh sách */}
+      <Card
+        title={`Khóa học (${all.filter((c) => !c.deleted).length})`}
+        actions={
+          <Btn variant="primary" onClick={addNew}>
+            <Plus className="h-3.5 w-3.5" /> Thêm
+          </Btn>
+        }
+      >
+        <div className="relative mb-3">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm khóa học…" className={`${inputCls} pl-8`} />
+        </div>
+        <ul className="max-h-[60vh] space-y-1 overflow-y-auto">
+          {list.map((c) => (
+            <li key={c.id}>
+              <button
+                onClick={() => setSelectedId(c.id)}
+                className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition ${selectedId === c.id ? 'bg-sky-500/15 ring-1 ring-sky-500/40' : 'hover:bg-slate-800/60'} ${c.deleted ? 'opacity-45' : ''}`}
+              >
+                <span className={`h-8 w-8 shrink-0 rounded-lg bg-gradient-to-br ${c.accent}`} />
+                <span className="min-w-0">
+                  <span className="block truncate text-xs font-bold text-white">{c.title}</span>
+                  <span className="block text-[10px] text-slate-500">
+                    {c.price ? money(c.price) : 'Miễn phí'} {c.deleted ? '· đã ẩn' : cms.courses?.[c.id] ? '· đã sửa' : ''}
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Card>
+
+      {/* Biểu mẫu */}
+      {draft ? (
+        <div className="min-w-0 space-y-5">
+          <Card
+            title={draft.__new ? 'Khóa học mới' : 'Thông tin khóa học'}
+            actions={
+              !draft.__new && (
+                <div className="flex gap-2">
+                  {builtin && edited && (
+                    <Btn onClick={() => saver.run(async () => { await removeCourseDoc(draft.id); await cms.reload(); })}>
+                      <RotateCcw className="h-3.5 w-3.5" /> Về bản gốc
+                    </Btn>
+                  )}
+                  {draft.deleted ? (
+                    <Btn variant="success" onClick={() => saver.run(async () => { await saveCourse(draft.id, { ...draft, deleted: false }); await cms.reload(); })}>
+                      Hiện lại
+                    </Btn>
+                  ) : builtin ? (
+                    <Btn variant="danger" onClick={() => confirm('Ẩn khóa học này khỏi website?') && saver.run(async () => { await saveCourse(draft.id, { ...draft, deleted: true }); await cms.reload(); })}>
+                      <EyeOff className="h-3.5 w-3.5" /> Ẩn
+                    </Btn>
+                  ) : (
+                    <Btn variant="danger" onClick={() => confirm('Xóa hẳn khóa học này?') && saver.run(async () => { await removeCourseDoc(draft.id); await cms.reload(); setSelectedId(all[0]?.id); })}>
+                      <Trash2 className="h-3.5 w-3.5" /> Xóa
+                    </Btn>
+                  )}
+                </div>
+              )
+            }
+          >
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field label="Mã khóa học (id)" hint={draft.__new ? 'Chữ thường, không dấu, vd python-co-ban' : 'Không đổi được sau khi tạo'}>
+                <Input value={draft.id} onChange={(v) => set({ id: slugify(v), idTouched: true })} disabled={!draft.__new} placeholder="python-co-ban" />
+              </Field>
+              <Field label="Ngôn ngữ luyện code đi kèm">
+                <Select value={draft.languageId} onChange={(v) => set({ languageId: v })} options={LANGUAGES.map((l) => ({ value: l.id, label: l.name }))} />
+              </Field>
+              <Field label="Danh mục">
+                <Input value={draft.category} onChange={(v) => set({ category: v })} list="course-cats" />
+                <datalist id="course-cats">{COURSE_CATEGORIES.filter((c) => c !== 'Tất cả').map((c) => <option key={c} value={c} />)}</datalist>
+              </Field>
+              <Field label="Trình độ">
+                <Select value={draft.level} onChange={(v) => set({ level: v })} options={LEVELS} />
+              </Field>
+              <Field label="Giá bán (đ) — 0 là miễn phí">
+                <NumberInput value={draft.price} min={0} step={1000} onChange={(v) => set({ price: v, tag: v === 0 ? 'Miễn phí' : draft.tag === 'Miễn phí' ? 'Pro' : draft.tag })} />
+              </Field>
+              <Field label="Giá gốc (đ) — gạch ngang">
+                <NumberInput value={draft.originalPrice} min={0} step={1000} onChange={(v) => set({ originalPrice: v })} />
+              </Field>
+              <Field label="Nhãn">
+                <Select value={draft.tag} onChange={(v) => set({ tag: v })} options={TAGS} />
+              </Field>
+              <Field label="Thời lượng">
+                <Input value={draft.duration} onChange={(v) => set({ duration: v })} placeholder="12 giờ" />
+              </Field>
+              <Field label="Số bài học">
+                <NumberInput value={draft.lessons} min={0} onChange={(v) => set({ lessons: v })} />
+              </Field>
+              <Field label="Thứ tự hiển thị" hint="Số nhỏ hiện trước">
+                <NumberInput value={draft.order} onChange={(v) => set({ order: v })} />
+              </Field>
+              <Field label="Số học viên (chỉ ghi số thật)">
+                <NumberInput value={draft.students} min={0} onChange={(v) => set({ students: v })} />
+              </Field>
+              <Field label="Đánh giá (chỉ ghi số thật)">
+                <NumberInput value={draft.rating} min={0} max={5} step={0.1} onChange={(v) => set({ rating: v })} />
+              </Field>
+            </div>
+            <div className="mt-4">
+              <Field label="Màu ảnh bìa">
+                <GradientPicker value={draft.accent} onChange={(v) => set({ accent: v })} />
+              </Field>
+            </div>
+          </Card>
+
+          <Card title="Nội dung" actions={<LocaleTabs value={loc} onChange={setLoc} missing={{ en: !draft.en?.title }} />}>
+            {loc === 'vi' ? (
+              <div className="space-y-4">
+                <Field label="Tên khóa học"><Input value={draft.title} onChange={(v) => set({ title: v, id: draft.__new && !draft.idTouched ? slugify(v) : draft.id })} /></Field>
+                <Field label="Mô tả ngắn"><TextArea value={draft.shortDesc} onChange={(v) => set({ shortDesc: v })} /></Field>
+                <Field label="Học xong làm được gì"><ListEditor items={draft.highlights} onChange={(v) => set({ highlights: v })} placeholder="Thêm ý (Enter)" /></Field>
+                <Field label="Chương trình học"><SyllabusEditor value={draft.syllabus} onChange={(v) => set({ syllabus: v })} /></Field>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <p className="text-[11px] text-slate-500">Bỏ trống ô nào thì bản tiếng Anh dùng nội dung tiếng Việt.</p>
+                <Field label="Course title"><Input value={draft.en.title} onChange={(v) => setEn({ title: v })} placeholder={draft.title} /></Field>
+                <Field label="Short description"><TextArea value={draft.en.shortDesc} onChange={(v) => setEn({ shortDesc: v })} placeholder={draft.shortDesc} /></Field>
+                <Field label="Outcomes"><ListEditor items={draft.en.highlights} onChange={(v) => setEn({ highlights: v })} placeholder="Add (Enter)" /></Field>
+                <Field label="Syllabus"><SyllabusEditor value={draft.en.syllabus} onChange={(v) => setEn({ syllabus: v })} /></Field>
+              </div>
+            )}
+          </Card>
+          <SaveBar dirty={dirty || draft.__new} saving={saver.saving} saved={saver.saved} error={saver.error} onSave={save} onReset={original ? () => setDraft(JSON.parse(original)) : null} />
+        </div>
+      ) : (
+        <Card><p className="text-sm text-slate-400">Chọn một khóa học để sửa.</p></Card>
+      )}
+
+      {/* Xem trước */}
+      {draft && (
+        <div className="hidden xl:block">
+          <div className="sticky top-24 space-y-3">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Xem trước thẻ khóa học</p>
+            <CoursePreview c={loc === 'en' ? { ...draft, title: draft.en.title || draft.title, shortDesc: draft.en.shortDesc || draft.shortDesc } : draft} />
+            {isNew && <Toggle checked={!draft.deleted} onChange={(v) => set({ deleted: !v })} label="Hiện trên website" />}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

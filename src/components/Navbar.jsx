@@ -14,10 +14,12 @@ import {
   UserRound,
   Award,
   BarChart3,
+  Settings2,
 } from 'lucide-react';
 import LanguageSwitcher from './LanguageSwitcher';
 import { useI18n } from '../i18n';
 import { hrefFor } from '../router';
+import { ADMIN_EMAIL } from '../cms/api';
 
 // Menu "Góc học tập": gom 3 trang học vào một dropdown cho thanh điều hướng gọn
 const LEARN_ITEMS = [
@@ -179,6 +181,11 @@ function AccountMenu({ user, xp, streak, syncState, onLogout }) {
             <a href={hrefFor('account', 'huy-hieu')} className={item}>
               <Award className="h-4 w-4" /> {t('nav.myBadges')}
             </a>
+            {(user.authEmail || '').toLowerCase() === ADMIN_EMAIL && (
+              <a href={hrefFor('admin')} className={`${item} text-sky-300`}>
+                <Settings2 className="h-4 w-4" /> {t('nav.admin')}
+              </a>
+            )}
           </nav>
           <div className="border-t border-slate-800 p-2">
             <button

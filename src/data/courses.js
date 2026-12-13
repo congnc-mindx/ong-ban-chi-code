@@ -225,3 +225,40 @@ export const COURSES = [
     ],
   },
 ];
+
+// =============================================================
+//  NỘI DUNG TỪ TRANG QUẢN TRỊ (Firestore: cms_courses)
+//  Khóa học sửa trong #/admin ghi đè lên khóa học mặc định ở trên (theo id),
+//  khóa mới được thêm vào, khóa có deleted: true bị ẩn.
+// =============================================================
+let cmsCourses = null;
+export function setCmsCourses(map) {
+  cmsCourses = map;
+}
+
+export const COURSE_DEFAULTS = {
+  title: '',
+  shortDesc: '',
+  category: 'Web Frontend',
+  level: 'Cơ bản',
+  duration: '10 giờ',
+  lessons: 10,
+  students: 0,
+  rating: 5,
+  price: 0,
+  originalPrice: 0,
+  tag: 'Mới nhất',
+  accent: 'from-sky-500 to-cyan-400',
+  instructor: 'Ông Bạn Chí Code',
+  languageId: 'javascript',
+  highlights: [],
+  syllabus: [],
+};
+
+export function getCourses({ includeDeleted = false } = {}) {
+  const base = COURSES.map((c, i) => ({ order: i, ...c, ...(cmsCourses?.[c.id] || {}), id: c.id, builtin: true }));
+  const extra = Object.entries(cmsCourses || {})
+    .filter(([id]) => !COURSES.some((c) => c.id === id))
+    .map(([id, c]) => ({ ...COURSE_DEFAULTS, order: 100, ...c, id }));
+  return [...base, ...extra].filter((c) => includeDeleted || !c.deleted).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+}

@@ -23,6 +23,7 @@ import { useI18n } from '../i18n';
 import { locLanguage, locExercise } from '../i18n/data';
 import { hrefFor } from '../router';
 import { THEORY_TRACKS } from '../content/theory';
+import TrackHeader from './TrackHeader';
 
 export default function PracticePage({
   selectedLanguageId,
@@ -97,21 +98,7 @@ export default function PracticePage({
                 className={`group flex cursor-pointer flex-col justify-between rounded-2xl border border-slate-800 bg-[#0F172A] p-6 transition duration-200 hover:-translate-y-1 ${lang.glowColor}`}
               >
                 <div>
-                  <div className="flex items-start justify-between">
-                    <div
-                      className={`flex h-12 w-12 items-center justify-center rounded-2xl border font-mono text-base font-extrabold ${lang.badgeColor}`}
-                    >
-                      {lang.shortTag}
-                    </div>
-                    <span className="rounded-lg border border-slate-800 bg-[#0B1120] px-2.5 py-1 text-[11px] font-semibold text-slate-300">
-                      {lang.level}
-                    </span>
-                  </div>
-
-                  <h2 className="mt-5 text-xl font-extrabold text-white group-hover:text-sky-300">
-                    {lang.name}
-                  </h2>
-                  <p className="mt-2 text-xs leading-relaxed text-slate-400">{lang.tagline}</p>
+                  <TrackHeader id={lang.id} shortTag={lang.shortTag} name={lang.name} badgeColor={lang.badgeColor} size="lg" as="h2" />
 
                   <div className="mt-4 flex flex-wrap gap-2 text-[11px] text-slate-400">
                     <span className="rounded-md bg-slate-900 px-2 py-1">
@@ -121,6 +108,7 @@ export default function PracticePage({
                     <span className="rounded-md bg-sky-500/10 px-2 py-1 text-sky-300">
                       {lang.executionMode}
                     </span>
+                    <span className="rounded-md bg-slate-900 px-2 py-1">{lang.level}</span>
                   </div>
                 </div>
 

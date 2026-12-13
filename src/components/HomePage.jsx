@@ -15,7 +15,7 @@ import {
   Newspaper,
   Clock,
 } from 'lucide-react';
-import { COURSES } from '../data/courses';
+import { getCourses } from '../data/courses';
 import { LANGUAGES } from '../data/languages';
 import { useI18n } from '../i18n';
 import { locCourse, locLanguage } from '../i18n/data';
@@ -24,8 +24,12 @@ import { THEORY_TRACKS, getTrackLessons } from '../content/theory';
 import { getAllPosts } from '../content/blog';
 import { coverClass } from './blog/covers';
 import Testimonials from './Testimonials';
+import TrackHeader from './TrackHeader';
 
 export default function HomePage({
+  layout,
+  highlight,
+  onSelectSection,
   user,
   onOpenAuth,
   onNavigate,
@@ -33,7 +37,7 @@ export default function HomePage({
   onSelectCourse,
 }) {
   const { t, lang, money, num, date, pick } = useI18n();
-  const featuredCourses = COURSES.slice(0, 3).map((c) => locCourse(c, lang));
+  const featuredCourses = getCourses().filter((c) => !c.hidden).slice(0, 3).map((c) => locCourse(c, lang));
   const latestPosts = getAllPosts(lang).slice(0, 3);
 
   const handlePrimaryCTA = () => {
@@ -44,8 +48,10 @@ export default function HomePage({
     }
   };
 
-  return (
-    <div className="relative overflow-hidden">
+  // Các khối của trang chủ — thứ tự và ẩn/hiện chỉnh trong Quản trị → Trang chủ
+  const sections = {
+    hero: (
+      <>
       {/* HERO SECTION */}
       <section className="relative border-b border-slate-800/80 bg-grid-pattern">
         <div className="pointer-events-none absolute -top-24 left-1/2 h-96 w-[42rem] -translate-x-1/2 rounded-full bg-sky-500/15 blur-3xl" />
@@ -92,15 +98,15 @@ export default function HomePage({
             {/* Trust Stats */}
             <div className="mt-10 grid max-w-lg grid-cols-3 gap-6 border-t border-slate-800/90 pt-7">
               <div>
-                <p className="text-2xl font-extrabold text-white">15.000+</p>
+                <p className="text-2xl font-extrabold text-white">{t('home.statLearnersValue')}</p>
                 <p className="text-xs font-medium text-slate-400">{t('home.statLearners')}</p>
               </div>
               <div>
-                <p className="text-2xl font-extrabold text-sky-400">200+</p>
+                <p className="text-2xl font-extrabold text-sky-400">{t('home.statExercisesValue')}</p>
                 <p className="text-xs font-medium text-slate-400">{t('home.statExercises')}</p>
               </div>
               <div>
-                <p className="text-2xl font-extrabold text-emerald-400">4.9/5</p>
+                <p className="text-2xl font-extrabold text-emerald-400">{t('home.statRatingValue')}</p>
                 <p className="text-xs font-medium text-slate-400">{t('home.statRating')}</p>
               </div>
             </div>
@@ -168,6 +174,10 @@ export default function HomePage({
         </div>
       </section>
 
+      </>
+    ),
+    languages: (
+      <>
       {/* CHỌN NGÔN NGỮ: gộp Lý thuyết + Luyện code vào một thẻ */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div>
@@ -182,18 +192,7 @@ export default function HomePage({
             const practice = LANGUAGES.find((l) => l.id === track.practiceId);
             return (
               <div key={track.id} className={`group rounded-2xl border border-slate-800 bg-[#0F172A] p-5 transition duration-200 hover:-translate-y-1 ${track.glowColor}`}>
-                {/* Biểu tượng + tên + mô tả trên cùng một hàng */}
-                <div className="flex items-center gap-4">
-                  <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border font-mono text-sm font-extrabold ${track.badgeColor}`}>
-                    {track.shortTag}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-lg font-extrabold text-white">{track.name}</h3>
-                    <p className="truncate text-xs text-slate-400" title={pick(track.desc)}>
-                      {pick(track.desc)}
-                    </p>
-                  </div>
-                </div>
+                <TrackHeader id={track.id} shortTag={track.shortTag} name={track.name} badgeColor={track.badgeColor} />
                 <div className="mt-5 grid grid-cols-2 gap-2">
                   <a
                     href={hrefFor('theory', track.id)}
@@ -220,6 +219,10 @@ export default function HomePage({
         </div>
       </section>
 
+      </>
+    ),
+    why: (
+      <>
       {/* VALUE PROPOSITION PILLARS */}
       <section className="border-y border-slate-800/80 bg-[#0F172A]/60 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -253,6 +256,10 @@ export default function HomePage({
         </div>
       </section>
 
+      </>
+    ),
+    featured: (
+      <>
       {/* FEATURED COURSES PREVIEW */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -313,6 +320,10 @@ export default function HomePage({
         </div>
       </section>
 
+      </>
+    ),
+    blog: (
+      <>
       {/* LATEST BLOG POSTS */}
       {latestPosts.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
@@ -354,8 +365,11 @@ export default function HomePage({
         </section>
       )}
 
-      <Testimonials />
-
+      </>
+    ),
+    testimonials: <Testimonials />,
+    cta: (
+      <>
       {/* BOTTOM CTA BANNER */}
       <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
         <div className="relative overflow-hidden rounded-3xl border border-sky-500/30 bg-gradient-to-r from-slate-900 via-[#0F172A] to-sky-950/70 p-8 sm:p-12">
@@ -391,6 +405,41 @@ export default function HomePage({
           </div>
         </div>
       </section>
+      </>
+    ),
+  };
+
+  return (
+    <div className="relative overflow-hidden">
+      {resolveHomeSections(layout).map((sec) => {
+        if (!sec.visible) return null;
+        if (!onSelectSection) return <React.Fragment key={sec.id}>{sections[sec.id]}</React.Fragment>;
+        // Chế độ xem trước trong trình dựng trang: bấm vào khối để chọn, chặn chuyển trang
+        return (
+          <div
+            key={sec.id}
+            onClickCapture={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onSelectSection(sec.id);
+            }}
+            className={`relative cursor-pointer outline-offset-[-3px] transition ${highlight === sec.id ? 'outline outline-[3px] outline-sky-400' : 'hover:outline hover:outline-2 hover:outline-sky-400/40'}`}
+          >
+            {sections[sec.id] || (
+              <div className="mx-auto max-w-7xl px-8 py-10 text-center text-sm text-slate-500">({sec.id})</div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
+}
+
+export const HOME_SECTION_IDS = ['hero', 'languages', 'why', 'featured', 'blog', 'testimonials', 'cta'];
+
+// Ghép cấu hình đã lưu với danh sách khối (khối mới thêm sau vẫn hiện)
+export function resolveHomeSections(layout) {
+  const saved = Array.isArray(layout) ? layout.filter((s) => HOME_SECTION_IDS.includes(s.id)) : [];
+  const missing = HOME_SECTION_IDS.filter((id) => !saved.some((s) => s.id === id)).map((id) => ({ id, visible: true }));
+  return [...saved, ...missing];
 }

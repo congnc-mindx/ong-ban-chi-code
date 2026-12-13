@@ -88,29 +88,69 @@ export const THEORY_TRACKS = [
 
 const FILES = import.meta.glob('./theory/*/*.md', { query: '?raw', import: 'default', eager: true });
 
-const LESSONS = {}; // trackId -> slug -> { vi, en }
+// Bài gốc từ file: { 'python/bien': { track, slug, order, vi: { data, body }, en } }
+export const FILE_LESSONS = {};
 for (const [path, raw] of Object.entries(FILES)) {
   const m = path.match(/\/theory\/([^/]+)\/(\d+)-([^/]+)\.(vi|en)\.md$/);
   if (!m) continue;
   const [, track, order, slug, locale] = m;
+  const key = `${track}/${slug}`;
   const { data, body } = parseFrontmatter(raw);
-  const blocks = parseBlocks(body);
-  LESSONS[track] = LESSONS[track] || {};
-  LESSONS[track][slug] = LESSONS[track][slug] || {};
-  LESSONS[track][slug][locale] = {
-    id: `${track}/${slug}`,
-    track,
-    slug,
-    locale,
-    order: Number(order),
-    title: data.title || slug,
-    summary: data.summary || '',
-    concept: data.concept || slug,
-    chapter: data.chapter || '',
-    minutes: Number(data.minutes) || readingMinutes(body),
-    blocks,
-    headings: headingsOf(blocks),
-  };
+  FILE_LESSONS[key] = FILE_LESSONS[key] || { track, slug, order: Number(order) };
+  FILE_LESSONS[key][locale] = { data, body };
+}
+
+// Bài sửa/thêm trong trang Quản trị (Firestore: cms_lessons, id = track__slug)
+let cmsLessons = {};
+let LESSONS = {};
+
+export function getEditableLesson(key) {
+  const c = cmsLessons[key];
+  if (c) return { key, source: 'cms', ...c };
+  const f = FILE_LESSONS[key];
+  if (!f) return null;
+  const pick = (v) =>
+    v ? { title: v.data.title || '', summary: v.data.summary || '', chapter: v.data.chapter || '', concept: v.data.concept || '', minutes: Number(v.data.minutes) || 0, body: v.body } : null;
+  return { key, source: 'file', track: f.track, slug: f.slug, order: f.order, hidden: false, vi: pick(f.vi), en: pick(f.en) };
+}
+
+export function listLessonKeys() {
+  return Array.from(new Set([...Object.keys(FILE_LESSONS), ...Object.keys(cmsLessons)]));
+}
+
+function rebuild() {
+  LESSONS = {};
+  for (const key of listLessonKeys()) {
+    const l = getEditableLesson(key);
+    if (!l || l.hidden || l.deleted) continue;
+    LESSONS[l.track] = LESSONS[l.track] || {};
+    LESSONS[l.track][l.slug] = {};
+    for (const loc of ['vi', 'en']) {
+      const v = l[loc];
+      if (!v || !(v.title || v.body)) continue;
+      const blocks = parseBlocks(v.body || '');
+      LESSONS[l.track][l.slug][loc] = {
+        id: `${l.track}/${l.slug}`,
+        track: l.track,
+        slug: l.slug,
+        locale: loc,
+        order: Number(l.order) || 0,
+        title: v.title || l.slug,
+        summary: v.summary || '',
+        concept: v.concept || l.slug,
+        chapter: v.chapter || '',
+        minutes: Number(v.minutes) || readingMinutes(v.body || ''),
+        blocks,
+        headings: headingsOf(blocks),
+      };
+    }
+  }
+}
+rebuild();
+
+export function setCmsLessons(map) {
+  cmsLessons = map || {};
+  rebuild();
 }
 
 function pick(versions, lang) {

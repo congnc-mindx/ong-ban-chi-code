@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 import { INITIAL_BADGES } from '../data/dashboard';
 import { dayKey } from '../store/useLearner';
-import { COURSES } from '../data/courses';
+import { getCourses } from '../data/courses';
 import { LANGUAGES } from '../data/languages';
 import { useI18n } from '../i18n';
 import { locCourse, locBadge, locLanguage } from '../i18n/data';
@@ -132,8 +132,8 @@ export default function AccountPage({
   const levelProgress = Math.round((xpIntoLevel / 250) * 100);
   const handle = user.username || (user.email || '').split('@')[0] || user.name;
 
-  const ownedCourses = COURSES.filter((c) => c.price === 0 || ownedCourseIds.includes(c.id)).map((c) => locCourse(c, lang));
-  const ownedProCount = COURSES.filter((c) => c.price > 0 && ownedCourseIds.includes(c.id)).length;
+  const ownedCourses = getCourses().filter((c) => c.price === 0 || ownedCourseIds.includes(c.id)).map((c) => locCourse(c, lang));
+  const ownedProCount = getCourses().filter((c) => c.price > 0 && ownedCourseIds.includes(c.id)).length;
   const badges = INITIAL_BADGES.map((b) => ({
     ...locBadge(b, lang),
     unlocked: b.unlockedBy({ solved: solvedIds.length, pro: ownedProCount, streak, read: readLessonIds.length }),

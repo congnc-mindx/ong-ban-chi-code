@@ -9,7 +9,7 @@ import {
   Play,
   Sparkles,
 } from 'lucide-react';
-import { COURSES, COURSE_CATEGORIES } from '../data/courses';
+import { getCourses, COURSE_CATEGORIES } from '../data/courses';
 import { useI18n } from '../i18n';
 import { locCourse, locCategory } from '../i18n/data';
 
@@ -26,7 +26,7 @@ export default function CoursesPage({
   const [priceFilter, setPriceFilter] = useState('all'); // all | free | pro
 
   const filtered = useMemo(() => {
-    return COURSES.filter((raw) => {
+    return getCourses().filter((raw) => {
       const course = { ...locCourse(raw, lang), category: raw.category };
       const shown = locCourse(raw, lang);
       const matchCat = category === 'Tất cả' || course.category === category;
@@ -43,7 +43,7 @@ export default function CoursesPage({
         shown.category.toLowerCase().includes(q);
       return matchCat && matchPrice && matchSearch;
     }).map((c) => locCourse(c, lang));
-  }, [search, category, priceFilter, lang]);
+  }, [search, category, priceFilter, lang, getCourses().length]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -79,7 +79,7 @@ export default function CoursesPage({
         {/* Filters */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 pt-5">
           <div className="flex flex-wrap gap-2">
-            {COURSE_CATEGORIES.map((cat) => (
+            {Array.from(new Set([...COURSE_CATEGORIES, ...getCourses().map((c) => c.category)])).map((cat) => (
               <button
                 key={cat}
                 onClick={() => setCategory(cat)}

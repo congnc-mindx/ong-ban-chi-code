@@ -200,7 +200,7 @@ export const locDay = (d, lang) => (isEn(lang) ? EN.days[d] || d : d);
 
 export function locCourse(course, lang) {
   if (!course || !isEn(lang)) return course;
-  const o = EN.courses[course.id] || {};
+  const o = course.en || EN.courses[course.id] || {};
   return {
     ...course,
     ...o,

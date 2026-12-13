@@ -1,12 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { X, Trash2, Tag, ShieldCheck, ShoppingBag, ArrowLeft, Copy, Check, QrCode, Loader2, Clock, CheckCircle2 } from 'lucide-react';
 import { POLICY } from '../data/legal';
-import { PAYMENT, newOrderCode } from '../data/payment';
+import { PAYMENT as PAYMENT_FILE, newOrderCode } from '../data/payment';
+import { useCms } from '../cms/store';
 import { useI18n } from '../i18n';
 import { locCourse } from '../i18n/data';
 import { hrefFor } from '../router';
 
 const base = import.meta.env.BASE_URL;
+
+// Thông tin thanh toán: bản sửa trong Quản trị → Thanh toán ghi đè file src/data/payment.js
+function usePayment() {
+  const cms = useCms();
+  const over = Object.fromEntries(Object.entries(cms.site?.payment || {}).filter(([, v]) => v));
+  return { ...PAYMENT_FILE, ...over };
+}
 
 function CopyRow({ label, value, mono = true }) {
   const { t } = useI18n();
@@ -34,6 +42,8 @@ function CopyRow({ label, value, mono = true }) {
 
 function QrImage() {
   const { t } = useI18n();
+  const PAYMENT = usePayment();
+  const src = /^https?:/.test(PAYMENT.qrImage) ? PAYMENT.qrImage : base + PAYMENT.qrImage;
   const [failed, setFailed] = useState(false);
   if (failed)
     return (
@@ -45,7 +55,7 @@ function QrImage() {
     );
   return (
     <img
-      src={base + PAYMENT.qrImage}
+      src={src}
       alt={t('pay.qrAlt')}
       onError={() => setFailed(true)}
       className="aspect-square w-full rounded-2xl bg-white object-contain p-3"
@@ -56,6 +66,7 @@ function QrImage() {
 // Giỏ hàng 3 bước: cart → pay (QR chuyển khoản) → done (đơn chờ xác nhận)
 export default function CartDrawer({ isOpen, onClose, cartCourses, onRemoveItem, user, onRequireLogin, onPlaceOrder, onOpenLegal }) {
   const { t, lang, money } = useI18n();
+  const PAYMENT = usePayment();
   const [couponInput, setCouponInput] = useState('');
   const [discountApplied, setDiscountApplied] = useState(false);
   const [couponMsg, setCouponMsg] = useState('');

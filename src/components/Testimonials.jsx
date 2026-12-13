@@ -2,13 +2,17 @@ import React from 'react';
 import { Quote, Star } from 'lucide-react';
 import { TESTIMONIALS, SAMPLE_TESTIMONIALS } from '../data/testimonials';
 import { useI18n } from '../i18n';
+import { useCms } from '../cms/store';
 
 const base = import.meta.env.BASE_URL;
 
 export default function Testimonials() {
   const { t, pick } = useI18n();
-  const isSample = TESTIMONIALS.length === 0;
-  const items = isSample ? (import.meta.env.DEV ? SAMPLE_TESTIMONIALS : []) : TESTIMONIALS;
+  const cms = useCms();
+  // Ưu tiên cảm nhận nhập trong trang Quản trị, sau đó tới file src/data/testimonials.js
+  const real = (cms.site?.testimonials?.length ? cms.site.testimonials : TESTIMONIALS).filter((x) => !x.hidden);
+  const isSample = real.length === 0;
+  const items = isSample ? (import.meta.env.DEV ? SAMPLE_TESTIMONIALS : []) : real;
   if (!items.length) return null;
 
   return (
@@ -41,7 +45,7 @@ export default function Testimonials() {
             </div>
             <figcaption className="mt-6 flex items-center gap-3 border-t border-slate-800 pt-4">
               {it.avatar ? (
-                <img src={base + it.avatar} alt="" className="h-10 w-10 rounded-full object-cover" />
+                <img src={/^https?:/.test(it.avatar) ? it.avatar : base + it.avatar} alt="" className="h-10 w-10 rounded-full object-cover" />
               ) : (
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-blue-600 text-sm font-extrabold text-white">
                   {it.name.charAt(0).toUpperCase()}

@@ -5,6 +5,7 @@ import { COMPARE, COMPARE_LANGS } from '../../content/compare';
 import { useI18n } from '../../i18n';
 import { hrefFor } from '../../router';
 import { CodeBlock } from '../content/Markdown';
+import TrackHeader from '../TrackHeader';
 
 export default function TheoryPage({ readLessonIds }) {
   const { t, lang, pick } = useI18n();
@@ -82,21 +83,14 @@ export default function TheoryPage({ readLessonIds }) {
                 className={`group flex flex-col justify-between rounded-2xl border border-slate-800 bg-[#0F172A] p-6 transition duration-200 hover:-translate-y-1 ${track.glowColor}`}
               >
                 <div>
-                  {/* Biểu tượng + tên + mô tả trên cùng một hàng */}
-                  <div className="flex items-center gap-4">
-                    <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border font-mono text-base font-extrabold ${track.badgeColor}`}>
-                      {track.shortTag}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <h3 className="truncate text-xl font-extrabold text-white group-hover:text-sky-300">{track.name}</h3>
-                        {done === lessons.length && lessons.length > 0 && <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" aria-label={t('theory.completed')} />}
-                      </div>
-                      <p className="truncate text-xs text-slate-400" title={pick(track.desc)}>
-                        {pick(track.desc)}
-                      </p>
-                    </div>
-                  </div>
+                  <TrackHeader
+                    id={track.id}
+                    shortTag={track.shortTag}
+                    name={track.name}
+                    badgeColor={track.badgeColor}
+                    size="lg"
+                    right={done === lessons.length && lessons.length > 0 ? <CheckCircle2 className="h-5 w-5 text-emerald-400" aria-label={t('theory.completed')} /> : null}
+                  />
 
                   <ol className="mt-4 space-y-1.5">
                     {lessons.slice(0, 5).map((l, i) => (

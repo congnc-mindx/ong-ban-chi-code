@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { MESSAGES } from './messages';
+import { useCms } from '../cms/store';
 
 // =============================================================
 //  ĐA NGÔN NGỮ (vi / en)
@@ -46,8 +47,13 @@ function format(str, vars) {
   return str.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m));
 }
 
-export function I18nProvider({ children }) {
-  const [lang, setLangState] = useState(initialLang);
+// overrides: { vi: {khóa: chữ}, en: {...} } — chữ sửa trong trang Quản trị.
+// Trang Quản trị truyền overrides riêng để xem trước bản nháp.
+export function I18nProvider({ children, overrides, forceLang }) {
+  const cms = useCms();
+  const texts = overrides || cms.site?.texts || {};
+  const [langState, setLangState] = useState(initialLang);
+  const lang = forceLang || langState;
 
   const setLang = (l) => {
     setLangState(l);
@@ -59,13 +65,14 @@ export function I18nProvider({ children }) {
   };
 
   useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
+    if (!forceLang) document.documentElement.lang = lang;
+  }, [lang, forceLang]);
 
   const value = useMemo(() => {
     const dict = MESSAGES[lang] || MESSAGES.vi;
+    const over = texts[lang] || {};
     const t = (key, vars) => {
-      const s = dict[key] ?? MESSAGES.vi[key] ?? key;
+      const s = (over[key] || undefined) ?? dict[key] ?? MESSAGES.vi[key] ?? key;
       return typeof s === 'string' ? format(s, vars) : s;
     };
     // Chọn bản theo ngôn ngữ cho dữ liệu dạng { vi: ..., en: ... }
@@ -78,7 +85,7 @@ export function I18nProvider({ children }) {
       return d.toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' });
     };
     return { lang, setLang, t, pick, money, num, date };
-  }, [lang]);
+  }, [lang, texts]);
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }

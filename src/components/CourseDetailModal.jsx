@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { locCourse } from '../i18n/data';
-import { COURSES } from '../data/courses';
+import { getCourses } from '../data/courses';
 
 export default function CourseDetailModal({
   course: courseProp,
@@ -25,7 +25,7 @@ export default function CourseDetailModal({
   const [openModuleIdx, setOpenModuleIdx] = useState(0);
 
   if (!courseProp) return null;
-  const course = locCourse(COURSES.find((c) => c.id === courseProp.id) || courseProp, lang);
+  const course = locCourse(getCourses().find((c) => c.id === courseProp.id) || courseProp, lang);
 
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/80 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>

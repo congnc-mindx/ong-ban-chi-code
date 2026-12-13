@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import HomePage from './components/HomePage';
@@ -14,22 +14,27 @@ import BlogPage from './components/blog/BlogPage';
 import BlogPostPage from './components/blog/BlogPostPage';
 import TheoryPage from './components/theory/TheoryPage';
 import TheoryLessonPage from './components/theory/TheoryLessonPage';
-import { COURSES } from './data/courses';
+import { getCourses } from './data/courses';
+import { useCms } from './cms/store';
 import { LANGUAGES } from './data/languages';
 import { parseHash, navigate } from './router';
 import { useI18n } from './i18n';
 import { useLearner } from './store/useLearner';
 import MobileTabBar from './components/MobileTabBar';
 
+// Trang quản trị tải riêng (người xem thường không phải tải phần này)
+const AdminPage = lazy(() => import('./admin/AdminPage'));
+
 
 export default function App() {
   const { t } = useI18n();
   const [route, setRoute] = useState(() => parseHash());
-  const activePage = route.page; // home | courses | theory | practice | blog | account | legal
+  const activePage = route.page; // home | courses | theory | practice | blog | account | legal | admin
   const legalId = activePage === 'legal' ? route.params[0] || 'gioi-thieu' : 'gioi-thieu';
   const selectedLanguageId =
     activePage === 'practice' && LANGUAGES.some((l) => l.id === route.params[0]) ? route.params[0] : null;
 
+  const cms = useCms(); // vẽ lại toàn trang khi nội dung từ trang Quản trị được tải về
   const learner = useLearner();
   const { user, progress, streak } = learner;
   const { xp, solvedIds, ownedCourseIds, readLessonIds } = progress;
@@ -58,7 +63,7 @@ export default function App() {
   // Tiêu đề tab mặc định (các trang blog, lý thuyết, chính sách tự đặt tiêu đề riêng)
   useEffect(() => {
     if (['blog', 'theory', 'legal'].includes(activePage) && route.params.length) return;
-    const key = { home: 'meta.home', courses: 'nav.courses', theory: 'nav.theory', practice: 'nav.practice', blog: 'nav.blog', account: 'nav.account' }[activePage];
+    const key = { home: 'meta.home', courses: 'nav.courses', theory: 'nav.theory', practice: 'nav.practice', blog: 'nav.blog', account: 'nav.account', admin: 'nav.admin' }[activePage];
     document.title = activePage === 'home' ? t('meta.home') : `${t(key)} · Ông Bạn Chí Code`;
   }, [activePage, route.params.length, t]);
 
@@ -113,7 +118,7 @@ export default function App() {
     if (learner.toggleLessonRead(lessonId)) showToast(t('toast.lessonRead'));
   };
 
-  const cartCourses = COURSES.filter((c) => cartIds.includes(c.id));
+  const cartCourses = getCourses().filter((c) => cartIds.includes(c.id));
 
   return (
     <div className="flex min-h-screen flex-col bg-[#0B1120] pb-[calc(4rem+env(safe-area-inset-bottom))] text-slate-100 md:pb-0">
@@ -133,6 +138,7 @@ export default function App() {
       <main className="flex-1">
         {activePage === 'home' && (
           <HomePage
+            layout={cms.site?.home?.sections}
             user={user}
             onOpenAuth={openLogin}
             onNavigate={handleNavigate}
@@ -178,6 +184,12 @@ export default function App() {
 
         {activePage === 'legal' && <LegalPage docId={legalId} onOpenDoc={handleOpenLegal} />}
 
+        {activePage === 'admin' && (
+          <Suspense fallback={<div className="py-32 text-center text-sm text-slate-500">…</div>}>
+            <AdminPage tab={route.params[0] || ''} user={user} authReady={learner.authReady} onOpenAuth={openLogin} />
+          </Suspense>
+        )}
+
         {activePage === 'account' && (
           <AccountPage
             tab={route.params[0] || ''}
@@ -199,14 +211,14 @@ export default function App() {
         )}
       </main>
 
-      <Footer
+      {activePage !== 'admin' && <Footer
         onNavigate={handleNavigate}
         onOpenLegal={handleOpenLegal}
         onOpenDesignSystem={() => setDesignSystemOpen(true)}
-      />
+      />}
 
       {/* Modals & Drawers */}
-      <MobileTabBar activePage={activePage} />
+      {activePage !== 'admin' && <MobileTabBar activePage={activePage} />}
 
       <AuthModal
         mode={authMode}
