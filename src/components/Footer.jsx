@@ -1,5 +1,5 @@
 import React from 'react';
-import { Terminal, Palette, Mail, Phone, MapPin, Clock, MessageCircle, ArrowUpRight } from 'lucide-react';
+import { Palette, Mail, Phone, MapPin, Clock, MessageCircle, ArrowUpRight } from 'lucide-react';
 import { OWNER, LEGAL_DOCS, ownerRows } from '../data/legal';
 import { Value } from './LegalPage';
 import { YoutubeIcon, TiktokIcon, FacebookIcon } from './SocialIcons';
@@ -61,9 +61,7 @@ export default function Footer({ onOpenLegal, onOpenDesignSystem }) {
         {/* Thương hiệu + chủ sở hữu */}
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/20 text-sky-400">
-              <Terminal className="h-4 w-4" />
-            </div>
+            <img src={base + 'avatar.png'} alt="" className="h-10 w-10 rounded-xl border border-slate-700" />
             <span className="text-sm font-bold text-slate-100">{OWNER.brand}</span>
           </div>
           <p className="mt-3 leading-relaxed">{t('footer.slogan')}</p>

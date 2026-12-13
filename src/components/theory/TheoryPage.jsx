@@ -16,7 +16,16 @@ export default function TheoryPage({ readLessonIds }) {
       {/* HERO */}
       <section className="relative border-b border-slate-800/80 bg-grid-pattern">
         <div className="pointer-events-none absolute -top-24 left-1/2 h-96 w-[42rem] -translate-x-1/2 rounded-full bg-sky-500/15 blur-3xl" />
-        <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+        <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_auto] lg:px-8 lg:py-20">
+          {/* Ảnh thương hiệu + câu khẩu hiệu */}
+          <div className="order-last hidden flex-col items-center lg:flex">
+            <div className="relative rounded-2xl border border-slate-700 bg-[#0F172A] px-4 py-3 text-sm font-semibold text-slate-200 shadow-xl">
+              {t('auth.slogan')}
+              <span className="absolute -bottom-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 border-b border-r border-slate-700 bg-[#0F172A]" />
+            </div>
+            <img src={`${import.meta.env.BASE_URL}avatar.png`} alt="Ông Bạn Chí Code" className="mt-5 h-48 w-48 rounded-[2.5rem] border border-slate-700 shadow-glow" />
+          </div>
+          <div>
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-sky-500/30 bg-sky-500/10 px-3.5 py-1.5 text-xs font-semibold text-sky-300">
               <GraduationCap className="h-3.5 w-3.5" />
@@ -50,6 +59,7 @@ export default function TheoryPage({ readLessonIds }) {
                 </div>
               </div>
             ))}
+          </div>
           </div>
         </div>
       </section>

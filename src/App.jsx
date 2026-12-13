@@ -41,7 +41,6 @@ export default function App() {
   const [designSystemOpen, setDesignSystemOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const openLogin = () => setAuthMode('login');
-  const openRegister = () => setAuthMode('register');
 
   // Mỗi trang có đường dẫn riêng (#/blog/..., #/ly-thuyet/...), nút Back hoạt động bình thường.
   useEffect(() => {
@@ -94,18 +93,16 @@ export default function App() {
     setCartIds((prev) => prev.filter((id) => id !== courseId));
   };
 
-  const handleCheckout = () => {
-    if (!user) {
-      setCartOpen(false);
-      openLogin();
-      showToast(t('toast.loginToBuy'));
-      return;
-    }
-    learner.addOwnedCourses(cartIds);
-    setCartIds([]);
+  const handleRequireLogin = () => {
     setCartOpen(false);
-    if (user) navigate('account', 'khoa-hoc');
-    showToast(t('toast.checkout'));
+    openLogin();
+    showToast(t('toast.loginToBuy'));
+  };
+
+  const handlePlaceOrder = async (order) => {
+    const placed = await learner.placeOrder(order);
+    setCartIds([]);
+    return placed;
   };
 
   const handleMarkSolved = (exerciseId, rewardXp) => {
@@ -125,8 +122,7 @@ export default function App() {
         user={user}
         authReady={learner.authReady}
         syncState={learner.syncState}
-        onOpenLogin={openLogin}
-        onOpenRegister={openRegister}
+        onOpenAuth={openLogin}
         onLogout={handleLogout}
         cartCount={cartIds.length}
         onOpenCart={() => setCartOpen(true)}
@@ -138,7 +134,7 @@ export default function App() {
         {activePage === 'home' && (
           <HomePage
             user={user}
-            onOpenAuth={openRegister}
+            onOpenAuth={openLogin}
             onNavigate={handleNavigate}
             onStartLanguage={handleStartLanguage}
             onSelectCourse={(course) => setDetailCourse(course)}
@@ -189,6 +185,8 @@ export default function App() {
             authReady={learner.authReady}
             progress={progress}
             syncState={learner.syncState}
+            orders={learner.orders}
+            onSaveProfile={learner.saveProfile}
             xp={xp}
             streak={streak}
             solvedIds={solvedIds}
@@ -234,7 +232,9 @@ export default function App() {
         onClose={() => setCartOpen(false)}
         cartCourses={cartCourses}
         onRemoveItem={handleRemoveCartItem}
-        onCheckout={handleCheckout}
+        user={user}
+        onRequireLogin={handleRequireLogin}
+        onPlaceOrder={handlePlaceOrder}
         onOpenLegal={handleOpenLegal}
       />
 

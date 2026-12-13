@@ -5,7 +5,6 @@ import {
   Flame,
   Sparkles,
   LogOut,
-  LogIn,
   Cloud,
   CloudOff,
   BookOpen,
@@ -198,7 +197,7 @@ function AccountMenu({ user, xp, streak, syncState, onLogout }) {
   );
 }
 
-export default function Navbar({ activePage, user, authReady = true, syncState, onOpenLogin, onOpenRegister, onLogout, cartCount, onOpenCart, xp, streak }) {
+export default function Navbar({ activePage, user, authReady = true, syncState, onOpenAuth, onLogout, cartCount, onOpenCart, xp, streak }) {
   const { t } = useI18n();
 
   return (
@@ -250,25 +249,14 @@ export default function Navbar({ activePage, user, authReady = true, syncState, 
           ) : user ? (
             <AccountMenu user={user} xp={xp} streak={streak} syncState={syncState} onLogout={onLogout} />
           ) : (
-            <>
-              {/* Đăng nhập: chỉ icon trên điện thoại, icon + chữ trên máy tính */}
-              <button
-                onClick={onOpenLogin}
-                aria-label={t('auth.login')}
-                title={t('auth.login')}
-                className="flex h-10 w-10 items-center justify-center gap-2 rounded-xl border border-slate-800 bg-slate-900/80 text-sm font-bold text-slate-200 transition hover:border-sky-500/40 hover:text-white lg:w-auto lg:px-3.5"
-              >
-                <LogIn className="h-4 w-4" />
-                <span className="hidden lg:inline">{t('nav.login')}</span>
-              </button>
-              <button
-                onClick={onOpenRegister}
-                className="hidden items-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-glow transition hover:brightness-110 active:scale-[0.98] md:inline-flex"
-              >
-                <Sparkles className="h-4 w-4" />
-                {t('cta.startFree')}
-              </button>
-            </>
+            <button
+              onClick={onOpenAuth}
+              className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 px-3 text-sm font-bold text-white shadow-glow transition hover:brightness-110 active:scale-[0.98] sm:px-4"
+            >
+              <Sparkles className="h-4 w-4" />
+              <span className="hidden sm:inline">{t('cta.startFree')}</span>
+              <span className="sm:hidden">{t('cta.startShort')}</span>
+            </button>
           )}
         </div>
       </div>

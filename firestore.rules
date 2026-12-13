@@ -1,0 +1,50 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // Hồ sơ + tiến độ học: users/{uid}
+    // ownedCourseIds (khóa đã mua) CHỈ chủ web sửa trong Firebase Console
+    // sau khi xác nhận chuyển khoản — trình duyệt không tự mở khóa được.
+    match /users/{uid} {
+      allow read: if isMe(uid);
+      allow create: if isMe(uid)
+        && request.resource.data.keys().hasOnly([
+          'username', 'displayName', 'bio', 'email', 'xp', 'streak', 'lastActive',
+          'activity', 'solvedIds', 'readLessonIds', 'updatedAt'
+        ]);
+      allow update: if isMe(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'displayName', 'bio', 'email', 'xp', 'streak', 'lastActive',
+          'activity', 'solvedIds', 'readLessonIds', 'updatedAt', 'username'
+        ])
+        && (!('username' in resource.data) || request.resource.data.username == resource.data.username)
+        && (!('xp' in request.resource.data) || (request.resource.data.xp is int && request.resource.data.xp >= 0));
+    }
+
+    // Username → email để đăng nhập bằng username. Chỉ đọc từng tên, không liệt kê.
+    match /usernames/{name} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if signedIn()
+        && name.matches('^[a-z0-9][a-z0-9_.]{1,18}[a-z0-9]$')
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'email']);
+      allow update, delete: if false;
+    }
+
+    // Đơn chuyển khoản: người mua tạo đơn "pending" và xem đơn của mình.
+    // Chủ web đổi status thành "paid" trong Firebase Console.
+    match /orders/{code} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['code', 'uid', 'email', 'username', 'items', 'amount', 'status', 'createdAt']);
+      allow update, delete: if false;
+    }
+  }
+}

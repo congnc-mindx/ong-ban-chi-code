@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import ActivityHeatmap from './ActivityHeatmap';
 import {
   Flame,
   Trophy,
@@ -17,6 +18,10 @@ import {
   Lock,
   Loader2,
   Cloud,
+  Pencil,
+  Clock,
+  CheckCircle2,
+  Receipt,
 } from 'lucide-react';
 import { INITIAL_BADGES } from '../data/dashboard';
 import { dayKey } from '../store/useLearner';
@@ -44,21 +49,6 @@ const TABS = [
   { id: 'huy-hieu', key: 'acc.tabBadges', icon: Award },
 ];
 
-const heatColor = (val) =>
-  ['bg-slate-800/80', 'bg-sky-900/90', 'bg-sky-700', 'bg-sky-500', 'bg-emerald-400'][val] || 'bg-slate-800/80';
-const heatLevel = (n) => (n <= 0 ? 0 : n === 1 ? 1 : n <= 3 ? 2 : n <= 5 ? 3 : 4);
-
-// 12 tuần gần nhất, cột cuối là tuần hiện tại (Thứ Hai → Chủ nhật)
-function buildHeatmap(activity) {
-  const today = new Date();
-  const dow = (today.getDay() + 6) % 7; // 0 = Thứ Hai
-  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - dow - 7 * 11);
-  return Array.from({ length: 84 }, (_, i) => {
-    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
-    const key = dayKey(d);
-    return { key, date: d, count: activity[key] || 0, future: d > today };
-  });
-}
 
 function Card({ title, action, children, className = '' }) {
   return (
@@ -78,8 +68,11 @@ function SignInPrompt({ onOpenAuth }) {
   const { t } = useI18n();
   return (
     <div className="mx-auto max-w-md px-4 py-24 text-center">
-      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-500/15 text-sky-400">
-        <Lock className="h-6 w-6" />
+      <div className="relative mx-auto w-fit">
+        <img src={`${import.meta.env.BASE_URL}avatar.png`} alt="Ông Bạn Chí Code" className="h-24 w-24 rounded-3xl border border-slate-700 shadow-glow" />
+        <span className="absolute -bottom-2 -right-2 flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700 bg-[#0F172A] text-sky-400">
+          <Lock className="h-4 w-4" />
+        </span>
       </div>
       <h1 className="mt-5 text-2xl font-extrabold text-white">{t('acc.signInTitle')}</h1>
       <p className="mt-2 text-sm leading-relaxed text-slate-400">{t('acc.signInSub')}</p>
@@ -100,6 +93,8 @@ export default function AccountPage({
   authReady = true,
   progress = {},
   syncState,
+  orders = [],
+  onSaveProfile,
   xp,
   streak,
   solvedIds,
@@ -109,7 +104,10 @@ export default function AccountPage({
   onStartLanguage,
   onLogout,
 }) {
-  const { t, lang, date } = useI18n();
+  const { t, lang, date, money } = useI18n();
+  const [editing, setEditing] = useState(false);
+  const [form, setForm] = useState({ displayName: '', bio: '' });
+  const [saving, setSaving] = useState(false);
   if (!authReady)
     return (
       <div className="flex items-center justify-center gap-2 py-32 text-sm text-slate-400">
@@ -118,20 +116,18 @@ export default function AccountPage({
     );
   if (!user) return <SignInPrompt onOpenAuth={onOpenAuth} />;
   const activity = progress.activity || {};
-  const heat = buildHeatmap(activity);
   const last7 = Array.from({ length: 7 }, (_, i) => {
     const d = new Date();
     d.setDate(d.getDate() - 6 + i);
     return { key: dayKey(d), date: d, count: activity[dayKey(d)] || 0 };
   });
   const weekTotal = last7.reduce((s, d) => s + d.count, 0);
-  const hasActivity = Object.keys(activity).length > 0;
 
   const activeTab = TABS.some((x) => x.id === tab) ? tab : '';
   const level = Math.floor(xp / 250) + 1;
   const xpIntoLevel = xp % 250;
   const levelProgress = Math.round((xpIntoLevel / 250) * 100);
-  const handle = (user.email || '').split('@')[0] || user.name;
+  const handle = user.username || (user.email || '').split('@')[0] || user.name;
 
   const ownedCourses = COURSES.filter((c) => c.price === 0 || ownedCourseIds.includes(c.id)).map((c) => locCourse(c, lang));
   const ownedProCount = COURSES.filter((c) => c.price > 0 && ownedCourseIds.includes(c.id)).length;
@@ -165,34 +161,7 @@ export default function AccountPage({
     </div>
   );
 
-  const heatmap = (
-    <Card
-      title={t('dash.heatTitle')}
-      action={
-        <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-          <span>{t('dash.less')}</span>
-          {[0, 1, 2, 3, 4].map((lvl) => (
-            <span key={lvl} className={`h-3 w-3 rounded-[3px] ${heatColor(lvl)}`} />
-          ))}
-          <span>{t('dash.more')}</span>
-        </div>
-      }
-    >
-      <p className="-mt-2 mb-4 text-xs text-slate-400">{t('dash.heatSub')}</p>
-      <div className="grid grid-flow-col grid-rows-7 justify-start gap-1 overflow-x-auto pb-2 sm:gap-1.5">
-        {heat.map((d) => (
-          <div
-            key={d.key}
-            title={d.future ? '' : t('dash.heatCell', { day: date(d.key), val: d.count })}
-            className={`h-3.5 w-3.5 rounded-[3px] transition sm:h-4 sm:w-4 sm:rounded-[4px] ${
-              d.future ? 'bg-transparent' : `${heatColor(heatLevel(d.count))} hover:ring-2 hover:ring-sky-300`
-            } ${d.key === dayKey() ? 'ring-1 ring-sky-400/70' : ''}`}
-          />
-        ))}
-      </div>
-      {!hasActivity && <p className="mt-3 text-xs text-slate-500">{t('acc.heatEmpty')}</p>}
-    </Card>
-  );
+  const heatmap = <ActivityHeatmap activity={activity} streak={streak} />;
 
   const weekly = (
     <Card title={t('acc.weekTitle')} action={<span className="text-xs font-semibold text-sky-400">{t('acc.weekTotal', { n: weekTotal })}</span>}>
@@ -327,11 +296,74 @@ export default function AccountPage({
                 {user.name.charAt(0).toUpperCase()}
               </div>
             )}
-            <div className="lg:mt-5">
-              <h1 className="break-words text-2xl font-extrabold leading-tight text-white">{user.name}</h1>
-              <p className="truncate text-base text-slate-400">@{handle}</p>
-            </div>
+            {!editing && (
+              <div className="min-w-0 lg:mt-5">
+                <h1 className="break-words text-2xl font-extrabold leading-tight text-white">{user.name}</h1>
+                <p className="truncate text-base text-slate-400">@{handle}</p>
+              </div>
+            )}
           </div>
+
+          {editing ? (
+            <form
+              className="mt-5 space-y-3"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setSaving(true);
+                try {
+                  await onSaveProfile(form);
+                  setEditing(false);
+                } finally {
+                  setSaving(false);
+                }
+              }}
+            >
+              <label className="block text-xs font-semibold text-slate-300">
+                {t('acc.displayName')}
+                <input
+                  value={form.displayName}
+                  maxLength={40}
+                  onChange={(e) => setForm((f) => ({ ...f, displayName: e.target.value }))}
+                  className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#0B1120] px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none"
+                />
+              </label>
+              <label className="block text-xs font-semibold text-slate-300">
+                {t('acc.bio')}
+                <textarea
+                  value={form.bio}
+                  maxLength={160}
+                  rows={3}
+                  placeholder={t('acc.bioPh')}
+                  onChange={(e) => setForm((f) => ({ ...f, bio: e.target.value }))}
+                  className="mt-1.5 w-full resize-none rounded-xl border border-slate-700 bg-[#0B1120] px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                />
+              </label>
+              <p className="text-[11px] text-slate-500">@{handle}</p>
+              <div className="flex gap-2">
+                <button type="submit" disabled={saving} className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-60">
+                  {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  {t('acc.save')}
+                </button>
+                <button type="button" onClick={() => setEditing(false)} className="rounded-xl border border-slate-700 px-4 py-2 text-xs font-bold text-slate-300 hover:text-white">
+                  {t('acc.cancel')}
+                </button>
+              </div>
+            </form>
+          ) : (
+            <>
+              {user.bio && <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-slate-300">{user.bio}</p>}
+              <button
+                onClick={() => {
+                  setForm({ displayName: user.name || '', bio: user.bio || '' });
+                  setEditing(true);
+                }}
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 py-2 text-sm font-bold text-white transition hover:border-sky-500/50"
+              >
+                <Pencil className="h-3.5 w-3.5 text-slate-400" />
+                {t('acc.editProfile')}
+              </button>
+            </>
+          )}
 
           <div className="mt-5">
             <div className="flex items-center justify-between text-xs">
@@ -345,9 +377,9 @@ export default function AccountPage({
 
           <a
             href={hrefFor('practice')}
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 py-2 text-sm font-bold text-white transition hover:border-sky-500/50"
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 py-2 text-sm font-bold text-white shadow-glow transition hover:brightness-110"
           >
-            <Code2 className="h-4 w-4 text-sky-400" />
+            <Code2 className="h-4 w-4" />
             {t('dash.keepPracticing')}
           </a>
 
@@ -457,6 +489,37 @@ export default function AccountPage({
               {weekly}
               {heatmap}
             </div>
+          )}
+
+          {activeTab === 'khoa-hoc' && orders.length > 0 && (
+            <Card title={t('acc.ordersTitle')} className="mb-6">
+              <div className="space-y-3">
+                {orders.map((o) => (
+                  <div key={o.code} className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-[#0B1120] p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <Receipt className="mt-0.5 h-5 w-5 shrink-0 text-slate-500" />
+                      <div className="min-w-0">
+                        <p className="font-mono text-sm font-bold text-white">{o.code}</p>
+                        <p className="mt-0.5 truncate text-xs text-slate-400">{(o.items || []).map((i) => i.title).join(', ')}</p>
+                        {o.createdAt && <p className="mt-0.5 text-[11px] text-slate-500">{date(o.createdAt)}</p>}
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-end sm:gap-1">
+                      <span className="text-sm font-extrabold text-sky-400">{money(o.amount || 0)}</span>
+                      {o.status === 'paid' ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+                          <CheckCircle2 className="h-3 w-3" /> {t('acc.orderPaid')}
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">
+                          <Clock className="h-3 w-3" /> {t('acc.orderPending')}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
           )}
 
           {activeTab === 'khoa-hoc' && (

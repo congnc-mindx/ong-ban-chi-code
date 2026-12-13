@@ -43,17 +43,96 @@ export async function watchUser(callback) {
   return fb.authMod.onAuthStateChanged(fb.auth, (u) => callback(toUser(u)));
 }
 
-export async function registerWithEmail(name, email, password) {
-  const { auth, authMod } = await getFirebase();
-  const cred = await authMod.createUserWithEmailAndPassword(auth, email, password);
-  if (name) await authMod.updateProfile(cred.user, { displayName: name });
-  return { ...toUser(cred.user), name: name || toUser(cred.user).name };
+// ---------- Username (đăng nhập bằng email HOẶC username, giống GitHub) ----------
+// usernames/{username} = { uid, email } — chỉ đọc từng tên (get), không liệt kê được.
+
+export const USERNAME_RE = /^[a-z0-9](?:[a-z0-9_.]{1,18})[a-z0-9]$/;
+export const normalizeUsername = (u) => String(u || '').trim().toLowerCase().replace(/^@/, '');
+
+function appError(code) {
+  const e = new Error(code);
+  e.code = code;
+  return e;
 }
 
-export async function loginWithEmail(email, password) {
+export async function isUsernameTaken(username) {
+  const { db, fsMod } = await getFirebase();
+  const snap = await fsMod.getDoc(fsMod.doc(db, 'usernames', normalizeUsername(username)));
+  return snap.exists();
+}
+
+async function claimUsername(username, uid, email) {
+  const { db, fsMod } = await getFirebase();
+  await fsMod.setDoc(fsMod.doc(db, 'usernames', username), { uid, email });
+  await fsMod.setDoc(fsMod.doc(db, 'users', uid), { username, displayName: username, email }, { merge: true });
+}
+
+export async function registerWithEmail(rawUsername, email, password) {
+  const username = normalizeUsername(rawUsername);
+  if (!USERNAME_RE.test(username)) throw appError('app/username-invalid');
+  if (await isUsernameTaken(username)) throw appError('app/username-taken');
+  const { auth, authMod } = await getFirebase();
+  const cred = await authMod.createUserWithEmailAndPassword(auth, email, password);
+  try {
+    await claimUsername(username, cred.user.uid, email);
+    await authMod.updateProfile(cred.user, { displayName: username });
+  } catch (err) {
+    await cred.user.delete().catch(() => {});
+    throw err?.code === 'permission-denied' ? appError('app/username-taken') : err;
+  }
+  return { ...toUser(cred.user), name: username, username };
+}
+
+export async function loginWithIdentifier(identifier, password) {
+  const id = String(identifier || '').trim();
+  let email = id;
+  if (!id.includes('@')) {
+    const { db, fsMod } = await getFirebase();
+    const snap = await fsMod.getDoc(fsMod.doc(db, 'usernames', normalizeUsername(id)));
+    if (!snap.exists()) throw appError('auth/invalid-credential');
+    email = snap.data().email;
+  }
   const { auth, authMod } = await getFirebase();
   const cred = await authMod.signInWithEmailAndPassword(auth, email, password);
   return toUser(cred.user);
+}
+
+// Tài khoản Google: tự tạo username từ email nếu chưa có
+export async function ensureUsername(user) {
+  const base = normalizeUsername((user.email || 'ban').split('@')[0]).replace(/[^a-z0-9_.]/g, '').slice(0, 14).replace(/^[._]+|[._]+$/g, '') || 'ban';
+  const padded = base.length < 3 ? `${base}code` : base;
+  for (let i = 0; i < 6; i++) {
+    const candidate = i === 0 ? padded : `${padded}${Math.floor(100 + Math.random() * 900)}`;
+    try {
+      if (await isUsernameTaken(candidate)) continue;
+      await claimUsername(candidate, user.uid, user.email);
+      return candidate;
+    } catch {
+      // thử tên khác
+    }
+  }
+  return '';
+}
+
+export async function updateProfileInfo(uid, { displayName, bio }) {
+  const { auth, authMod, db, fsMod } = await getFirebase();
+  if (auth.currentUser && displayName) await authMod.updateProfile(auth.currentUser, { displayName });
+  await fsMod.setDoc(fsMod.doc(db, 'users', uid), { displayName, bio }, { merge: true });
+}
+
+// ---------- Đơn hàng chuyển khoản: orders/{code} ----------
+export async function createOrder(order) {
+  const { db, fsMod } = await getFirebase();
+  await fsMod.setDoc(fsMod.doc(db, 'orders', order.code), { ...order, status: 'pending', createdAt: fsMod.serverTimestamp() });
+}
+
+export async function loadOrders(uid) {
+  const { db, fsMod } = await getFirebase();
+  const q = fsMod.query(fsMod.collection(db, 'orders'), fsMod.where('uid', '==', uid));
+  const snap = await fsMod.getDocs(q);
+  return snap.docs
+    .map((d) => ({ ...d.data(), createdAt: d.data().createdAt?.toDate?.().toISOString() || '' }))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 export async function loginWithGoogle() {
@@ -84,6 +163,10 @@ export async function loadProgress(uid) {
 
 export async function saveProgress(uid, data) {
   const { db, fsMod } = await getFirebase();
+  // ownedCourseIds chỉ chủ web được sửa (sau khi xác nhận chuyển khoản), không gửi từ trình duyệt
+  // eslint-disable-next-line no-unused-vars
+  const { ownedCourseIds, ...rest } = data;
+  data = rest;
   await fsMod.setDoc(
     fsMod.doc(db, 'users', uid),
     { ...data, updatedAt: fsMod.serverTimestamp() },
@@ -108,6 +191,9 @@ export function authErrorKey(err) {
     'auth/popup-blocked': 'auth.errPopupBlocked',
     'auth/unauthorized-domain': 'auth.errDomain',
     'auth/operation-not-allowed': 'auth.errNotEnabled',
+    'app/username-taken': 'auth.errUsernameTaken',
+    'app/username-invalid': 'auth.errUsernameInvalid',
+    'permission-denied': 'auth.errGeneric',
   };
   return map[code] || 'auth.errGeneric';
 }

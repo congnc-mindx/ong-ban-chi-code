@@ -1,13 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { X, Terminal, CheckCircle2, Sparkles, Eye, EyeOff, Loader2, ArrowLeft, MailCheck, Info } from 'lucide-react';
+import { X, CheckCircle2, Sparkles, Eye, EyeOff, Loader2, ArrowLeft, MailCheck, Info, AtSign, XCircle } from 'lucide-react';
 import { useI18n } from '../i18n';
 import {
   registerWithEmail,
-  loginWithEmail,
+  loginWithIdentifier,
   loginWithGoogle,
   sendResetEmail,
   authErrorKey,
+  isUsernameTaken,
+  normalizeUsername,
+  USERNAME_RE,
 } from '../firebase';
+
+const base = import.meta.env.BASE_URL;
 
 function GoogleIcon() {
   return (
@@ -23,12 +28,12 @@ function GoogleIcon() {
 const inputCls =
   'w-full rounded-xl border border-slate-700 bg-[#0B1120] px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20';
 
-// mode: 'login' | 'register' | null (đóng). Nút "Đăng nhập" mở 'login',
-// nút "Bắt đầu miễn phí" mở 'register'.
+// mode: 'login' | 'register' | null (đóng). Mặc định mở tab Đăng nhập.
 export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOpenLegal, onLocalLogin, isCloud }) {
   const { t } = useI18n();
-  const [view, setView] = useState(mode || 'register'); // login | register | reset
-  const [name, setName] = useState('');
+  const [view, setView] = useState(mode || 'login'); // login | register | reset
+  const [identifier, setIdentifier] = useState(''); // email hoặc username (đăng nhập)
+  const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
@@ -36,6 +41,7 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
   const [busy, setBusy] = useState(null); // 'email' | 'google' | null
   const [error, setError] = useState('');
   const [resetSent, setResetSent] = useState(false);
+  const [nameState, setNameState] = useState(''); // '' | checking | ok | taken | invalid
 
   useEffect(() => {
     if (mode) {
@@ -45,7 +51,6 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
     }
   }, [mode]);
 
-  // Khóa cuộn trang nền + đóng bằng Esc
   useEffect(() => {
     if (!mode) return undefined;
     const prev = document.body.style.overflow;
@@ -57,6 +62,22 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
       window.removeEventListener('keydown', onKey);
     };
   }, [mode, onClose]);
+
+  // Kiểm tra username còn trống (đợi người dùng ngừng gõ 400ms)
+  useEffect(() => {
+    if (view !== 'register') return undefined;
+    const u = normalizeUsername(username);
+    if (!u) return setNameState('');
+    if (!USERNAME_RE.test(u)) return setNameState('invalid');
+    if (!isCloud) return setNameState('ok');
+    setNameState('checking');
+    const timer = setTimeout(() => {
+      isUsernameTaken(u)
+        .then((taken) => setNameState(taken ? 'taken' : 'ok'))
+        .catch(() => setNameState(''));
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [username, view, isCloud]);
 
   if (!mode) return null;
 
@@ -72,16 +93,17 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    if (view === 'register' && !agreed) return setError(t('auth.errAgree'));
+    if (view === 'register') {
+      if (nameState === 'invalid') return setError(t('auth.errUsernameInvalid'));
+      if (nameState === 'taken') return setError(t('auth.errUsernameTaken'));
+      if (!agreed) return setError(t('auth.errAgree'));
+    }
     if (view !== 'reset' && password.length < 6) return setError(t('auth.errWeakPassword'));
 
-    // Chế độ thử: chưa cấu hình Firebase
     if (!isCloud) {
       if (view === 'reset') return setResetSent(true);
-      const u = {
-        name: view === 'register' ? name.trim() || 'Bạn Chí Code' : email.split('@')[0] || 'Bạn Chí Code',
-        email: email.trim(),
-      };
+      const handle = view === 'register' ? normalizeUsername(username) : normalizeUsername(identifier.split('@')[0]);
+      const u = { name: handle || 'ban', username: handle || 'ban', email: view === 'register' ? email.trim() : identifier.includes('@') ? identifier.trim() : '' };
       onLocalLogin(u);
       return onSuccess(u);
     }
@@ -92,10 +114,7 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
         await sendResetEmail(email.trim());
         setResetSent(true);
       } else {
-        const u =
-          view === 'register'
-            ? await registerWithEmail(name.trim(), email.trim(), password)
-            : await loginWithEmail(email.trim(), password);
+        const u = view === 'register' ? await registerWithEmail(username, email.trim(), password) : await loginWithIdentifier(identifier, password);
         onSuccess(u);
       }
     } catch (err) {
@@ -108,7 +127,7 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
   const handleGoogle = async () => {
     setError('');
     if (!isCloud) {
-      const u = { name: 'Công Dev', email: 'cong@ongbanchicode.vn' };
+      const u = { name: 'Công Dev', username: 'congdev', email: 'cong@ongbanchicode.vn' };
       onLocalLogin(u);
       return onSuccess(u);
     }
@@ -122,24 +141,12 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
     }
   };
 
-  const tabs = (
-    <div className="grid grid-cols-2 rounded-xl border border-slate-800 bg-[#0B1120] p-1 text-xs font-bold sm:w-fit sm:text-[13px]">
-      {[
-        ['register', t('auth.register')],
-        ['login', t('auth.login')],
-      ].map(([id, label]) => (
-        <button
-          key={id}
-          type="button"
-          onClick={() => switchView(id)}
-          aria-pressed={view === id}
-          className={`rounded-lg px-4 py-2.5 transition ${view === id ? 'bg-sky-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  );
+  const nameHint = {
+    checking: <span className="text-slate-400">{t('auth.usernameChecking')}</span>,
+    ok: <span className="flex items-center gap-1 text-emerald-400"><CheckCircle2 className="h-3.5 w-3.5" />{t('auth.usernameOk')}</span>,
+    taken: <span className="flex items-center gap-1 text-rose-400"><XCircle className="h-3.5 w-3.5" />{t('auth.errUsernameTaken')}</span>,
+    invalid: <span className="text-amber-300">{t('auth.usernameRule')}</span>,
+  }[nameState] || <span className="text-slate-500">{t('auth.usernameRule')}</span>;
 
   return (
     <div
@@ -147,13 +154,10 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
       role="dialog"
       aria-modal="true"
-      aria-label={view === 'login' ? t('auth.login') : t('auth.register')}
+      aria-label={view === 'register' ? t('auth.register') : t('auth.login')}
     >
-      {/*
-        Chiều cao cố định (sm+) và tối thiểu (điện thoại) để khi chuyển giữa
-        "Tạo tài khoản" và "Đăng nhập" hộp thoại không bị nhảy.
-      */}
-      <div className="animate-sheet-up relative grid h-[92dvh] w-full grid-cols-1 overflow-hidden rounded-t-3xl border border-slate-800 bg-[#0F172A] shadow-2xl sm:h-[min(680px,92dvh)] sm:max-w-3xl sm:rounded-3xl md:grid-cols-12">
+      {/* Chiều cao cố định để chuyển tab không bị nhảy */}
+      <div className="animate-sheet-up relative grid h-[min(620px,92dvh)] w-full grid-cols-1 overflow-hidden rounded-t-3xl border border-slate-800 bg-[#0F172A] shadow-2xl sm:h-[min(560px,92dvh)] sm:max-w-[46rem] sm:rounded-3xl md:grid-cols-[17rem_1fr]">
         <button
           onClick={onClose}
           className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900/80 text-slate-400 hover:text-white"
@@ -162,19 +166,16 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
           <X className="h-4 w-4" />
         </button>
 
-        {/* Left Brand Panel (máy tính) */}
-        <div className="hidden flex-col justify-between bg-gradient-to-br from-sky-600 via-blue-700 to-slate-900 p-8 md:col-span-5 md:flex">
-          <div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 backdrop-blur">
-              <Terminal className="h-6 w-6 text-white" />
-            </div>
-            <h2 className="mt-5 text-2xl font-extrabold leading-tight text-white">{t('auth.title')}</h2>
-            <p className="mt-2 text-xs leading-relaxed text-sky-100/85">{t('auth.sub')}</p>
-          </div>
-          <ul className="space-y-2.5 text-xs font-medium text-sky-50">
+        {/* Bảng thương hiệu (máy tính) */}
+        <div className="relative hidden flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-sky-600 via-blue-700 to-[#111C3A] p-7 text-center md:flex">
+          <div className="pointer-events-none absolute -top-16 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full bg-sky-300/30 blur-3xl" />
+          <img src={`${base}avatar.png`} alt="Ông Bạn Chí Code" className="relative h-32 w-32 rounded-[2rem] shadow-2xl ring-4 ring-white/15" />
+          <p className="relative mt-5 text-lg font-extrabold leading-snug text-white">Ông Bạn Chí Code</p>
+          <p className="relative mt-1 text-xs italic text-sky-100/90">“{t('auth.slogan')}”</p>
+          <ul className="relative mt-6 space-y-2 text-left text-[11px] font-medium text-sky-50">
             {[t('auth.perk1'), t('auth.perk2'), t('auth.perk3')].map((item) => (
               <li key={item} className="flex items-start gap-2">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-300" />
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-300" />
                 {item}
               </li>
             ))}
@@ -182,52 +183,50 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
         </div>
 
         {/* Form */}
-        <div className="overflow-y-auto overscroll-contain px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-3 sm:min-h-0 sm:p-8 md:col-span-7">
-          {/* tay cầm kéo của bottom sheet */}
-          <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-slate-700 sm:hidden" aria-hidden />
+        <div className="overflow-y-auto overscroll-contain px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 sm:px-7 sm:py-7">
+          <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-700 sm:hidden" aria-hidden />
 
           {view === 'reset' ? (
             <div>
               <button type="button" onClick={() => switchView('login')} className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-white">
                 <ArrowLeft className="h-3.5 w-3.5" /> {t('auth.backToLogin')}
               </button>
-              <h2 className="mt-5 text-xl font-extrabold text-white">{t('auth.resetTitle')}</h2>
-              <p className="mt-1.5 text-sm text-slate-400">{t('auth.resetSub')}</p>
+              <h2 className="mt-4 text-xl font-extrabold text-white">{t('auth.resetTitle')}</h2>
+              <p className="mt-1 text-sm text-slate-400">{t('auth.resetSub')}</p>
             </div>
           ) : (
             <>
-              <div className="mb-5 pr-10 md:hidden">
-                <p className="text-lg font-extrabold text-white">{view === 'login' ? t('auth.welcomeBack') : t('auth.mobileTitle')}</p>
-                <p className="mt-0.5 text-xs text-slate-400">{t('auth.sub')}</p>
+              <div className="mb-4 flex items-center gap-3 pr-10 md:hidden">
+                <img src={`${base}avatar.png`} alt="" className="h-11 w-11 rounded-xl" />
+                <div>
+                  <p className="text-base font-extrabold text-white">{view === 'login' ? t('auth.welcomeBack') : t('auth.mobileTitle')}</p>
+                  <p className="text-[11px] italic text-slate-400">{t('auth.slogan')}</p>
+                </div>
               </div>
-              {tabs}
+              <div className="grid grid-cols-2 rounded-xl border border-slate-800 bg-[#0B1120] p-1 text-xs font-bold sm:mr-10 sm:text-[13px]">
+                {[
+                  ['login', t('auth.login')],
+                  ['register', t('auth.register')],
+                ].map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => switchView(id)}
+                    aria-pressed={view === id}
+                    className={`rounded-lg px-4 py-2.5 transition ${view === id ? 'bg-sky-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </>
           )}
 
           {!isCloud && (
-            <p className="mt-4 flex items-start gap-2 rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-amber-200">
+            <p className="mt-3 flex items-start gap-2 rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-amber-200">
               <Info className="mt-px h-3.5 w-3.5 shrink-0" />
               {t('auth.localMode')}
             </p>
-          )}
-
-          {view !== 'reset' && (
-            <>
-              <button
-                type="button"
-                onClick={handleGoogle}
-                disabled={!!busy}
-                className="mt-5 flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-700 bg-white py-3 text-sm font-bold text-slate-900 transition hover:bg-slate-100 disabled:opacity-60"
-              >
-                {busy === 'google' ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
-                {t('auth.google')}
-              </button>
-              <div className="my-5 flex items-center gap-3">
-                <span className="h-px flex-1 bg-slate-800" />
-                <span className="text-[11px] text-slate-500">{t('auth.orEmail')}</span>
-                <span className="h-px flex-1 bg-slate-800" />
-              </div>
-            </>
           )}
 
           {view === 'reset' && resetSent ? (
@@ -236,61 +235,98 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
               {t('auth.resetSent', { email })}
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className={`space-y-4 ${view === 'reset' ? 'mt-6' : ''}`} noValidate>
+            <form onSubmit={handleSubmit} className="mt-4 space-y-3" noValidate>
+              {view === 'login' && (
+                <input
+                  aria-label={t('auth.identifier')}
+                  type="text"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  required
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  placeholder={t('auth.identifier')}
+                  className={inputCls}
+                />
+              )}
+
               {view === 'register' && (
                 <div>
-                  <label htmlFor="auth-name" className="mb-1.5 block text-xs font-semibold text-slate-300">{t('auth.name')}</label>
-                  <input id="auth-name" type="text" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} placeholder={t('auth.namePh')} className={inputCls} />
+                  <div className="relative">
+                    <AtSign className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                    <input
+                      aria-label="Username"
+                      type="text"
+                      autoComplete="username"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      required
+                      maxLength={20}
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/\s/g, ''))}
+                      placeholder="username"
+                      className={`${inputCls} pl-10`}
+                    />
+                  </div>
+                  <p className="mt-1 min-h-[1rem] px-1 text-[11px]">{nameHint}</p>
                 </div>
               )}
 
-              <div>
-                <label htmlFor="auth-email" className="mb-1.5 block text-xs font-semibold text-slate-300">Email</label>
-                <input id="auth-email" type="email" inputMode="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ban@gmail.com" className={inputCls} />
-              </div>
+              {(view === 'register' || view === 'reset') && (
+                <input
+                  aria-label="Email"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Email"
+                  className={inputCls}
+                />
+              )}
 
               {view !== 'reset' && (
-                <div>
-                  <div className="mb-1.5 flex items-center justify-between">
-                    <label htmlFor="auth-pw" className="block text-xs font-semibold text-slate-300">{t('auth.password')}</label>
-                    {view === 'login' && (
-                      <button type="button" onClick={() => switchView('reset')} className="text-xs font-semibold text-sky-400 hover:underline">
-                        {t('auth.forgot')}
-                      </button>
-                    )}
-                  </div>
-                  <div className="relative">
-                    <input
-                      id="auth-pw"
-                      type={showPw ? 'text' : 'password'}
-                      autoComplete={view === 'register' ? 'new-password' : 'current-password'}
-                      required
-                      minLength={6}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder={view === 'register' ? t('auth.pwHint') : '••••••••'}
-                      className={`${inputCls} pr-11`}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPw((v) => !v)}
-                      aria-label={showPw ? t('auth.hidePw') : t('auth.showPw')}
-                      className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:text-white"
-                    >
-                      {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
+                <div className="relative">
+                  <input
+                    aria-label={t('auth.password')}
+                    type={showPw ? 'text' : 'password'}
+                    autoComplete={view === 'register' ? 'new-password' : 'current-password'}
+                    required
+                    minLength={6}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={view === 'register' ? `${t('auth.password')} (${t('auth.pwHint').toLowerCase()})` : t('auth.password')}
+                    className={`${inputCls} pr-11`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPw((v) => !v)}
+                    aria-label={showPw ? t('auth.hidePw') : t('auth.showPw')}
+                    className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:text-white"
+                  >
+                    {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              )}
+
+              {view === 'login' && (
+                <div className="flex justify-end">
+                  <button type="button" onClick={() => switchView('reset')} className="text-xs font-semibold text-sky-400 hover:underline">
+                    {t('auth.forgot')}
+                  </button>
                 </div>
               )}
 
               {view === 'register' && (
-                <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-slate-300">
+                <label className="flex cursor-pointer items-start gap-2.5 text-[11px] leading-relaxed text-slate-400">
                   <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-sky-500" />
                   <span>
                     {t('auth.agreePre')}{' '}
                     <button type="button" onClick={() => onOpenLegal('dieu-khoan')} className="font-semibold text-sky-400 hover:underline">{t('legal.terms')}</button>{' '}
-                    {t('auth.agreeMid')}{' '}
-                    <button type="button" onClick={() => onOpenLegal('bao-mat')} className="font-semibold text-sky-400 hover:underline">{t('legal.privacy')}</button>.
+                    {t('common.and')}{' '}
+                    <button type="button" onClick={() => onOpenLegal('bao-mat')} className="font-semibold text-sky-400 hover:underline">{t('legal.privacyShort')}</button>.
                   </span>
                 </label>
               )}
@@ -304,7 +340,7 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
               <button
                 type="submit"
                 disabled={!!busy}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 py-3.5 text-sm font-bold text-white shadow-glow transition hover:brightness-110 disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 py-3 text-sm font-bold text-white shadow-glow transition hover:brightness-110 disabled:opacity-60"
               >
                 {busy === 'email' && <Loader2 className="h-4 w-4 animate-spin" />}
                 {view === 'register' ? (
@@ -312,21 +348,31 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
                     <Sparkles className="h-4 w-4" /> {t('auth.submitRegister')}
                   </>
                 ) : view === 'login' ? (
-                  t('auth.submitLogin')
+                  t('auth.login')
                 ) : (
                   t('auth.sendReset')
                 )}
               </button>
-
-              {view !== 'reset' && (
-                <p className="text-center text-xs text-slate-400">
-                  {view === 'login' ? t('auth.noAccount') : t('auth.haveAccount')}{' '}
-                  <button type="button" onClick={() => switchView(view === 'login' ? 'register' : 'login')} className="font-bold text-sky-400 hover:underline">
-                    {view === 'login' ? t('auth.register') : t('auth.login')}
-                  </button>
-                </p>
-              )}
             </form>
+          )}
+
+          {view !== 'reset' && (
+            <>
+              <div className="my-4 flex items-center gap-3">
+                <span className="h-px flex-1 bg-slate-800" />
+                <span className="text-[11px] text-slate-500">{t('auth.or')}</span>
+                <span className="h-px flex-1 bg-slate-800" />
+              </div>
+              <button
+                type="button"
+                onClick={handleGoogle}
+                disabled={!!busy}
+                className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-700 bg-white py-3 text-sm font-bold text-slate-900 transition hover:bg-slate-100 disabled:opacity-60"
+              >
+                {busy === 'google' ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
+                {t('auth.google')}
+              </button>
+            </>
           )}
         </div>
       </div>

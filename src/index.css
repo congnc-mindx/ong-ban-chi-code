@@ -61,3 +61,14 @@
 .animate-sheet-up {
   animation: sheet-up 0.22s ease-out;
 }
+
+/* Kích thước ô bản đồ hoạt động */
+:root {
+  --cell: 11px;
+  --gap: 3px;
+}
+@media (min-width: 1280px) {
+  :root {
+    --cell: 13px;
+  }
+}

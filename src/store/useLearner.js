@@ -5,6 +5,10 @@ import {
   loadProgress,
   saveProgress,
   logoutFirebase,
+  ensureUsername,
+  updateProfileInfo,
+  createOrder,
+  loadOrders,
 } from '../firebase';
 
 // =============================================================
@@ -103,6 +107,7 @@ export function useLearner() {
   const [progress, setProgress] = useState(() =>
     sanitize(isFirebaseConfigured ? initial.guest : initial.user ? initial.account : initial.guest)
   );
+  const [orders, setOrders] = useState(() => (isFirebaseConfigured ? [] : initial.orders || []));
   const guestRef = useRef(sanitize(initial.guest));
   const loadedUid = useRef(null);
   const saveTimer = useRef(null);
@@ -117,6 +122,7 @@ export function useLearner() {
       if (!fbUser) {
         loadedUid.current = null;
         setUser(null);
+        setOrders([]);
         setProgress(guestRef.current);
         setAuthReady(true);
         return;
@@ -124,7 +130,12 @@ export function useLearner() {
       setUser(fbUser);
       setSyncState('loading');
       try {
-        const cloud = sanitize((await loadProgress(fbUser.uid)) || {});
+        const raw = (await loadProgress(fbUser.uid)) || {};
+        let username = raw.username || '';
+        if (!username) username = await ensureUsername(fbUser); // đăng nhập Google lần đầu
+        setUser({ ...fbUser, username, name: raw.displayName || fbUser.name, bio: raw.bio || '' });
+        const cloud = sanitize({ ...raw, ownedCourseIds: raw.ownedCourseIds || [] });
+        loadOrders(fbUser.uid).then(setOrders).catch(() => {});
         const guest = guestRef.current;
         const hasGuestWork = guest.xp > 0 || guest.solvedIds.length || guest.readLessonIds.length;
         const merged = hasGuestWork ? mergeProgress(cloud, guest) : cloud;
@@ -133,7 +144,7 @@ export function useLearner() {
         }
         loadedUid.current = fbUser.uid;
         setProgress(merged);
-        if (hasGuestWork) await saveProgress(fbUser.uid, { ...merged, name: fbUser.name, email: fbUser.email });
+        if (hasGuestWork) await saveProgress(fbUser.uid, { ...merged, email: fbUser.email });
         setSyncState('saved');
       } catch {
         loadedUid.current = fbUser.uid;
@@ -157,16 +168,17 @@ export function useLearner() {
       user: isFirebaseConfigured ? null : user,
       guest: guestRef.current,
       account: !isFirebaseConfigured && user ? progress : undefined,
+      orders: !isFirebaseConfigured ? orders : undefined,
     });
     if (!isFirebaseConfigured || !user || loadedUid.current !== user.uid) return;
     clearTimeout(saveTimer.current);
     setSyncState('saving');
     saveTimer.current = setTimeout(() => {
-      saveProgress(user.uid, { ...progress, name: user.name, email: user.email })
+      saveProgress(user.uid, { ...progress, email: user.email })
         .then(() => setSyncState('saved'))
         .catch(() => setSyncState('error'));
     }, 800);
-  }, [progress, user, authReady]);
+  }, [progress, user, authReady, orders]);
 
   // Ghi nhận một hoạt động: cộng XP, cập nhật streak & bản đồ nhiệt
   const recordActivity = useCallback((xpGain, patch = (p) => p) => {
@@ -206,13 +218,29 @@ export function useLearner() {
     [progress.readLessonIds, recordActivity]
   );
 
-  const addOwnedCourses = useCallback((ids) => {
-    setProgress((p) => ({ ...p, ownedCourseIds: Array.from(new Set([...p.ownedCourseIds, ...ids])) }));
-  }, []);
+  // Đặt đơn chuyển khoản → đơn "chờ xác nhận". Khóa học chỉ mở khi chủ web xác nhận.
+  const placeOrder = useCallback(
+    async (order) => {
+      const full = { ...order, uid: user.uid, email: user.email || '', username: user.username || '' };
+      if (isFirebaseConfigured) await createOrder(full);
+      setOrders((prev) => [{ ...full, status: 'pending', createdAt: new Date().toISOString() }, ...prev]);
+      return full;
+    },
+    [user]
+  );
+
+  const saveProfile = useCallback(
+    async ({ displayName, bio }) => {
+      const name = displayName.trim() || user.username || user.name;
+      if (isFirebaseConfigured) await updateProfileInfo(user.uid, { displayName: name, bio: bio.trim() });
+      setUser((u) => ({ ...u, name, bio: bio.trim() }));
+    },
+    [user]
+  );
 
   // Chế độ thử (chưa có Firebase): đăng nhập giả lập
   const localLogin = useCallback((u) => {
-    setUser({ uid: 'local', createdAt: new Date().toISOString(), photoURL: '', ...u });
+    setUser({ uid: 'local', createdAt: new Date().toISOString(), photoURL: '', bio: '', ...u });
     setProgress((p) => p);
   }, []);
 
@@ -233,7 +261,9 @@ export function useLearner() {
     streak: liveStreak(progress),
     markSolved,
     toggleLessonRead,
-    addOwnedCourses,
+    orders,
+    placeOrder,
+    saveProfile,
     localLogin,
     logout,
     isCloud: isFirebaseConfigured,
