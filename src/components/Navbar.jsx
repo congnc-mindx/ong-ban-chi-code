@@ -202,14 +202,14 @@ export default function Navbar({ activePage, user, authReady = true, syncState, 
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#0B1120]/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8">
         {/* Brand Logo */}
-        <a href={hrefFor('home')} className="group flex min-w-0 items-center gap-2.5 text-left focus:outline-none sm:gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 shadow-glow transition-transform duration-200 group-hover:scale-105 sm:h-10 sm:w-10">
+        <a href={hrefFor('home')} className="group flex min-w-0 items-center gap-2 text-left focus:outline-none sm:gap-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 shadow-glow transition-transform duration-200 group-hover:scale-105 sm:h-10 sm:w-10">
             <Terminal className="h-5 w-5 text-white" />
           </div>
           <div className="min-w-0 leading-tight">
-            <span className="block truncate text-[15px] font-extrabold tracking-tight text-white sm:text-base">
+            <span className="block truncate text-sm font-extrabold tracking-tight text-white sm:text-base">
               Ông Bạn <span className="text-sky-400">Chí Code</span>
             </span>
             <span className="hidden text-[11px] font-medium text-slate-400 min-[400px]:block">{t('brand.tagline')}</span>
@@ -228,7 +228,7 @@ export default function Navbar({ activePage, user, authReady = true, syncState, 
         </nav>
 
         {/* Right Actions */}
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <LanguageSwitcher />
 
           <button
@@ -251,7 +251,7 @@ export default function Navbar({ activePage, user, authReady = true, syncState, 
           ) : (
             <button
               onClick={onOpenAuth}
-              className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 px-3 text-sm font-bold text-white shadow-glow transition hover:brightness-110 active:scale-[0.98] sm:px-4"
+              className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 px-2.5 text-[13px] sm:px-3 sm:text-sm font-bold text-white shadow-glow transition hover:brightness-110 active:scale-[0.98] sm:px-4"
             >
               <Sparkles className="h-4 w-4" />
               <span className="hidden sm:inline">{t('cta.startFree')}</span>

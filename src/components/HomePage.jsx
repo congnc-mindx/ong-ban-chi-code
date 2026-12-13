@@ -23,6 +23,7 @@ import { hrefFor } from '../router';
 import { THEORY_TRACKS, getTrackLessons } from '../content/theory';
 import { getAllPosts } from '../content/blog';
 import { coverClass } from './blog/covers';
+import Testimonials from './Testimonials';
 
 export default function HomePage({
   user,
@@ -31,7 +32,7 @@ export default function HomePage({
   onStartLanguage,
   onSelectCourse,
 }) {
-  const { t, lang, money, num, date } = useI18n();
+  const { t, lang, money, num, date, pick } = useI18n();
   const featuredCourses = COURSES.slice(0, 3).map((c) => locCourse(c, lang));
   const latestPosts = getAllPosts(lang).slice(0, 3);
 
@@ -167,87 +168,53 @@ export default function HomePage({
         </div>
       </section>
 
-      {/* QUICK LANGUAGE PICKER STRIP */}
+      {/* CHỌN NGÔN NGỮ: gộp Lý thuyết + Luyện code vào một thẻ */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-sky-400">
-              {t('home.langEyebrow')}
-            </p>
-            <h2 className="mt-1 text-2xl font-extrabold text-white sm:text-3xl">
-              {t('home.langTitle')}
-            </h2>
-          </div>
-          <button
-            onClick={() => onNavigate('practice')}
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-sky-400 transition hover:text-sky-300"
-          >
-            {t('home.langAll')}
-            <ArrowRight className="h-4 w-4" />
-          </button>
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wider text-sky-400">{t('home.langEyebrow')}</p>
+          <h2 className="mt-1 text-2xl font-extrabold text-white sm:text-3xl">{t('home.langTitle')}</h2>
+          <p className="mt-2 max-w-2xl text-sm text-slate-400">{t('home.theorySub')}</p>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {LANGUAGES.map((l) => locLanguage(l, lang)).map((lang) => (
-            <button
-              key={lang.id}
-              onClick={() => onStartLanguage(lang.id)}
-              className={`group flex flex-col justify-between rounded-2xl border border-slate-800 bg-[#0F172A] p-5 text-left transition duration-200 hover:-translate-y-1 ${lang.glowColor}`}
-            >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span
-                    className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border font-mono text-sm font-extrabold ${lang.badgeColor}`}
-                  >
-                    {lang.shortTag}
-                  </span>
-                  <span className="text-xs font-medium text-slate-400">
-                    {t('common.exercisesCount', { n: lang.totalExercises })}
-                  </span>
-                </div>
-                <h3 className="mt-4 text-base font-bold text-white group-hover:text-sky-300">
-                  {lang.name}
-                </h3>
-                <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-400">
-                  {lang.tagline}
-                </p>
-              </div>
-              <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-sky-400">
-                {t('home.practiceNow')} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* THEORY TEASER */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-sky-400">{t('home.theoryEyebrow')}</p>
-            <h2 className="mt-1 text-2xl font-extrabold text-white sm:text-3xl">{t('home.theoryTitle')}</h2>
-            <p className="mt-2 max-w-2xl text-sm text-slate-400">{t('home.theorySub')}</p>
-          </div>
-          <a href={hrefFor('theory')} className="inline-flex items-center gap-1.5 text-sm font-bold text-sky-400 hover:text-sky-300">
-            {t('home.theoryAll')}
-            <ArrowRight className="h-4 w-4" />
-          </a>
-        </div>
-        <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {THEORY_TRACKS.map((track) => {
             const lessons = getTrackLessons(track.id, lang);
+            const practice = LANGUAGES.find((l) => l.id === track.practiceId);
             return (
-              <a
-                key={track.id}
-                href={hrefFor('theory', track.id)}
-                className={`group rounded-2xl border border-slate-800 bg-[#0F172A] p-5 transition duration-200 hover:-translate-y-1 ${track.glowColor}`}
-              >
-                <span className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border font-mono text-sm font-extrabold ${track.badgeColor}`}>
-                  {track.shortTag}
-                </span>
-                <h3 className="mt-4 text-base font-bold text-white group-hover:text-sky-300">{track.name}</h3>
-                <p className="mt-1 text-xs text-slate-400">{t('common.lessonsCount', { n: lessons.length })}</p>
-              </a>
+              <div key={track.id} className={`group rounded-2xl border border-slate-800 bg-[#0F172A] p-5 transition duration-200 hover:-translate-y-1 ${track.glowColor}`}>
+                {/* Biểu tượng + tên + mô tả trên cùng một hàng */}
+                <div className="flex items-center gap-4">
+                  <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border font-mono text-sm font-extrabold ${track.badgeColor}`}>
+                    {track.shortTag}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate text-lg font-extrabold text-white">{track.name}</h3>
+                    <p className="truncate text-xs text-slate-400" title={pick(track.desc)}>
+                      {pick(track.desc)}
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-5 grid grid-cols-2 gap-2">
+                  <a
+                    href={hrefFor('theory', track.id)}
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-[#0B1120] px-3 py-2.5 text-xs font-bold text-slate-200 transition hover:border-violet-400/50 hover:text-white"
+                  >
+                    <GraduationCap className="h-4 w-4 text-violet-300" />
+                    {t('nav.theory')}
+                    <span className="font-mono text-[10px] text-slate-500">{lessons.length}</span>
+                  </a>
+                  {practice && (
+                    <button
+                      onClick={() => onStartLanguage(practice.id)}
+                      className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-[#0B1120] px-3 py-2.5 text-xs font-bold text-slate-200 transition hover:border-emerald-400/50 hover:text-white"
+                    >
+                      <Code2 className="h-4 w-4 text-emerald-300" />
+                      {t('nav.practiceShort')}
+                      <span className="font-mono text-[10px] text-slate-500">{practice.exercises.length}</span>
+                    </button>
+                  )}
+                </div>
+              </div>
             );
           })}
         </div>
@@ -386,6 +353,8 @@ export default function HomePage({
           </div>
         </section>
       )}
+
+      <Testimonials />
 
       {/* BOTTOM CTA BANNER */}
       <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">

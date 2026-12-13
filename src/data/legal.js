@@ -25,7 +25,7 @@ export const OWNER = {
 
   // Tên chủ sở hữu website: họ tên cá nhân, tên hộ kinh doanh hoặc tên doanh nghiệp
   // đúng như trên giấy tờ đăng ký.
-  name: '',
+  name: 'Nguyễn Chí Công',
   // Người đại diện theo pháp luật / người chịu trách nhiệm quản lý website.
   representative: '',
   // Mã số thuế (cá nhân: mã số thuế cá nhân).
@@ -35,10 +35,10 @@ export const OWNER = {
   businessRegDate: '', // ví dụ '15/08/2026'
   businessRegPlace: '', // ví dụ 'Phòng Tài chính - Kế hoạch UBND phường …'
   // Địa chỉ: cá nhân ghi nơi cư trú; hộ kinh doanh / doanh nghiệp ghi trụ sở đã đăng ký.
-  address: '',
+  address: 'Gia Lâm, Hà Nội',
 
   phone: '',
-  email: '',
+  email: 'ngchicong.dev@gmail.com',
   zalo: '', // số Zalo hoặc đường dẫn
 
   // Mạng xã hội hiện ở chân trang. KIỂM TRA LẠI đường dẫn TikTok và Facebook
@@ -46,6 +46,7 @@ export const OWNER = {
   youtube: 'https://www.youtube.com/@ongbanchicode',
   tiktok: 'https://www.tiktok.com/@ongbanchicode',
   facebook: 'https://www.facebook.com/ongbanchicode',
+  github: 'https://github.com/congnc-mindx',
   supportHours: '8:00 – 21:00, Thứ Hai đến Chủ nhật',
 
   // Sau khi được xác nhận thông báo website:

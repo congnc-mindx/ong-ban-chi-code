@@ -51,9 +51,9 @@ export default function LanguageSwitcher({ compact = false }) {
         aria-expanded={open}
         aria-label={t('lang.label')}
         title={t('lang.label')}
-        className="flex h-10 items-center gap-1 rounded-xl border border-slate-800 bg-slate-900/80 px-2 text-xs sm:gap-1.5 sm:px-2.5 font-bold text-slate-300 transition hover:border-sky-500/40 hover:text-white"
+        className="flex h-10 min-w-[2.5rem] items-center justify-center gap-1 rounded-xl border border-slate-800 bg-slate-900/80 px-2 text-xs sm:gap-1.5 sm:px-2.5 font-bold text-slate-300 transition hover:border-sky-500/40 hover:text-white"
       >
-        <Globe className="h-4 w-4" />
+        <Globe className="hidden h-4 w-4 sm:block" />
         {current.short}
         <ChevronDown className={`hidden h-3 w-3 transition-transform sm:block ${open ? 'rotate-180' : ''}`} />
       </button>

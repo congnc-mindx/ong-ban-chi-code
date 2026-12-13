@@ -82,18 +82,21 @@ export default function TheoryPage({ readLessonIds }) {
                 className={`group flex flex-col justify-between rounded-2xl border border-slate-800 bg-[#0F172A] p-6 transition duration-200 hover:-translate-y-1 ${track.glowColor}`}
               >
                 <div>
-                  <div className="flex items-start justify-between">
-                    <div className={`flex h-12 w-12 items-center justify-center rounded-2xl border font-mono text-base font-extrabold ${track.badgeColor}`}>
+                  {/* Biểu tượng + tên + mô tả trên cùng một hàng */}
+                  <div className="flex items-center gap-4">
+                    <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border font-mono text-base font-extrabold ${track.badgeColor}`}>
                       {track.shortTag}
                     </div>
-                    {done === lessons.length && lessons.length > 0 && (
-                      <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-300">
-                        <CheckCircle2 className="h-3.5 w-3.5" /> {t('theory.completed')}
-                      </span>
-                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <h3 className="truncate text-xl font-extrabold text-white group-hover:text-sky-300">{track.name}</h3>
+                        {done === lessons.length && lessons.length > 0 && <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" aria-label={t('theory.completed')} />}
+                      </div>
+                      <p className="truncate text-xs text-slate-400" title={pick(track.desc)}>
+                        {pick(track.desc)}
+                      </p>
+                    </div>
                   </div>
-                  <h3 className="mt-5 text-xl font-extrabold text-white group-hover:text-sky-300">{track.name}</h3>
-                  <p className="mt-2 truncate text-xs text-slate-400" title={pick(track.desc)}>{pick(track.desc)}</p>
 
                   <ol className="mt-4 space-y-1.5">
                     {lessons.slice(0, 5).map((l, i) => (

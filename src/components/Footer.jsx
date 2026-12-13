@@ -2,14 +2,16 @@ import React from 'react';
 import { Palette, Mail, Phone, MapPin, Clock, MessageCircle, ArrowUpRight } from 'lucide-react';
 import { OWNER, LEGAL_DOCS, ownerRows } from '../data/legal';
 import { Value } from './LegalPage';
-import { YoutubeIcon, TiktokIcon, FacebookIcon } from './SocialIcons';
+import { YoutubeIcon, TiktokIcon, FacebookIcon, GithubIcon } from './SocialIcons';
 import { useI18n } from '../i18n';
 import { hrefFor } from '../router';
 
+// Thứ tự hiển thị: Facebook → YouTube → TikTok → GitHub
 const SOCIALS = [
-  { id: 'youtube', name: 'YouTube', handleKey: 'footer.ytHandle', Icon: YoutubeIcon, tone: 'hover:border-rose-500/50 hover:bg-rose-500/10 [&_.ic]:bg-rose-500/15 [&_.ic]:text-rose-400' },
-  { id: 'tiktok', name: 'TikTok', handleKey: 'footer.ttHandle', Icon: TiktokIcon, tone: 'hover:border-cyan-400/50 hover:bg-cyan-400/10 [&_.ic]:bg-cyan-400/15 [&_.ic]:text-cyan-300' },
-  { id: 'facebook', name: 'Facebook', handleKey: 'footer.fbHandle', Icon: FacebookIcon, tone: 'hover:border-blue-500/50 hover:bg-blue-500/10 [&_.ic]:bg-blue-500/15 [&_.ic]:text-blue-400' },
+  { id: 'facebook', name: 'Facebook', handleKey: 'footer.fbHandle', Icon: FacebookIcon, tone: 'hover:border-blue-500/50 hover:bg-blue-500/10 [&_.ic]:bg-blue-500/15 [&_.ic]:text-blue-400', icon: 'hover:bg-blue-500/20 hover:text-blue-400' },
+  { id: 'youtube', name: 'YouTube', handleKey: 'footer.ytHandle', Icon: YoutubeIcon, tone: 'hover:border-rose-500/50 hover:bg-rose-500/10 [&_.ic]:bg-rose-500/15 [&_.ic]:text-rose-400', icon: 'hover:bg-rose-500/20 hover:text-rose-400' },
+  { id: 'tiktok', name: 'TikTok', handleKey: 'footer.ttHandle', Icon: TiktokIcon, tone: 'hover:border-cyan-400/50 hover:bg-cyan-400/10 [&_.ic]:bg-cyan-400/15 [&_.ic]:text-cyan-300', icon: 'hover:bg-cyan-400/20 hover:text-cyan-300' },
+  { id: 'github', name: 'GitHub', handleKey: 'footer.ghHandle', Icon: GithubIcon, tone: 'hover:border-slate-400/50 hover:bg-slate-400/10 [&_.ic]:bg-slate-400/15 [&_.ic]:text-slate-200', icon: 'hover:bg-slate-400/20 hover:text-white' },
 ];
 
 const base = import.meta.env.BASE_URL;
@@ -33,7 +35,7 @@ export default function Footer({ onOpenLegal, onOpenDesignSystem }) {
               <p className="text-sm font-extrabold text-white">{t('footer.followTitle')}</p>
               <p className="mt-1 text-xs text-slate-400">{t('footer.followSub')}</p>
             </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               {socials.map(({ id, name, handleKey, Icon, tone }) => (
                 <a
                   key={id}
@@ -116,9 +118,11 @@ export default function Footer({ onOpenLegal, onOpenDesignSystem }) {
             {OWNER.supportHours && <li className="flex gap-2"><Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-400" />{OWNER.supportHours}</li>}
           </ul>
           <div className="mt-4 flex gap-2">
-            {OWNER.youtube && <a href={OWNER.youtube} target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 hover:bg-rose-500/20 hover:text-rose-400"><YoutubeIcon /></a>}
-            {OWNER.tiktok && <a href={OWNER.tiktok} target="_blank" rel="noopener noreferrer" aria-label="TikTok" className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 hover:bg-cyan-400/20 hover:text-cyan-300"><TiktokIcon /></a>}
-            {OWNER.facebook && <a href={OWNER.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 hover:bg-blue-500/20 hover:text-blue-400"><FacebookIcon /></a>}
+            {socials.map(({ id, name, Icon, icon }) => (
+              <a key={id} href={OWNER[id]} target="_blank" rel="noopener noreferrer" aria-label={name} title={name} className={`flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 transition ${icon}`}>
+                <Icon />
+              </a>
+            ))}
             {OWNER.zalo && <a href={/^https?:/.test(OWNER.zalo) ? OWNER.zalo : `https://zalo.me/${OWNER.zalo.replace(/\s/g, '')}`} target="_blank" rel="noopener noreferrer" aria-label="Zalo" className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 hover:bg-sky-500/20 hover:text-sky-400"><MessageCircle className="h-4 w-4" /></a>}
           </div>
           {OWNER.moitUrl && (
