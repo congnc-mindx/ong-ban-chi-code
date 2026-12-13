@@ -15,12 +15,15 @@ import {
   GraduationCap,
   LogOut,
   Lock,
+  Loader2,
+  Cloud,
 } from 'lucide-react';
-import { WEEKLY_ACTIVITY, HEATMAP_DATA, INITIAL_BADGES } from '../data/dashboard';
+import { INITIAL_BADGES } from '../data/dashboard';
+import { dayKey } from '../store/useLearner';
 import { COURSES } from '../data/courses';
 import { LANGUAGES } from '../data/languages';
 import { useI18n } from '../i18n';
-import { locCourse, locBadge, locDay, locLanguage } from '../i18n/data';
+import { locCourse, locBadge, locLanguage } from '../i18n/data';
 import { THEORY_TRACKS, getTrackLessons } from '../content/theory';
 import { hrefFor } from '../router';
 
@@ -43,6 +46,19 @@ const TABS = [
 
 const heatColor = (val) =>
   ['bg-slate-800/80', 'bg-sky-900/90', 'bg-sky-700', 'bg-sky-500', 'bg-emerald-400'][val] || 'bg-slate-800/80';
+const heatLevel = (n) => (n <= 0 ? 0 : n === 1 ? 1 : n <= 3 ? 2 : n <= 5 ? 3 : 4);
+
+// 12 tuần gần nhất, cột cuối là tuần hiện tại (Thứ Hai → Chủ nhật)
+function buildHeatmap(activity) {
+  const today = new Date();
+  const dow = (today.getDay() + 6) % 7; // 0 = Thứ Hai
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - dow - 7 * 11);
+  return Array.from({ length: 84 }, (_, i) => {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    const key = dayKey(d);
+    return { key, date: d, count: activity[key] || 0, future: d > today };
+  });
+}
 
 function Card({ title, action, children, className = '' }) {
   return (
@@ -81,6 +97,9 @@ function SignInPrompt({ onOpenAuth }) {
 export default function AccountPage({
   tab = '',
   user,
+  authReady = true,
+  progress = {},
+  syncState,
   xp,
   streak,
   solvedIds,
@@ -90,8 +109,23 @@ export default function AccountPage({
   onStartLanguage,
   onLogout,
 }) {
-  const { t, lang } = useI18n();
+  const { t, lang, date } = useI18n();
+  if (!authReady)
+    return (
+      <div className="flex items-center justify-center gap-2 py-32 text-sm text-slate-400">
+        <Loader2 className="h-4 w-4 animate-spin" /> {t('acc.loading')}
+      </div>
+    );
   if (!user) return <SignInPrompt onOpenAuth={onOpenAuth} />;
+  const activity = progress.activity || {};
+  const heat = buildHeatmap(activity);
+  const last7 = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - 6 + i);
+    return { key: dayKey(d), date: d, count: activity[dayKey(d)] || 0 };
+  });
+  const weekTotal = last7.reduce((s, d) => s + d.count, 0);
+  const hasActivity = Object.keys(activity).length > 0;
 
   const activeTab = TABS.some((x) => x.id === tab) ? tab : '';
   const level = Math.floor(xp / 250) + 1;
@@ -101,27 +135,30 @@ export default function AccountPage({
 
   const ownedCourses = COURSES.filter((c) => c.price === 0 || ownedCourseIds.includes(c.id)).map((c) => locCourse(c, lang));
   const ownedProCount = COURSES.filter((c) => c.price > 0 && ownedCourseIds.includes(c.id)).length;
-  const badges = INITIAL_BADGES.map((b) => ({ ...locBadge(b, lang), unlocked: b.unlockedBy(solvedIds.length, ownedProCount) }));
+  const badges = INITIAL_BADGES.map((b) => ({
+    ...locBadge(b, lang),
+    unlocked: b.unlockedBy({ solved: solvedIds.length, pro: ownedProCount, streak, read: readLessonIds.length }),
+  }));
   const unlockedCount = badges.filter((b) => b.unlocked).length;
-  const maxMinutes = Math.max(...WEEKLY_ACTIVITY.map((d) => d.minutes));
+  const maxCount = Math.max(1, ...last7.map((d) => d.count));
 
   const counts = { '': null, 'tien-do': null, 'khoa-hoc': ownedCourses.length, 'huy-hieu': unlockedCount };
 
   // ---------- Khối dùng lại ----------
   const kpis = (
-    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       {[
         { label: t('dash.kpiStreak'), value: t('dash.days', { n: streak }), sub: t('dash.kpiStreakSub'), icon: Flame, color: 'text-amber-400 bg-amber-400/15' },
         { label: t('dash.kpiXp'), value: `${xp} XP`, sub: t('dash.kpiXpSub', { level }), icon: Trophy, color: 'text-sky-400 bg-sky-400/15' },
         { label: t('dash.kpiSolved'), value: t('dash.exercises', { n: solvedIds.length }), sub: t('dash.kpiSolvedSub', { n: readLessonIds.length }), icon: Code2, color: 'text-emerald-400 bg-emerald-400/15' },
         { label: t('dash.kpiCourses'), value: t('dash.courses', { n: ownedCourses.length }), sub: t('dash.kpiCoursesSub', { n: ownedProCount }), icon: BookOpen, color: 'text-violet-400 bg-violet-400/15' },
       ].map(({ label, value, sub, icon: Icon, color }) => (
-        <div key={label} className="rounded-2xl border border-slate-800 bg-[#0F172A] p-5">
+        <div key={label} className="rounded-2xl border border-slate-800 bg-[#0F172A] p-4 sm:p-5">
           <div className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${color}`}>
             <Icon className="h-5 w-5" />
           </div>
           <p className="mt-3 text-xs font-medium text-slate-400">{label}</p>
-          <p className="mt-1 text-2xl font-extrabold text-white">{value}</p>
+          <p className="mt-1 text-xl font-extrabold text-white sm:text-2xl">{value}</p>
           <p className="mt-1 text-[11px] text-slate-500">{sub}</p>
         </div>
       ))}
@@ -142,34 +179,36 @@ export default function AccountPage({
       }
     >
       <p className="-mt-2 mb-4 text-xs text-slate-400">{t('dash.heatSub')}</p>
-      <div className="grid grid-flow-col grid-rows-7 justify-start gap-1.5 overflow-x-auto pb-2">
-        {HEATMAP_DATA.map((val, idx) => (
+      <div className="grid grid-flow-col grid-rows-7 justify-start gap-1 overflow-x-auto pb-2 sm:gap-1.5">
+        {heat.map((d) => (
           <div
-            key={idx}
-            title={t('dash.heatCell', { day: idx + 1, val })}
-            className={`h-4 w-4 rounded-[4px] transition hover:ring-2 hover:ring-sky-300 ${heatColor(val)}`}
+            key={d.key}
+            title={d.future ? '' : t('dash.heatCell', { day: date(d.key), val: d.count })}
+            className={`h-3.5 w-3.5 rounded-[3px] transition sm:h-4 sm:w-4 sm:rounded-[4px] ${
+              d.future ? 'bg-transparent' : `${heatColor(heatLevel(d.count))} hover:ring-2 hover:ring-sky-300`
+            } ${d.key === dayKey() ? 'ring-1 ring-sky-400/70' : ''}`}
           />
         ))}
       </div>
+      {!hasActivity && <p className="mt-3 text-xs text-slate-500">{t('acc.heatEmpty')}</p>}
     </Card>
   );
 
   const weekly = (
-    <Card title={t('dash.weekTitle')} action={<span className="text-xs font-semibold text-sky-400">{t('dash.weekTotal')}</span>}>
-      <div className="flex h-44 items-end justify-between gap-3">
-        {WEEKLY_ACTIVITY.map((item) => (
-          <div key={item.day} className="flex flex-1 flex-col items-center gap-2">
-            <span className="text-[11px] font-semibold text-slate-400">
-              {item.minutes}
-              {t('dash.minShort')}
-            </span>
+    <Card title={t('acc.weekTitle')} action={<span className="text-xs font-semibold text-sky-400">{t('acc.weekTotal', { n: weekTotal })}</span>}>
+      <div className="flex h-44 items-end justify-between gap-2 sm:gap-3">
+        {last7.map((item) => (
+          <div key={item.key} className="flex flex-1 flex-col items-center gap-2">
+            <span className="text-[11px] font-semibold text-slate-400">{item.count}</span>
             <div className="flex h-32 w-full items-end rounded-lg bg-slate-900 p-1">
               <div
-                className="w-full rounded-md bg-gradient-to-t from-sky-600 to-cyan-400"
-                style={{ height: `${Math.round((item.minutes / maxMinutes) * 100)}%` }}
+                className="w-full rounded-md bg-gradient-to-t from-sky-600 to-cyan-400 transition-all"
+                style={{ height: `${Math.round((item.count / maxCount) * 100)}%`, minHeight: item.count ? 6 : 0 }}
               />
             </div>
-            <span className="text-xs font-bold text-slate-300">{locDay(item.day, lang)}</span>
+            <span className="text-[11px] font-bold text-slate-300 sm:text-xs">
+              {item.date.toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-US', { weekday: 'short' })}
+            </span>
           </div>
         ))}
       </div>
@@ -281,12 +320,16 @@ export default function AccountPage({
         {/* ===== Cột trái: hồ sơ ===== */}
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="flex items-center gap-4 lg:block">
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-blue-600 text-3xl font-extrabold text-white shadow-glow ring-4 ring-slate-800 lg:h-56 lg:w-56 lg:text-7xl">
-              {user.name.charAt(0).toUpperCase()}
-            </div>
+            {user.photoURL ? (
+              <img src={user.photoURL} alt="" referrerPolicy="no-referrer" className="h-20 w-20 shrink-0 rounded-full object-cover ring-4 ring-slate-800 lg:h-56 lg:w-56" />
+            ) : (
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-blue-600 text-3xl font-extrabold text-white shadow-glow ring-4 ring-slate-800 lg:h-56 lg:w-56 lg:text-7xl">
+                {user.name.charAt(0).toUpperCase()}
+              </div>
+            )}
             <div className="lg:mt-5">
-              <h1 className="text-2xl font-extrabold leading-tight text-white">{user.name}</h1>
-              <p className="text-base text-slate-400">@{handle}</p>
+              <h1 className="break-words text-2xl font-extrabold leading-tight text-white">{user.name}</h1>
+              <p className="truncate text-base text-slate-400">@{handle}</p>
             </div>
           </div>
 
@@ -329,8 +372,14 @@ export default function AccountPage({
             )}
             <li className="flex items-center gap-2">
               <CalendarDays className="h-4 w-4" />
-              {t('acc.memberSince')}
+              {user.createdAt ? t('acc.joined', { date: date(user.createdAt) }) : t('acc.memberSince')}
             </li>
+            {syncState === 'saved' && user.uid !== 'local' && (
+              <li className="flex items-center gap-2 text-emerald-400/80">
+                <Cloud className="h-4 w-4" />
+                {t('sync.saved')}
+              </li>
+            )}
           </ul>
 
           <div className="mt-5 border-t border-slate-800 pt-5">
@@ -358,7 +407,7 @@ export default function AccountPage({
 
         {/* ===== Cột phải: tab ===== */}
         <div className="min-w-0">
-          <nav className="mb-6 flex gap-1 overflow-x-auto border-b border-slate-800" aria-label={t('nav.account')}>
+          <nav className="-mx-4 mb-6 flex gap-1 overflow-x-auto border-b border-slate-800 px-4 [scrollbar-width:none] sm:mx-0 sm:px-0" aria-label={t('nav.account')}>
             {TABS.map(({ id, key, icon: Icon }) => {
               const active = activeTab === id;
               return (

@@ -184,6 +184,7 @@ const EN = {
   badges: {
     'first-blood': { name: 'First Shot', desc: 'Solve your first coding exercise' },
     'streak-7': { name: '7-Day Grit', desc: 'Keep a 7-day learning streak' },
+    scholar: { name: 'Code Bookworm', desc: 'Mark 5 theory lessons as understood' },
     polyglot: { name: 'Polyglot', desc: 'Solve at least 3 coding exercises' },
     'pro-learner': { name: 'Pro Warrior', desc: 'Own at least 1 Pro course' },
   },

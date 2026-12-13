@@ -35,7 +35,7 @@ export default function CartDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/75 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[70] flex justify-end bg-slate-950/75 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="flex h-full w-full max-w-md flex-col border-l border-slate-800 bg-[#0F172A] shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
@@ -93,7 +93,7 @@ export default function CartDrawer({
 
         {/* Checkout Footer */}
         {cartCourses.length > 0 && (
-          <div className="border-t border-slate-800 bg-[#0B1120] p-6">
+          <div className="border-t border-slate-800 bg-[#0B1120] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6">
             <div className="flex gap-2">
               <div className="relative flex-1">
                 <Tag className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />

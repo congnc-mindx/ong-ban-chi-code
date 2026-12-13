@@ -18,8 +18,9 @@ import { COURSES } from './data/courses';
 import { LANGUAGES } from './data/languages';
 import { parseHash, navigate } from './router';
 import { useI18n } from './i18n';
+import { useLearner } from './store/useLearner';
+import MobileTabBar from './components/MobileTabBar';
 
-const STORAGE_KEY = 'obcc_state_v1';
 
 export default function App() {
   const { t } = useI18n();
@@ -29,56 +30,26 @@ export default function App() {
   const selectedLanguageId =
     activePage === 'practice' && LANGUAGES.some((l) => l.id === route.params[0]) ? route.params[0] : null;
 
-  const [user, setUser] = useState(null);
-  const [xp, setXp] = useState(180);
-  const [streak, setStreak] = useState(7);
-  const [solvedIds, setSolvedIds] = useState([]);
-  const [ownedCourseIds, setOwnedCourseIds] = useState([]);
-  const [readLessonIds, setReadLessonIds] = useState([]);
+  const learner = useLearner();
+  const { user, progress, streak } = learner;
+  const { xp, solvedIds, ownedCourseIds, readLessonIds } = progress;
   const [cartIds, setCartIds] = useState([]);
 
-  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState(null); // null | 'login' | 'register'
   const [cartOpen, setCartOpen] = useState(false);
   const [detailCourse, setDetailCourse] = useState(null);
   const [designSystemOpen, setDesignSystemOpen] = useState(false);
   const [toast, setToast] = useState(null);
-
-  // Load persisted state
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.user) setUser(parsed.user);
-        if (typeof parsed.xp === 'number') setXp(parsed.xp);
-        if (typeof parsed.streak === 'number') setStreak(parsed.streak);
-        if (Array.isArray(parsed.solvedIds)) setSolvedIds(parsed.solvedIds);
-        if (Array.isArray(parsed.ownedCourseIds)) setOwnedCourseIds(parsed.ownedCourseIds);
-        if (Array.isArray(parsed.readLessonIds)) setReadLessonIds(parsed.readLessonIds);
-      }
-    } catch {
-      // ignore storage errors
-    }
-  }, []);
-
-  // Save state
-  useEffect(() => {
-    try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ user, xp, streak, solvedIds, ownedCourseIds, readLessonIds })
-      );
-    } catch {
-      // ignore
-    }
-  }, [user, xp, streak, solvedIds, ownedCourseIds, readLessonIds]);
+  const openLogin = () => setAuthMode('login');
+  const openRegister = () => setAuthMode('register');
 
   // Mỗi trang có đường dẫn riêng (#/blog/..., #/ly-thuyet/...), nút Back hoạt động bình thường.
   useEffect(() => {
     const onHash = () => {
       setRoute(parseHash());
       setCartOpen(false);
-      setAuthOpen(false);
+      setAuthMode(null);
+      setDetailCourse(null);
       window.scrollTo({ top: 0 });
     };
     window.addEventListener('hashchange', onHash);
@@ -102,13 +73,12 @@ export default function App() {
   const handleStartLanguage = (langId) => navigate('practice', langId);
 
   const handleAuthSuccess = (userData) => {
-    setUser(userData);
-    setAuthOpen(false);
+    setAuthMode(null);
     showToast(t('toast.welcome', { name: userData.name }));
   };
 
-  const handleLogout = () => {
-    setUser(null);
+  const handleLogout = async () => {
+    await learner.logout();
     if (activePage === 'account') navigate('home');
     showToast(t('toast.logout'));
   };
@@ -125,7 +95,13 @@ export default function App() {
   };
 
   const handleCheckout = () => {
-    setOwnedCourseIds((prev) => Array.from(new Set([...prev, ...cartIds])));
+    if (!user) {
+      setCartOpen(false);
+      openLogin();
+      showToast(t('toast.loginToBuy'));
+      return;
+    }
+    learner.addOwnedCourses(cartIds);
     setCartIds([]);
     setCartOpen(false);
     if (user) navigate('account', 'khoa-hoc');
@@ -133,31 +109,24 @@ export default function App() {
   };
 
   const handleMarkSolved = (exerciseId, rewardXp) => {
-    if (!solvedIds.includes(exerciseId)) {
-      setSolvedIds((prev) => [...prev, exerciseId]);
-      setXp((prev) => prev + rewardXp);
-      showToast(t('toast.solved', { xp: rewardXp }));
-    }
+    if (learner.markSolved(exerciseId, rewardXp)) showToast(t('toast.solved', { xp: rewardXp }));
   };
 
   const handleToggleLessonRead = (lessonId) => {
-    if (readLessonIds.includes(lessonId)) {
-      setReadLessonIds((prev) => prev.filter((id) => id !== lessonId));
-    } else {
-      setReadLessonIds((prev) => [...prev, lessonId]);
-      setXp((prev) => prev + 10);
-      showToast(t('toast.lessonRead'));
-    }
+    if (learner.toggleLessonRead(lessonId)) showToast(t('toast.lessonRead'));
   };
 
   const cartCourses = COURSES.filter((c) => cartIds.includes(c.id));
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0B1120] text-slate-100">
+    <div className="flex min-h-screen flex-col bg-[#0B1120] pb-[calc(4rem+env(safe-area-inset-bottom))] text-slate-100 md:pb-0">
       <Navbar
         activePage={activePage}
         user={user}
-        onOpenAuth={() => setAuthOpen(true)}
+        authReady={learner.authReady}
+        syncState={learner.syncState}
+        onOpenLogin={openLogin}
+        onOpenRegister={openRegister}
         onLogout={handleLogout}
         cartCount={cartIds.length}
         onOpenCart={() => setCartOpen(true)}
@@ -169,7 +138,7 @@ export default function App() {
         {activePage === 'home' && (
           <HomePage
             user={user}
-            onOpenAuth={() => setAuthOpen(true)}
+            onOpenAuth={openRegister}
             onNavigate={handleNavigate}
             onStartLanguage={handleStartLanguage}
             onSelectCourse={(course) => setDetailCourse(course)}
@@ -217,12 +186,15 @@ export default function App() {
           <AccountPage
             tab={route.params[0] || ''}
             user={user}
+            authReady={learner.authReady}
+            progress={progress}
+            syncState={learner.syncState}
             xp={xp}
             streak={streak}
             solvedIds={solvedIds}
             ownedCourseIds={ownedCourseIds}
             readLessonIds={readLessonIds}
-            onOpenAuth={() => setAuthOpen(true)}
+            onOpenAuth={openLogin}
             onStartLanguage={handleStartLanguage}
             onLogout={handleLogout}
           />
@@ -236,9 +208,14 @@ export default function App() {
       />
 
       {/* Modals & Drawers */}
+      <MobileTabBar activePage={activePage} />
+
       <AuthModal
-        isOpen={authOpen}
-        onClose={() => setAuthOpen(false)}
+        mode={authMode}
+        onModeChange={setAuthMode}
+        onLocalLogin={learner.localLogin}
+        isCloud={learner.isCloud}
+        onClose={() => setAuthMode(null)}
         onSuccess={handleAuthSuccess}
         onOpenLegal={handleOpenLegal}
       />
@@ -265,7 +242,7 @@ export default function App() {
 
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-2xl border border-sky-500/40 bg-[#0F172A] px-5 py-3 text-xs font-bold text-sky-200 shadow-2xl shadow-sky-950/80">
+        <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-4 right-4 z-[60] rounded-2xl text-center md:bottom-5 md:left-auto md:right-5 md:text-left border border-sky-500/40 bg-[#0F172A] px-5 py-3 text-xs font-bold text-sky-200 shadow-2xl shadow-sky-950/80">
           {toast}
         </div>
       )}

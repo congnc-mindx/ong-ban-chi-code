@@ -13,7 +13,11 @@ Hệ thống website học lập trình tương tác và bán khóa học cho th
 - **Lý thuyết** (`#/ly-thuyet`): Python đầy đủ 15 bài cơ bản chia 4 chương, chạy code Python ngay trên trình duyệt (Pyodide); 5 ngôn ngữ (JavaScript, Python, HTML/CSS, C++, Java), mỗi bài có code chạy thử / xem trước, mục lục, đánh dấu "đã hiểu" (+10 XP), chuyển sang cùng chủ đề ở ngôn ngữ khác và bảng **So sánh nhanh** cú pháp.
 - **Blog** (`#/blog`): lọc theo thẻ, tìm kiếm, bài nổi bật, mục lục, chia sẻ, bài liên quan.
 - **Song ngữ Việt / Anh**: tự chọn theo ngôn ngữ trình duyệt, đổi bằng nút VI/EN trên thanh điều hướng.
-- **Tài khoản**: Gộp gọn vào nút **"Bắt đầu miễn phí"** (kèm chế độ vào nhanh Demo).
+- **Tài khoản**: nút **Đăng nhập** riêng và nút **Bắt đầu miễn phí** (tạo tài khoản), hỗ trợ Google, quên mật khẩu.
+- **Điện thoại**: thanh điều hướng dưới đáy, hộp thoại dạng trượt lên, IDE luyện code chia tab Đề bài / Code / Kết quả.
+
+## Firebase
+Đăng nhập (Email/Mật khẩu, Google) và lưu tiến độ trên Firestore. Hướng dẫn kết nối từng bước: **[FIREBASE.md](FIREBASE.md)**. Chưa kết nối thì web chạy ở chế độ thử (lưu trên trình duyệt).
 
 ## Hướng dẫn chạy dự án
 ```bash

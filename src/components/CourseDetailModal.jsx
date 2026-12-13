@@ -28,8 +28,8 @@ export default function CourseDetailModal({
   const course = locCourse(COURSES.find((c) => c.id === courseProp.id) || courseProp, lang);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
-      <div className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-slate-800 bg-[#0F172A] shadow-2xl">
+    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/80 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="animate-sheet-up relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-slate-800 bg-[#0F172A] shadow-2xl sm:max-h-[90vh] sm:rounded-3xl">
         {/* Header gradient */}
         <div className={`relative bg-gradient-to-br ${course.accent} p-6`}>
           <button
@@ -60,7 +60,7 @@ export default function CourseDetailModal({
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 space-y-6 overflow-y-auto p-6">
+        <div className="flex-1 space-y-6 overflow-y-auto overscroll-contain p-5 sm:p-6">
           <div>
             <h3 className="text-sm font-bold uppercase tracking-wider text-sky-400">
               {t('detail.outcomes')}
@@ -117,7 +117,7 @@ export default function CourseDetailModal({
         </div>
 
         {/* Footer CTA */}
-        <div className="flex items-center justify-between border-t border-slate-800 bg-[#0B1120] px-6 py-4">
+        <div className="flex items-center justify-between gap-3 border-t border-slate-800 bg-[#0B1120] px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pb-4">
           <div>
             {course.price === 0 ? (
               <span className="text-xl font-extrabold text-emerald-400">{t('common.free')}</span>

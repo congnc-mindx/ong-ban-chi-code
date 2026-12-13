@@ -35,6 +35,7 @@ export default function PracticePage({
   const [revealedHints, setRevealedHints] = useState(0);
   const [testOutput, setTestOutput] = useState(null);
   const [rightTab, setRightTab] = useState('tests'); // tests | preview (for htmlcss)
+  const [mobilePane, setMobilePane] = useState('task'); // điện thoại: task | code | result
 
   const exercise = activeLanguage
     ? locExercise(activeLanguage.exercises[exerciseIdx] || activeLanguage.exercises[0], lang)
@@ -50,6 +51,7 @@ export default function PracticePage({
       setRevealedHints(0);
       setTestOutput(null);
       setRightTab(selectedLanguageId === 'htmlcss' ? 'preview' : 'tests');
+      setMobilePane('task');
     }
   }, [exercise?.id, selectedLanguageId]);
 
@@ -141,6 +143,7 @@ export default function PracticePage({
     const res = runExerciseTests(activeLanguage.id, exercise, code, lang);
     setTestOutput(res);
     setRightTab('tests');
+    setMobilePane('result');
     if (res.passedAll) {
       onMarkSolved(exercise.id, exercise.xp);
     }
@@ -155,7 +158,7 @@ export default function PracticePage({
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6">
       {/* IDE Top Toolbar */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-[#0F172A] px-4 py-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-[#0F172A] px-3 py-3 sm:px-4 lg:mb-4">
         <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={() => onSelectLanguage(null)}
@@ -193,7 +196,7 @@ export default function PracticePage({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="hidden items-center gap-2 lg:flex">
           <button
             onClick={() => {
               setCode(exercise.starterCode);
@@ -214,10 +217,51 @@ export default function PracticePage({
         </div>
       </div>
 
+      {/* Điện thoại: chuyển giữa 3 khung + nút chạy luôn trong tầm tay */}
+      <div className="sticky top-16 z-20 -mx-4 mb-4 flex items-center gap-2 border-b border-slate-800 bg-[#0B1120]/95 px-4 py-2.5 backdrop-blur sm:-mx-6 sm:px-6 lg:hidden">
+        <div className="grid flex-1 grid-cols-3 rounded-xl border border-slate-800 bg-[#0F172A] p-1 text-xs font-bold">
+          {[
+            ['task', t('practice.paneTask')],
+            ['code', t('practice.paneCode')],
+            ['result', t('practice.paneResult')],
+          ].map(([id, label]) => (
+            <button
+              key={id}
+              onClick={() => setMobilePane(id)}
+              aria-pressed={mobilePane === id}
+              className={`relative rounded-lg py-2 transition ${mobilePane === id ? 'bg-sky-500 text-slate-950' : 'text-slate-400'}`}
+            >
+              {label}
+              {id === 'result' && testOutput && (
+                <span className={`absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full ${testOutput.passedAll ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+              )}
+            </button>
+          ))}
+        </div>
+        <button
+          onClick={() => {
+            setCode(exercise.starterCode);
+            setTestOutput(null);
+          }}
+          aria-label={t('practice.reset')}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-700 bg-slate-900 text-slate-300"
+        >
+          <RotateCcw className="h-4 w-4" />
+        </button>
+        <button
+          onClick={handleRun}
+          aria-label={t('practice.run')}
+          className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-3.5 text-xs font-extrabold text-slate-950 active:scale-[0.97]"
+        >
+          <Play className="h-3.5 w-3.5 fill-current" />
+          {t('md.run')}
+        </button>
+      </div>
+
       {/* 3-Pane IDE Workspace */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Pane 1: Đề bài & Gợi ý từng bước */}
-        <div className="flex flex-col rounded-2xl border border-slate-800 bg-[#0F172A] p-5 lg:col-span-4 lg:min-h-[600px]">
+        <div className={`${mobilePane === 'task' ? 'flex' : 'hidden'} flex-col rounded-2xl border border-slate-800 bg-[#0F172A] p-5 lg:col-span-4 lg:flex lg:min-h-[600px]`}>
           <div className="flex items-center justify-between gap-2">
             <span className="rounded-md bg-sky-500/15 px-2.5 py-0.5 text-xs font-bold text-sky-300">
               {exercise.difficulty}
@@ -302,7 +346,7 @@ export default function PracticePage({
         </div>
 
         {/* Pane 2: Trình soạn thảo Code */}
-        <div className="flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-[#0B1120] lg:col-span-5 lg:min-h-[600px]">
+        <div className={`${mobilePane === 'code' ? 'flex' : 'hidden'} min-h-[60vh] flex-col overflow-hidden rounded-2xl border border-slate-800 bg-[#0B1120] lg:col-span-5 lg:flex lg:min-h-[600px]`}>
           <div className="flex items-center justify-between border-b border-slate-800 bg-[#0F172A] px-4 py-2.5">
             <span className="font-mono text-xs font-semibold text-slate-300">
               main.{activeLanguage.id === 'javascript' ? 'js' : activeLanguage.id === 'python' ? 'py' : activeLanguage.id === 'htmlcss' ? 'html' : activeLanguage.id}
@@ -329,7 +373,7 @@ export default function PracticePage({
         </div>
 
         {/* Pane 3: Kết quả Test Cases / Live HTML Preview */}
-        <div className="flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-[#0F172A] lg:col-span-3 lg:min-h-[600px]">
+        <div className={`${mobilePane === 'result' ? 'flex' : 'hidden'} min-h-[50vh] flex-col overflow-hidden rounded-2xl border border-slate-800 bg-[#0F172A] lg:col-span-3 lg:flex lg:min-h-[600px]`}>
           <div className="flex items-center justify-between border-b border-slate-800 px-3 py-2">
             <div className="flex gap-1">
               <button
