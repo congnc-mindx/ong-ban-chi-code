@@ -1,3 +1,5 @@
+import { PYTHON_EXERCISES } from './pythonExercises';
+
 export const LANGUAGES = [
   {
     id: 'javascript',
@@ -401,3 +403,10 @@ int timMaxBaSo(int a, int b, int c) {
     ],
   },
 ];
+
+// Bài Python nằm riêng trong pythonExercises.js (3 cấp độ, chấm bằng cách chạy code thật)
+const python = LANGUAGES.find((l) => l.id === 'python');
+python.exercises = PYTHON_EXERCISES;
+python.estimatedTime = '3 giờ';
+python.executionMode = 'Chạy Python thật & chấm test';
+for (const l of LANGUAGES) l.totalExercises = l.exercises.length;

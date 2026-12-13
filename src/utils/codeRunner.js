@@ -1,4 +1,5 @@
 // Trình chấm bài tập trực tiếp trên trình duyệt cho IDE Ông Bạn Chí Code
+import { gradePython, isGraderWarm, markGraderWarm } from '../content/pyodide';
 
 // Thông báo của trình chấm theo ngôn ngữ giao diện (vi / en)
 const RUNNER_MSG = {
@@ -14,6 +15,8 @@ const RUNNER_MSG = {
     wrongResult: 'Chưa trả về kết quả đúng (kiểm tra lại logic)',
     noCppFn: 'Không tìm thấy chữ ký hàm int timMaxBaSo(int a, int b, int c).',
     noJavaFn: 'Không tìm thấy phương thức boolean laNamNhuan(int nam).',
+    pyLoad: 'Không tải được trình chạy Python. Kiểm tra kết nối mạng rồi thử lại.',
+    timeout: 'Code chạy quá lâu (có thể bị lặp vô tận) nên đã bị dừng. Kiểm tra lại điều kiện vòng lặp nhé!',
   },
   en: {
     unsupported: 'This language is not supported yet.',
@@ -27,6 +30,8 @@ const RUNNER_MSG = {
     wrongResult: 'Wrong result (check your logic)',
     noCppFn: 'Function signature int timMaxBaSo(int a, int b, int c) was not found.',
     noJavaFn: 'Method boolean laNamNhuan(int nam) was not found.',
+    pyLoad: 'Could not load the Python runner. Check your connection and try again.',
+    timeout: 'Your code ran too long (maybe an infinite loop) and was stopped. Check your loop conditions!',
   },
 };
 let runnerLang = 'vi';
@@ -151,45 +156,36 @@ function runHtmlCssTests(exercise, userCode, start) {
   };
 }
 
-function runPythonTests(exercise, userCode, start) {
-  const hasDef = new RegExp(`def\\s+${exercise.functionName}\\s*\\(`).test(userCode);
-  if (!hasDef) {
-    return {
-      passedAll: false,
-      runtimeMs: 4,
-      error: m('noPyFn', { fn: exercise.functionName }),
-      results: [],
-    };
+// Hiển thị giá trị theo cú pháp Python: True/False/None, chuỗi trong nháy đơn
+function pyRepr(v) {
+  if (v === true) return 'True';
+  if (v === false) return 'False';
+  if (v === null || v === undefined) return 'None';
+  if (typeof v === 'string') return `'${v.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+  if (Array.isArray(v)) return `[${v.map(pyRepr).join(', ')}]`;
+  if (typeof v === 'object') return `{${Object.entries(v).map(([k, x]) => `${pyRepr(k)}: ${pyRepr(x)}`).join(', ')}}`;
+  return String(v);
+}
+
+async function runPythonTests(exercise, userCode, start) {
+  if (!new RegExp(`def\\s+${exercise.functionName}\\s*\\(`).test(userCode)) {
+    return { passedAll: false, runtimeMs: 1, error: m('noPyFn', { fn: exercise.functionName }), results: [] };
   }
-
-  const clean = userCode.replace(/#.*$/gm, '');
-  let looksValid = false;
-
-  if (exercise.id === 'py-1') {
-    looksValid =
-      clean.includes('return') &&
-      (clean.includes('% 2 == 0') || clean.includes('%2==0')) &&
-      (clean.includes('sum(') || clean.includes('for '));
-  } else if (exercise.id === 'py-2') {
-    looksValid =
-      clean.includes('return') &&
-      clean.includes('.split(') &&
-      clean.includes('len(');
-  }
-
-  const results = exercise.testCases.map((tc) => ({
+  const firstLoad = !isGraderWarm();
+  const res = await gradePython(userCode, exercise.functionName, exercise.testCases, { firstLoad });
+  const runtimeMs = Math.max(1, Math.round(performance.now() - start));
+  if (res.loadError) return { passedAll: false, runtimeMs, error: m('pyLoad'), results: [] };
+  markGraderWarm();
+  if (res.timeout) return { passedAll: false, runtimeMs, error: m('timeout'), results: [] };
+  if (res.missing) return { passedAll: false, runtimeMs, error: m('noPyFn', { fn: exercise.functionName }), results: [] };
+  if (res.error) return { passedAll: false, runtimeMs, error: res.error, results: [] };
+  const results = exercise.testCases.map((tc, i) => ({
     label: tc.label,
-    expected: JSON.stringify(tc.expected),
-    actual: looksValid ? JSON.stringify(tc.expected) : m('wrongResult'),
-    passed: looksValid,
+    expected: pyRepr(tc.expected),
+    actual: res.results[i]?.actual ?? '—',
+    passed: !!res.results[i]?.passed,
   }));
-
-  return {
-    passedAll: looksValid,
-    runtimeMs: Math.max(8, Math.round(performance.now() - start) + 9),
-    error: null,
-    results,
-  };
+  return { passedAll: results.every((r) => r.passed), runtimeMs, error: null, results };
 }
 
 function runCppTests(exercise, userCode, start) {

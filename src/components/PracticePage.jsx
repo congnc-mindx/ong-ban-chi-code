@@ -14,8 +14,10 @@ import {
   Code2,
   Trophy,
   BookOpen,
+  Loader2,
 } from 'lucide-react';
 import { LANGUAGES } from '../data/languages';
+import { PRACTICE_LEVELS } from '../data/pythonExercises';
 import { runExerciseTests } from '../utils/codeRunner';
 import { useI18n } from '../i18n';
 import { locLanguage, locExercise } from '../i18n/data';
@@ -36,6 +38,7 @@ export default function PracticePage({
   const [testOutput, setTestOutput] = useState(null);
   const [rightTab, setRightTab] = useState('tests'); // tests | preview (for htmlcss)
   const [mobilePane, setMobilePane] = useState('task'); // điện thoại: task | code | result
+  const [running, setRunning] = useState(false);
 
   const exercise = activeLanguage
     ? locExercise(activeLanguage.exercises[exerciseIdx] || activeLanguage.exercises[0], lang)
@@ -54,6 +57,16 @@ export default function PracticePage({
       setMobilePane('task');
     }
   }, [exercise?.id, selectedLanguageId]);
+
+  // Bài tập chia cấp độ (nếu có trường level): Cơ bản / Trung bình / Nâng cao
+  const allEx = activeLanguage ? activeLanguage.exercises : [];
+  const levels = PRACTICE_LEVELS.filter((lv) => allEx.some((e) => e.level === lv));
+  const currentLevel = allEx[exerciseIdx]?.level || levels[0];
+  const LEVEL_STYLE = {
+    basic: 'text-emerald-300',
+    intermediate: 'text-amber-300',
+    advanced: 'text-rose-300',
+  };
 
   // BƯỚC 1: MÀN HÌNH CHỌN NGÔN NGỮ TRƯỚC KHI HỌC / LUYỆN CODE
   if (!activeLanguage) {
@@ -139,8 +152,16 @@ export default function PracticePage({
   }
 
   // BƯỚC 2: KHÔNG GIAN IDE 3 KHUNG SAU KHI CHỌN NGÔN NGỮ
-  const handleRun = () => {
-    const res = runExerciseTests(activeLanguage.id, exercise, code, lang);
+  const handleRun = async () => {
+    if (running) return;
+    setRunning(true);
+    setMobilePane('result');
+    let res;
+    try {
+      res = await runExerciseTests(activeLanguage.id, exercise, code, lang);
+    } finally {
+      setRunning(false);
+    }
     setTestOutput(res);
     setRightTab('tests');
     setMobilePane('result');
@@ -176,7 +197,7 @@ export default function PracticePage({
 
           {/* Exercise Switcher Pills */}
           <div className="flex flex-wrap items-center gap-1.5">
-            {activeLanguage.exercises.map((ex, idx) => {
+            {!levels.length && activeLanguage.exercises.map((ex, idx) => {
               const done = solvedIds.includes(ex.id);
               return (
                 <button
@@ -209,13 +230,57 @@ export default function PracticePage({
           </button>
           <button
             onClick={handleRun}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-2 text-xs font-extrabold text-slate-950 shadow transition hover:brightness-110 active:scale-[0.98]"
+            disabled={running}
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-2 text-xs font-extrabold text-slate-950 shadow transition hover:brightness-110 active:scale-[0.98] disabled:opacity-70"
           >
-            <Play className="h-3.5 w-3.5 fill-current" />
-            {t('practice.run')}
+            {running ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5 fill-current" />}
+            {running ? t('practice.grading') : t('practice.run')}
           </button>
         </div>
       </div>
+
+      {/* Cấp độ + danh sách bài (khi bài tập có chia level) */}
+      {levels.length > 0 && (
+        <div className="mb-3 rounded-2xl border border-slate-800 bg-[#0F172A] p-2 sm:p-3 lg:mb-4">
+          <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#0B1120] p-1 sm:inline-grid sm:w-auto">
+            {levels.map((lv) => {
+              const list = allEx.filter((e) => e.level === lv);
+              const done = list.filter((e) => solvedIds.includes(e.id)).length;
+              const active = lv === currentLevel;
+              return (
+                <button
+                  key={lv}
+                  onClick={() => setExerciseIdx(allEx.indexOf(list.find((e) => !solvedIds.includes(e.id)) || list[0]))}
+                  aria-pressed={active}
+                  className={`rounded-lg px-2 py-2 text-xs font-bold transition sm:px-4 ${active ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'}`}
+                >
+                  <span className={active ? LEVEL_STYLE[lv] : ''}>{t(`practice.level.${lv}`)}</span>
+                  <span className="ml-1.5 font-mono text-[10px] text-slate-500">
+                    {done}/{list.length}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="mt-2 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pb-0">
+            {allEx.map((e, idx) =>
+              e.level !== currentLevel ? null : (
+                <button
+                  key={e.id}
+                  onClick={() => setExerciseIdx(idx)}
+                  title={locExercise(e, lang).title}
+                  className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    idx === exerciseIdx ? 'bg-sky-500/20 text-sky-300 ring-1 ring-sky-500/40' : 'bg-slate-900 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {solvedIds.includes(e.id) && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />}
+                  {t('practice.exerciseN', { n: idx + 1 })}
+                </button>
+              )
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Điện thoại: chuyển giữa 3 khung + nút chạy luôn trong tầm tay */}
       <div className="sticky top-16 z-20 -mx-4 mb-4 flex items-center gap-2 border-b border-slate-800 bg-[#0B1120]/95 px-4 py-2.5 backdrop-blur sm:-mx-6 sm:px-6 lg:hidden">
@@ -250,10 +315,11 @@ export default function PracticePage({
         </button>
         <button
           onClick={handleRun}
+          disabled={running}
           aria-label={t('practice.run')}
-          className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-3.5 text-xs font-extrabold text-slate-950 active:scale-[0.97]"
+          className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-3.5 text-xs font-extrabold text-slate-950 active:scale-[0.97] disabled:opacity-70"
         >
-          <Play className="h-3.5 w-3.5 fill-current" />
+          {running ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5 fill-current" />}
           {t('md.run')}
         </button>
       </div>
@@ -422,6 +488,12 @@ export default function PracticePage({
                   className="min-h-[300px] w-full flex-1 rounded-xl border border-slate-700 bg-[#0B1120]"
                 />
               </div>
+            ) : running ? (
+              <div className="flex h-full flex-col items-center justify-center gap-3 py-12 text-center">
+                <Loader2 className="h-8 w-8 animate-spin text-sky-400" />
+                <p className="text-sm font-bold text-slate-300">{t('practice.grading')}</p>
+                {activeLanguage.id === 'python' && <p className="max-w-[16rem] text-xs text-slate-500">{t('practice.pyFirstLoad')}</p>}
+              </div>
             ) : !testOutput ? (
               <div className="flex h-full flex-col items-center justify-center py-12 text-center">
                 <Terminal className="h-10 w-10 text-slate-700" />
@@ -450,7 +522,15 @@ export default function PracticePage({
                         {testOutput.passedAll ? (
                           <>
                             <Sparkles className="h-4 w-4 text-emerald-400" />
-                            <span>{t('practice.allPassed', { xp: exercise.xp })}</span>
+                            <span className="flex-1">{t('practice.allPassed', { xp: exercise.xp })}</span>
+                            {exerciseIdx < allEx.length - 1 && (
+                              <button
+                                onClick={() => setExerciseIdx(exerciseIdx + 1)}
+                                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 hover:bg-emerald-400"
+                              >
+                                {t('practice.nextExercise')} <ChevronRight className="h-3.5 w-3.5" />
+                              </button>
+                            )}
                           </>
                         ) : (
                           <>

@@ -116,7 +116,7 @@ const EN = {
 
   languages: {
     javascript: { level: 'Most popular', tagline: 'The language of the modern web — run and grade real code right in your browser.', executionMode: 'Live JS execution', estimatedTime: '45 min' },
-    python: { level: 'Beginner-friendly & AI', tagline: 'Short, readable syntax — great for beginners, automation and AI.', executionMode: 'Python checker', estimatedTime: '30 min' },
+    python: { level: 'Beginner-friendly & AI', tagline: 'Short, readable syntax — great for beginners, automation and AI.', executionMode: 'Real Python execution & tests', estimatedTime: '3 hours' },
     htmlcss: { level: 'Web foundations', tagline: 'Build visual interfaces and see a live preview as you type.', executionMode: 'Live preview & real DOM checks', estimatedTime: '30 min' },
     cpp: { level: 'Algorithms & speed', tagline: 'Train data-structure and algorithm thinking for contests and interviews.', executionMode: 'C++ logic checker', estimatedTime: '20 min' },
     java: { level: 'OOP & backend', tagline: 'Solid object-oriented foundations for durable enterprise systems.', executionMode: 'Java logic checker', estimatedTime: '20 min' },
@@ -218,7 +218,7 @@ export function locLanguage(language, lang) {
 
 export function locExercise(ex, lang) {
   if (!ex || !isEn(lang)) return ex;
-  const o = EN.exercises[ex.id];
+  const o = EN.exercises[ex.id] || ex.en;
   if (!o) return ex;
   return {
     ...ex,
