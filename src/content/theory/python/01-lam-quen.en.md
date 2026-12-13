@@ -1,6 +1,7 @@
 ---
 title: Meet Python & the print command
 summary: Why Python suits beginners, how to install it and how to print your first line.
+chapter: Chapter 1 · Getting started
 concept: intro
 minutes: 5
 ---
@@ -16,11 +17,11 @@ Python reads **almost like English**, with very few cryptic symbols, which makes
 3. Open Terminal / Command Prompt and type `python --version` to check.
 
 > [!TIP]
-> Not ready to install? Try Python for free in your browser with Google Colab or any "Python online" site.
+> Not ready to install? Every Python example on this site has a **Run** button that runs right in your browser. The first run takes a few seconds to load Python.
 
 ## Your first line of code
 
-```python title="hello.py"
+```python run title="hello.py"
 print("Hi, I'm Chí Code!")
 print(2 + 3)
 print("This year is", 2026)
@@ -38,7 +39,7 @@ This year is 2026
 
 A line starting with `#` is a note; Python skips it:
 
-```python
+```python run
 # This is a comment
 print("This line runs")  # a note at the end of a line
 ```
@@ -47,7 +48,7 @@ print("This line runs")  # a note at the end of a line
 
 Typos happen to everyone. Python reports the error with a **line number**:
 
-```python
+```python run
 print("Missing quote)
 ```
 

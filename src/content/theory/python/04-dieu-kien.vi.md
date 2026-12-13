@@ -1,13 +1,14 @@
 ---
 title: if / elif / else
 summary: Chương trình biết tự quyết định — và vì sao thụt lề cực kỳ quan trọng trong Python.
+chapter: Chương 2 · Điều khiển luồng & hàm
 concept: conditions
 minutes: 6
 ---
 
 ## Cấu trúc cơ bản
 
-```python
+```python run
 diem = 7.5
 
 if diem >= 8:
@@ -38,7 +39,7 @@ Ba điều cần nhớ:
 | `>`, `<`, `>=`, `<=` | lớn hơn, nhỏ hơn… |
 | `in` | có nằm trong danh sách/chuỗi không |
 
-```python
+```python run
 mon_yeu_thich = ["Tin học", "Toán"]
 if "Tin học" in mon_yeu_thich:
     print("Chuẩn dân code!")
@@ -48,7 +49,7 @@ if "Tin học" in mon_yeu_thich:
 
 Python dùng **chữ** thay vì ký hiệu, đọc như câu tiếng Anh:
 
-```python
+```python run
 tuoi = 15
 co_ve = True
 
@@ -61,7 +62,7 @@ if not co_ve:
 
 ## Ví dụ nhỏ: kiểm tra chẵn lẻ
 
-```python
+```python run
 so = int(input("Nhập một số: "))
 if so % 2 == 0:
     print(f"{so} là số chẵn")

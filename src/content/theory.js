@@ -9,6 +9,7 @@ import { parseFrontmatter, parseBlocks, readingMinutes, headingsOf } from './mar
 //  ---
 //  title: Biến & kiểu dữ liệu
 //  summary: Một câu mô tả bài học
+//  chapter: Chương 1 · Khởi động   (tùy chọn: nhóm bài theo chương ở thanh bên)
 //  concept: variables   (khóa chung giữa các ngôn ngữ: intro, variables,
 //                        conditions, loops, functions... — dùng để chuyển
 //                        sang cùng chủ đề ở ngôn ngữ khác)
@@ -105,6 +106,7 @@ for (const [path, raw] of Object.entries(FILES)) {
     title: data.title || slug,
     summary: data.summary || '',
     concept: data.concept || slug,
+    chapter: data.chapter || '',
     minutes: Number(data.minutes) || readingMinutes(body),
     blocks,
     headings: headingsOf(blocks),

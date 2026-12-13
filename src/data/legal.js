@@ -123,7 +123,7 @@ export const LEGAL_DOCS = [
             'Bước 1: Chọn khóa học, xem lộ trình, thời lượng, giá và thêm vào giỏ hàng.',
             'Bước 2: Kiểm tra giỏ hàng, nhập mã giảm giá (nếu có) và xem tổng tiền thanh toán.',
             'Bước 3: Đánh dấu đồng ý Điều khoản và Chính sách hoàn tiền, chọn phương thức và thanh toán.',
-            'Bước 4: Hệ thống xác nhận đơn và mở khóa khóa học trong "Góc học tập". Hợp đồng mua bán được giao kết khi chúng tôi xác nhận đơn hàng thành công.',
+            'Bước 4: Hệ thống xác nhận đơn và mở khóa khóa học trong mục "Khóa học của tôi" của tài khoản. Hợp đồng mua bán được giao kết khi chúng tôi xác nhận đơn hàng thành công.',
           ],
         }],
       },
@@ -283,7 +283,7 @@ export const LEGAL_DOCS = [
       {
         heading: '2. Thời gian kích hoạt',
         body: [
-          `Khóa học được mở trong mục "Góc học tập" của tài khoản ngay khi thanh toán được xác nhận, chậm nhất ${P.activationHours} giờ với hình thức chuyển khoản.`,
+          `Khóa học được mở trong mục "Khóa học của tôi" của tài khoản ngay khi thanh toán được xác nhận, chậm nhất ${P.activationHours} giờ với hình thức chuyển khoản.`,
         ],
       },
       {

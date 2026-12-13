@@ -87,7 +87,6 @@ export default function Footer({ onOpenLegal, onOpenDesignSystem }) {
               ['theory', 'nav.theory'],
               ['practice', 'nav.practice'],
               ['blog', 'nav.blog'],
-              ['dashboard', 'nav.dashboard'],
             ].map(([page, key]) => (
               <li key={page}><a href={hrefFor(page)} className={link}>{t(key)}</a></li>
             ))}

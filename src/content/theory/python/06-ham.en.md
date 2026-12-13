@@ -1,13 +1,14 @@
 ---
 title: Functions with def
 summary: Create your own commands with def, pass parameters and return results.
+chapter: Chapter 2 · Control flow & functions
 concept: functions
 minutes: 7
 ---
 
 ## Defining a function
 
-```python
+```python run
 def greet():
     print("Hello!")
     print("Have fun learning!")
@@ -20,7 +21,7 @@ Like `if`, the `def` line ends with `:` and the body is indented.
 
 ## Parameters and default values
 
-```python
+```python run
 def say_hi(name, wish="have fun"):
     print(f"Hi {name}, {wish}!")
 
@@ -32,7 +33,7 @@ say_hi("Hạnh", "good luck in the exam")
 
 ## return: give back a result
 
-```python
+```python run
 def total_price(price, quantity):
     return price * quantity
 
@@ -47,7 +48,7 @@ print(f"Total: {total}")
 
 Python can return several values at once — very handy:
 
-```python
+```python run
 def stats(numbers):
     return min(numbers), max(numbers), sum(numbers) / len(numbers)
 
@@ -57,7 +58,7 @@ print(f"Lowest {low}, highest {high}, average {avg}")
 
 ## Example: bill splitter
 
-```python
+```python run
 def split_bill(total, people):
     each = total / people
     return round(each)

@@ -56,9 +56,10 @@ export default function HomePage({
               {t('home.badge')}
             </div>
 
-            <h1 className="text-4xl font-extrabold leading-[1.15] tracking-tight text-white sm:text-5xl lg:text-6xl">
-              {t('home.titleLead')}{' '}
-              <span className="bg-gradient-to-r from-sky-400 via-cyan-300 to-blue-500 bg-clip-text text-transparent">
+            <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl">
+              {t('home.titleLead')}
+              {/* Tên thương hiệu luôn nằm trọn ở dòng thứ hai */}
+              <span className="block whitespace-nowrap bg-gradient-to-r pb-1 pt-[0.12em] from-sky-400 via-cyan-300 to-blue-500 bg-clip-text text-transparent">
                 Ông Bạn Chí Code
               </span>
             </h1>

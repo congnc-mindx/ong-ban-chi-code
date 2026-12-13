@@ -36,7 +36,7 @@ Nghĩa là: học vững một ngôn ngữ đầu tiên thì ngôn ngữ thứ h
 4. **Tuần 4** — Hàm, rồi làm một **dự án nhỏ**: máy tính chia tiền, game đoán số.
 
 > [!NOTE]
-> 30 phút mỗi ngày tốt hơn 5 tiếng vào Chủ nhật. Não cần thời gian "ngấm" — đó là lý do trang Góc học tập có chuỗi Streak.
+> 30 phút mỗi ngày tốt hơn 5 tiếng vào Chủ nhật. Não cần thời gian "ngấm" — đó là lý do tài khoản của bạn có chuỗi Streak.
 
 ## Ba sai lầm người mới hay mắc
 

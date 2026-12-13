@@ -8,8 +8,9 @@ Hệ thống website học lập trình tương tác và bán khóa học cho th
 - **Trang Luyện code**:
   - Bước 1: Chọn ngôn ngữ trước khi học (`JavaScript`, `Python`, `HTML/CSS`, `C++`, `Java`).
   - Bước 2: IDE 3 khung chấm bài trực tiếp, gợi ý mở dần từng bước, Live Preview cho HTML/CSS, cộng XP đồng bộ tức thì.
-- **Góc học tập**: Theo dõi Streak, cấp độ XP, biểu đồ học 7 ngày, bản đồ nhiệt 12 tuần, khóa học đã sở hữu và huy hiệu.
-- **Lý thuyết** (`#/ly-thuyet`): 5 ngôn ngữ (JavaScript, Python, HTML/CSS, C++, Java), mỗi bài có code chạy thử / xem trước, mục lục, đánh dấu "đã hiểu" (+10 XP), chuyển sang cùng chủ đề ở ngôn ngữ khác và bảng **So sánh nhanh** cú pháp.
+- **Thanh điều hướng gọn**: Trang chủ · Góc học tập ▾ (Khóa học, Lý thuyết, Luyện code) · Blog.
+- **Trang tài khoản** (`#/tai-khoan`, kiểu hồ sơ GitHub): mở từ avatar khi đã đăng nhập, gồm các tab Tổng quan, Tiến độ, Khóa học, Huy hiệu (Streak, XP, bản đồ nhiệt, tiến độ lý thuyết/luyện code).
+- **Lý thuyết** (`#/ly-thuyet`): Python đầy đủ 15 bài cơ bản chia 4 chương, chạy code Python ngay trên trình duyệt (Pyodide); 5 ngôn ngữ (JavaScript, Python, HTML/CSS, C++, Java), mỗi bài có code chạy thử / xem trước, mục lục, đánh dấu "đã hiểu" (+10 XP), chuyển sang cùng chủ đề ở ngôn ngữ khác và bảng **So sánh nhanh** cú pháp.
 - **Blog** (`#/blog`): lọc theo thẻ, tìm kiếm, bài nổi bật, mục lục, chia sẻ, bài liên quan.
 - **Song ngữ Việt / Anh**: tự chọn theo ngôn ngữ trình duyệt, đổi bằng nút VI/EN trên thanh điều hướng.
 - **Tài khoản**: Gộp gọn vào nút **"Bắt đầu miễn phí"** (kèm chế độ vào nhanh Demo).

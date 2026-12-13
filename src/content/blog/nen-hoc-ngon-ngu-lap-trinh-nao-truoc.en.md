@@ -36,7 +36,7 @@ So once your first language is solid, the second takes half the time.
 4. **Week 4** — Functions, then a **small project**: a bill splitter or a number-guessing game.
 
 > [!NOTE]
-> 30 minutes a day beats 5 hours on Sunday. Your brain needs time to absorb — that's why My learning tracks your streak.
+> 30 minutes a day beats 5 hours on Sunday. Your brain needs time to absorb — that's why your account tracks your streak.
 
 ## Three common beginner mistakes
 

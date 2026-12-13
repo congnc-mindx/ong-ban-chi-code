@@ -64,8 +64,12 @@ export default function TheoryLessonPage({ trackId, lessonSlug, readLessonIds, o
         {lessons.map((l, i) => {
           const active = l.slug === lesson.slug;
           const read = readLessonIds.includes(l.id);
+          const newChapter = l.chapter && l.chapter !== lessons[i - 1]?.chapter;
           return (
             <li key={l.id}>
+              {newChapter && (
+                <p className={`px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 ${i > 0 ? 'mt-4' : ''}`}>{l.chapter}</p>
+              )}
               <a
                 href={hrefFor('theory', track.id, l.slug)}
                 aria-current={active ? 'page' : undefined}

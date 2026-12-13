@@ -96,6 +96,9 @@ export default function TheoryPage({ readLessonIds }) {
                         <span className="truncate">{l.title}</span>
                       </li>
                     ))}
+                    {lessons.length > 5 && (
+                      <li className="pl-5 text-[11px] font-semibold text-sky-400">{t('theory.moreLessons', { n: lessons.length - 5 })}</li>
+                    )}
                   </ol>
                 </div>
 

@@ -1,6 +1,7 @@
 ---
 title: for, while & range
 summary: Repeat work with for and while, and count with range().
+chapter: Chapter 2 · Control flow & functions
 concept: loops
 minutes: 7
 ---
@@ -9,7 +10,7 @@ minutes: 7
 
 `range(a, b)` makes numbers from `a` up to **but not including** `b`:
 
-```python
+```python run
 for i in range(1, 6):
     print("Round", i)
 ```
@@ -34,7 +35,7 @@ Round 5
 
 ## for over lists and strings
 
-```python
+```python run
 subjects = ["Maths", "Literature", "Computing"]
 for subject in subjects:
     print("Today we study", subject)
@@ -45,7 +46,7 @@ for letter in "CODE":
 
 ## while: repeat while a condition is true
 
-```python
+```python run
 money = 100000
 days = 0
 while money >= 30000:
@@ -56,7 +57,7 @@ print(f"Enough for {days} days, {money} left")
 
 ## break and continue
 
-```python
+```python run
 while True:
     password = input("Enter password: ")
     if password == "chicode":
@@ -70,7 +71,7 @@ while True:
 
 ## Example: sum 1 to 100
 
-```python
+```python run
 total = 0
 for i in range(1, 101):
     total += i

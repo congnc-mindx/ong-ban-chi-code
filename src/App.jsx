@@ -4,7 +4,7 @@ import Footer from './components/Footer';
 import HomePage from './components/HomePage';
 import CoursesPage from './components/CoursesPage';
 import PracticePage from './components/PracticePage';
-import DashboardPage from './components/DashboardPage';
+import AccountPage from './components/AccountPage';
 import AuthModal from './components/AuthModal';
 import CartDrawer from './components/CartDrawer';
 import CourseDetailModal from './components/CourseDetailModal';
@@ -24,7 +24,7 @@ const STORAGE_KEY = 'obcc_state_v1';
 export default function App() {
   const { t } = useI18n();
   const [route, setRoute] = useState(() => parseHash());
-  const activePage = route.page; // home | courses | theory | practice | blog | dashboard | legal
+  const activePage = route.page; // home | courses | theory | practice | blog | account | legal
   const legalId = activePage === 'legal' ? route.params[0] || 'gioi-thieu' : 'gioi-thieu';
   const selectedLanguageId =
     activePage === 'practice' && LANGUAGES.some((l) => l.id === route.params[0]) ? route.params[0] : null;
@@ -88,7 +88,7 @@ export default function App() {
   // Tiêu đề tab mặc định (các trang blog, lý thuyết, chính sách tự đặt tiêu đề riêng)
   useEffect(() => {
     if (['blog', 'theory', 'legal'].includes(activePage) && route.params.length) return;
-    const key = { home: 'meta.home', courses: 'nav.courses', theory: 'nav.theory', practice: 'nav.practice', blog: 'nav.blog', dashboard: 'nav.dashboard' }[activePage];
+    const key = { home: 'meta.home', courses: 'nav.courses', theory: 'nav.theory', practice: 'nav.practice', blog: 'nav.blog', account: 'nav.account' }[activePage];
     document.title = activePage === 'home' ? t('meta.home') : `${t(key)} · Ông Bạn Chí Code`;
   }, [activePage, route.params.length, t]);
 
@@ -109,6 +109,7 @@ export default function App() {
 
   const handleLogout = () => {
     setUser(null);
+    if (activePage === 'account') navigate('home');
     showToast(t('toast.logout'));
   };
 
@@ -127,7 +128,7 @@ export default function App() {
     setOwnedCourseIds((prev) => Array.from(new Set([...prev, ...cartIds])));
     setCartIds([]);
     setCartOpen(false);
-    navigate('dashboard');
+    if (user) navigate('account', 'khoa-hoc');
     showToast(t('toast.checkout'));
   };
 
@@ -155,7 +156,6 @@ export default function App() {
     <div className="flex min-h-screen flex-col bg-[#0B1120] text-slate-100">
       <Navbar
         activePage={activePage}
-        onNavigate={handleNavigate}
         user={user}
         onOpenAuth={() => setAuthOpen(true)}
         onLogout={handleLogout}
@@ -213,8 +213,9 @@ export default function App() {
 
         {activePage === 'legal' && <LegalPage docId={legalId} onOpenDoc={handleOpenLegal} />}
 
-        {activePage === 'dashboard' && (
-          <DashboardPage
+        {activePage === 'account' && (
+          <AccountPage
+            tab={route.params[0] || ''}
             user={user}
             xp={xp}
             streak={streak}
@@ -223,7 +224,7 @@ export default function App() {
             readLessonIds={readLessonIds}
             onOpenAuth={() => setAuthOpen(true)}
             onStartLanguage={handleStartLanguage}
-            onNavigate={handleNavigate}
+            onLogout={handleLogout}
           />
         )}
       </main>

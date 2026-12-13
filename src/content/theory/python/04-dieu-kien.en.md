@@ -1,13 +1,14 @@
 ---
 title: if / elif / else
 summary: Let your program make decisions — and why indentation matters so much in Python.
+chapter: Chapter 2 · Control flow & functions
 concept: conditions
 minutes: 6
 ---
 
 ## The basic structure
 
-```python
+```python run
 score = 7.5
 
 if score >= 8:
@@ -38,7 +39,7 @@ Three things to remember:
 | `>`, `<`, `>=`, `<=` | greater, less… |
 | `in` | is it inside a list/string |
 
-```python
+```python run
 favourites = ["Computing", "Maths"]
 if "Computing" in favourites:
     print("A true coder!")
@@ -48,7 +49,7 @@ if "Computing" in favourites:
 
 Python uses **words** instead of symbols, so it reads like English:
 
-```python
+```python run
 age = 15
 has_ticket = True
 
@@ -61,7 +62,7 @@ if not has_ticket:
 
 ## Small example: odd or even
 
-```python
+```python run
 n = int(input("Enter a number: "))
 if n % 2 == 0:
     print(f"{n} is even")

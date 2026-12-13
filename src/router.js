@@ -11,7 +11,8 @@
 //  #/luyen-code/python        IDE luyện Python
 //  #/blog                     Danh sách bài viết
 //  #/blog/ten-bai-viet        Một bài viết
-//  #/goc-hoc-tap              Góc học tập
+//  #/tai-khoan               Trang tài khoản (hồ sơ + tiến độ học tập)
+//  #/tai-khoan/khoa-hoc      Tab Khóa học của tôi (tien-do, huy-hieu tương tự)
 //  #/chinh-sach/bao-mat       Trang chính sách
 // =============================================================
 
@@ -21,10 +22,13 @@ const PAGE_TO_SLUG = {
   theory: 'ly-thuyet',
   practice: 'luyen-code',
   blog: 'blog',
-  dashboard: 'goc-hoc-tap',
+  account: 'tai-khoan',
   legal: 'chinh-sach',
 };
-const SLUG_TO_PAGE = Object.fromEntries(Object.entries(PAGE_TO_SLUG).map(([k, v]) => [v, k]));
+const SLUG_TO_PAGE = {
+  ...Object.fromEntries(Object.entries(PAGE_TO_SLUG).map(([k, v]) => [v, k])),
+  'goc-hoc-tap': 'account', // đường dẫn cũ vẫn chạy
+};
 
 export function parseHash(hash = window.location.hash) {
   const path = hash.replace(/^#\/?/, '').split('?')[0];

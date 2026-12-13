@@ -1,13 +1,14 @@
 ---
 title: Hàm với def
 summary: Tự tạo "lệnh riêng" bằng def, truyền tham số và trả kết quả với return.
+chapter: Chương 2 · Điều khiển luồng & hàm
 concept: functions
 minutes: 7
 ---
 
 ## Tạo hàm bằng def
 
-```python
+```python run
 def chao_hoi():
     print("Xin chào!")
     print("Chúc bạn học vui!")
@@ -20,7 +21,7 @@ Giống `if`, dòng `def` kết thúc bằng dấu `:` và thân hàm phải th�
 
 ## Tham số và giá trị mặc định
 
-```python
+```python run
 def chao(ten, loi_chuc="học vui"):
     print(f"Chào {ten}, chúc bạn {loi_chuc}!")
 
@@ -32,7 +33,7 @@ chao("Hạnh", "thi tốt")
 
 ## return: trả kết quả
 
-```python
+```python run
 def tinh_tien(gia, so_luong):
     return gia * so_luong
 
@@ -47,7 +48,7 @@ print(f"Tổng: {tong}đ")
 
 Python cho phép trả nhiều giá trị một lúc, rất tiện:
 
-```python
+```python run
 def thong_ke(danh_sach):
     return min(danh_sach), max(danh_sach), sum(danh_sach) / len(danh_sach)
 
@@ -57,7 +58,7 @@ print(f"Thấp nhất {thap}, cao nhất {cao}, trung bình {tb}")
 
 ## Ví dụ: máy tính chia tiền
 
-```python
+```python run
 def chia_tien(tong_tien, so_nguoi):
     moi_nguoi = tong_tien / so_nguoi
     return round(moi_nguoi)

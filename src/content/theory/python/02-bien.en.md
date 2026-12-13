@@ -1,6 +1,7 @@
 ---
 title: Variables, data types & input
 summary: Store data in variables, tell strings from numbers and ask the user for input.
+chapter: Chapter 1 · Getting started
 concept: variables
 minutes: 7
 ---
@@ -9,7 +10,7 @@ minutes: 7
 
 In Python you just pick a name and use `=`. No extra keyword needed:
 
-```python
+```python run
 name = "Minh"
 age = 13
 height = 1.55
@@ -33,7 +34,7 @@ print(name, age, height, is_studying)
 
 Check a type with `type()`:
 
-```python
+```python run
 print(type("Chí"))   # <class 'str'>
 print(type(9.5))     # <class 'float'>
 ```
@@ -42,7 +43,7 @@ print(type(9.5))     # <class 'float'>
 
 Add `f` before the quote and put variables inside `{}`:
 
-```python
+```python run
 name = "Hạnh"
 score = 9
 print(f"{name} scored {score} points!")
@@ -50,7 +51,7 @@ print(f"{name} scored {score} points!")
 
 ## Asking the user with input()
 
-```python
+```python run
 name = input("What's your name? ")
 print(f"Hi {name}!")
 ```
@@ -59,7 +60,7 @@ print(f"Hi {name}!")
 > `input()` **always returns a string**. Convert it before doing maths:
 > `age = int(input("How old are you? "))`
 
-```python
+```python run
 birth_year = int(input("What year were you born? "))
 print(f"In 2026 you are {2026 - birth_year}")
 ```

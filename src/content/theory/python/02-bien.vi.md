@@ -1,6 +1,7 @@
 ---
 title: Biến, kiểu dữ liệu & input
 summary: Lưu dữ liệu vào biến, phân biệt chuỗi/số và hỏi người dùng nhập vào.
+chapter: Chương 1 · Khởi động
 concept: variables
 minutes: 7
 ---
@@ -9,7 +10,7 @@ minutes: 7
 
 Trong Python, chỉ cần đặt tên và dùng dấu `=`. Không cần từ khóa gì thêm:
 
-```python
+```python run
 ten = "Minh"
 tuoi = 13
 chieu_cao = 1.55
@@ -33,7 +34,7 @@ print(ten, tuoi, chieu_cao, dang_hoc)
 
 Kiểm tra kiểu bằng `type()`:
 
-```python
+```python run
 print(type("Chí"))   # <class 'str'>
 print(type(9.5))     # <class 'float'>
 ```
@@ -42,7 +43,7 @@ print(type(9.5))     # <class 'float'>
 
 Thêm chữ `f` trước dấu nháy và đặt biến trong `{}`:
 
-```python
+```python run
 ten = "Hạnh"
 diem = 9
 print(f"Bạn {ten} được {diem} điểm!")
@@ -50,7 +51,7 @@ print(f"Bạn {ten} được {diem} điểm!")
 
 ## Hỏi người dùng với input()
 
-```python
+```python run
 ten = input("Bạn tên gì? ")
 print(f"Chào {ten}!")
 ```
@@ -59,7 +60,7 @@ print(f"Chào {ten}!")
 > `input()` **luôn trả về chuỗi**. Muốn tính toán phải đổi sang số:
 > `tuoi = int(input("Bạn bao nhiêu tuổi? "))`
 
-```python
+```python run
 nam_sinh = int(input("Bạn sinh năm nào? "))
 print(f"Năm 2026 bạn {2026 - nam_sinh} tuổi")
 ```

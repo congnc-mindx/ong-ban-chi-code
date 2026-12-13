@@ -1,6 +1,7 @@
 ---
 title: Làm quen Python & lệnh print
 summary: Vì sao Python hợp cho người mới, cách cài đặt và in dòng chữ đầu tiên.
+chapter: Chương 1 · Khởi động
 concept: intro
 minutes: 5
 ---
@@ -16,11 +17,11 @@ Python là ngôn ngữ lập trình đọc **gần giống tiếng Anh**, ít k�
 3. Mở Terminal / Command Prompt, gõ `python --version` để kiểm tra.
 
 > [!TIP]
-> Chưa muốn cài? Dùng thử Python online miễn phí trên trình duyệt như Google Colab hoặc các trang "Python online".
+> Chưa muốn cài? Mọi ví dụ Python trên trang này đều có nút **Chạy thử** — bấm là chạy ngay trên trình duyệt. Lần đầu sẽ mất vài giây để tải trình chạy Python.
 
 ## Dòng code đầu tiên
 
-```python title="hello.py"
+```python run title="hello.py"
 print("Xin chào, mình là Chí Code!")
 print(2 + 3)
 print("Năm nay là", 2026)
@@ -38,7 +39,7 @@ Năm nay là 2026
 
 Dòng bắt đầu bằng `#` là ghi chú, Python bỏ qua:
 
-```python
+```python run
 # Đây là ghi chú
 print("Dòng này chạy")  # ghi chú cuối dòng
 ```
@@ -47,7 +48,7 @@ print("Dòng này chạy")  # ghi chú cuối dòng
 
 Gõ sai là chuyện bình thường. Python sẽ báo lỗi kèm **số dòng**:
 
-```python
+```python run
 print("Thiếu dấu nháy)
 ```
 

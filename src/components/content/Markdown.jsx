@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Copy, Check, Play, Lightbulb, Info, AlertTriangle, Pencil, RotateCcw, Eye } from 'lucide-react';
+import { Copy, Check, Play, Lightbulb, Info, AlertTriangle, Pencil, RotateCcw, Eye, Loader2 } from 'lucide-react';
 import { parseInline } from '../../content/markdown';
 import { highlight, langKey, LANG_LABEL } from '../../content/highlight';
 import { useI18n } from '../../i18n';
+import { runPython } from '../../content/pyodide';
 
 const base = import.meta.env.BASE_URL;
 
@@ -67,8 +68,24 @@ export function CodeBlock({ code, lang, title, run, preview }) {
   const [src, setSrc] = useState(code);
   const [output, setOutput] = useState(null);
   const [showPreview, setShowPreview] = useState(!!preview);
+  const [running, setRunning] = useState(false);
   const key = langKey(lang);
-  const canRun = run && key === 'js';
+  const canRun = run && (key === 'js' || key === 'py');
+
+  const handleRun = async () => {
+    if (key === 'js') {
+      setOutput(runJs(src));
+      return;
+    }
+    setRunning(true);
+    try {
+      setOutput(await runPython(src));
+    } catch {
+      setOutput([{ kind: 'error', text: t('md.pyLoadError') }]);
+    } finally {
+      setRunning(false);
+    }
+  };
   const canPreview = preview && key === 'html';
 
   const copy = () => {
@@ -121,11 +138,12 @@ export function CodeBlock({ code, lang, title, run, preview }) {
           </button>
           {canRun && (
             <button
-              onClick={() => setOutput(runJs(src))}
-              className="inline-flex items-center gap-1 rounded-lg bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 transition hover:bg-emerald-400"
+              onClick={handleRun}
+              disabled={running}
+              className="inline-flex items-center gap-1 rounded-lg bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-70"
             >
-              <Play className="h-3 w-3 fill-current" />
-              {t('md.run')}
+              {running ? <Loader2 className="h-3 w-3 animate-spin" /> : <Play className="h-3 w-3 fill-current" />}
+              {running ? t('md.running') : t('md.run')}
             </button>
           )}
           {canPreview && (
@@ -178,6 +196,10 @@ export function CodeBlock({ code, lang, title, run, preview }) {
         </div>
       )}
 
+      {canRun && running && !output && (
+        <div className="border-t border-slate-800 bg-slate-950/50 px-4 py-3 text-xs text-slate-400">{t('md.pyLoading')}</div>
+      )}
+
       {canRun && output && (
         <div className="border-t border-slate-800 bg-slate-950/50 px-4 py-3 font-mono text-xs leading-6">
           <p className="mb-1 font-sans text-[11px] font-semibold uppercase tracking-wider text-slate-500">Console</p>
@@ -187,6 +209,7 @@ export function CodeBlock({ code, lang, title, run, preview }) {
             output.map((l, i) => (
               <p
                 key={i}
+                style={{ whiteSpace: 'pre-wrap' }}
                 className={
                   l.kind === 'error' ? 'text-rose-300' : l.kind === 'warn' ? 'text-amber-300' : 'text-emerald-300'
                 }

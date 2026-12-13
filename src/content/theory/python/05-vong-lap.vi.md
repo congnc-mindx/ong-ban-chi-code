@@ -1,6 +1,7 @@
 ---
 title: Vòng lặp for, while & range
 summary: Lặp lại công việc với for và while, đếm số bằng range().
+chapter: Chương 2 · Điều khiển luồng & hàm
 concept: loops
 minutes: 7
 ---
@@ -9,7 +10,7 @@ minutes: 7
 
 `range(a, b)` tạo dãy số từ `a` đến **trước** `b`:
 
-```python
+```python run
 for i in range(1, 6):
     print("Lần", i)
 ```
@@ -34,7 +35,7 @@ Lần 5
 
 ## for duyệt danh sách và chuỗi
 
-```python
+```python run
 mon_hoc = ["Toán", "Văn", "Tin học"]
 for mon in mon_hoc:
     print("Hôm nay học", mon)
@@ -45,7 +46,7 @@ for chu in "CODE":
 
 ## while: lặp khi điều kiện còn đúng
 
-```python
+```python run
 tien = 100000
 so_ngay = 0
 while tien >= 30000:
@@ -56,7 +57,7 @@ print(f"Đủ tiêu {so_ngay} ngày, dư {tien}đ")
 
 ## break và continue
 
-```python
+```python run
 while True:
     mat_khau = input("Nhập mật khẩu: ")
     if mat_khau == "chicode":
@@ -70,7 +71,7 @@ while True:
 
 ## Ví dụ: tính tổng 1 đến 100
 
-```python
+```python run
 tong = 0
 for i in range(1, 101):
     tong += i

@@ -1,0 +1,433 @@
+import React from 'react';
+import {
+  Flame,
+  Trophy,
+  BookOpen,
+  Code2,
+  Award,
+  Play,
+  ArrowRight,
+  Sparkles,
+  Mail,
+  CalendarDays,
+  LayoutGrid,
+  BarChart3,
+  GraduationCap,
+  LogOut,
+  Lock,
+} from 'lucide-react';
+import { WEEKLY_ACTIVITY, HEATMAP_DATA, INITIAL_BADGES } from '../data/dashboard';
+import { COURSES } from '../data/courses';
+import { LANGUAGES } from '../data/languages';
+import { useI18n } from '../i18n';
+import { locCourse, locBadge, locDay, locLanguage } from '../i18n/data';
+import { THEORY_TRACKS, getTrackLessons } from '../content/theory';
+import { hrefFor } from '../router';
+
+// =============================================================
+//  TRANG TÀI KHOẢN (kiểu hồ sơ GitHub)
+//  Cột trái: thông tin người học. Cột phải: các tab
+//    #/tai-khoan            Tổng quan
+//    #/tai-khoan/tien-do    Tiến độ học tập
+//    #/tai-khoan/khoa-hoc   Khóa học của tôi
+//    #/tai-khoan/huy-hieu   Huy hiệu
+//  Chưa đăng nhập: chỉ hiện thẻ mời đăng nhập, không có chế độ khách.
+// =============================================================
+
+const TABS = [
+  { id: '', key: 'acc.tabOverview', icon: LayoutGrid },
+  { id: 'tien-do', key: 'acc.tabProgress', icon: BarChart3 },
+  { id: 'khoa-hoc', key: 'acc.tabCourses', icon: BookOpen },
+  { id: 'huy-hieu', key: 'acc.tabBadges', icon: Award },
+];
+
+const heatColor = (val) =>
+  ['bg-slate-800/80', 'bg-sky-900/90', 'bg-sky-700', 'bg-sky-500', 'bg-emerald-400'][val] || 'bg-slate-800/80';
+
+function Card({ title, action, children, className = '' }) {
+  return (
+    <section className={`rounded-2xl border border-slate-800 bg-[#0F172A] p-5 sm:p-6 ${className}`}>
+      {(title || action) && (
+        <div className="mb-4 flex items-center justify-between gap-3">
+          {title && <h2 className="text-base font-bold text-white">{title}</h2>}
+          {action}
+        </div>
+      )}
+      {children}
+    </section>
+  );
+}
+
+function SignInPrompt({ onOpenAuth }) {
+  const { t } = useI18n();
+  return (
+    <div className="mx-auto max-w-md px-4 py-24 text-center">
+      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-500/15 text-sky-400">
+        <Lock className="h-6 w-6" />
+      </div>
+      <h1 className="mt-5 text-2xl font-extrabold text-white">{t('acc.signInTitle')}</h1>
+      <p className="mt-2 text-sm leading-relaxed text-slate-400">{t('acc.signInSub')}</p>
+      <button
+        onClick={onOpenAuth}
+        className="mt-6 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 px-6 py-3 text-sm font-bold text-white shadow-glow transition hover:brightness-110"
+      >
+        <Sparkles className="h-4 w-4" />
+        {t('cta.startFree')}
+      </button>
+    </div>
+  );
+}
+
+export default function AccountPage({
+  tab = '',
+  user,
+  xp,
+  streak,
+  solvedIds,
+  ownedCourseIds,
+  readLessonIds = [],
+  onOpenAuth,
+  onStartLanguage,
+  onLogout,
+}) {
+  const { t, lang } = useI18n();
+  if (!user) return <SignInPrompt onOpenAuth={onOpenAuth} />;
+
+  const activeTab = TABS.some((x) => x.id === tab) ? tab : '';
+  const level = Math.floor(xp / 250) + 1;
+  const xpIntoLevel = xp % 250;
+  const levelProgress = Math.round((xpIntoLevel / 250) * 100);
+  const handle = (user.email || '').split('@')[0] || user.name;
+
+  const ownedCourses = COURSES.filter((c) => c.price === 0 || ownedCourseIds.includes(c.id)).map((c) => locCourse(c, lang));
+  const ownedProCount = COURSES.filter((c) => c.price > 0 && ownedCourseIds.includes(c.id)).length;
+  const badges = INITIAL_BADGES.map((b) => ({ ...locBadge(b, lang), unlocked: b.unlockedBy(solvedIds.length, ownedProCount) }));
+  const unlockedCount = badges.filter((b) => b.unlocked).length;
+  const maxMinutes = Math.max(...WEEKLY_ACTIVITY.map((d) => d.minutes));
+
+  const counts = { '': null, 'tien-do': null, 'khoa-hoc': ownedCourses.length, 'huy-hieu': unlockedCount };
+
+  // ---------- Khối dùng lại ----------
+  const kpis = (
+    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {[
+        { label: t('dash.kpiStreak'), value: t('dash.days', { n: streak }), sub: t('dash.kpiStreakSub'), icon: Flame, color: 'text-amber-400 bg-amber-400/15' },
+        { label: t('dash.kpiXp'), value: `${xp} XP`, sub: t('dash.kpiXpSub', { level }), icon: Trophy, color: 'text-sky-400 bg-sky-400/15' },
+        { label: t('dash.kpiSolved'), value: t('dash.exercises', { n: solvedIds.length }), sub: t('dash.kpiSolvedSub', { n: readLessonIds.length }), icon: Code2, color: 'text-emerald-400 bg-emerald-400/15' },
+        { label: t('dash.kpiCourses'), value: t('dash.courses', { n: ownedCourses.length }), sub: t('dash.kpiCoursesSub', { n: ownedProCount }), icon: BookOpen, color: 'text-violet-400 bg-violet-400/15' },
+      ].map(({ label, value, sub, icon: Icon, color }) => (
+        <div key={label} className="rounded-2xl border border-slate-800 bg-[#0F172A] p-5">
+          <div className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${color}`}>
+            <Icon className="h-5 w-5" />
+          </div>
+          <p className="mt-3 text-xs font-medium text-slate-400">{label}</p>
+          <p className="mt-1 text-2xl font-extrabold text-white">{value}</p>
+          <p className="mt-1 text-[11px] text-slate-500">{sub}</p>
+        </div>
+      ))}
+    </div>
+  );
+
+  const heatmap = (
+    <Card
+      title={t('dash.heatTitle')}
+      action={
+        <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+          <span>{t('dash.less')}</span>
+          {[0, 1, 2, 3, 4].map((lvl) => (
+            <span key={lvl} className={`h-3 w-3 rounded-[3px] ${heatColor(lvl)}`} />
+          ))}
+          <span>{t('dash.more')}</span>
+        </div>
+      }
+    >
+      <p className="-mt-2 mb-4 text-xs text-slate-400">{t('dash.heatSub')}</p>
+      <div className="grid grid-flow-col grid-rows-7 justify-start gap-1.5 overflow-x-auto pb-2">
+        {HEATMAP_DATA.map((val, idx) => (
+          <div
+            key={idx}
+            title={t('dash.heatCell', { day: idx + 1, val })}
+            className={`h-4 w-4 rounded-[4px] transition hover:ring-2 hover:ring-sky-300 ${heatColor(val)}`}
+          />
+        ))}
+      </div>
+    </Card>
+  );
+
+  const weekly = (
+    <Card title={t('dash.weekTitle')} action={<span className="text-xs font-semibold text-sky-400">{t('dash.weekTotal')}</span>}>
+      <div className="flex h-44 items-end justify-between gap-3">
+        {WEEKLY_ACTIVITY.map((item) => (
+          <div key={item.day} className="flex flex-1 flex-col items-center gap-2">
+            <span className="text-[11px] font-semibold text-slate-400">
+              {item.minutes}
+              {t('dash.minShort')}
+            </span>
+            <div className="flex h-32 w-full items-end rounded-lg bg-slate-900 p-1">
+              <div
+                className="w-full rounded-md bg-gradient-to-t from-sky-600 to-cyan-400"
+                style={{ height: `${Math.round((item.minutes / maxMinutes) * 100)}%` }}
+              />
+            </div>
+            <span className="text-xs font-bold text-slate-300">{locDay(item.day, lang)}</span>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+
+  const practiceProgress = (
+    <Card title={t('dash.langProgress')} action={<a href={hrefFor('practice')} className="inline-flex items-center gap-1 text-xs font-bold text-sky-400 hover:text-sky-300">{t('nav.practice')} <ArrowRight className="h-3.5 w-3.5" /></a>}>
+      <div className="space-y-3">
+        {LANGUAGES.map((l) => locLanguage(l, lang)).map((l) => {
+          const done = l.exercises.filter((e) => solvedIds.includes(e.id)).length;
+          const pct = Math.round((done / l.exercises.length) * 100);
+          return (
+            <button key={l.id} onClick={() => onStartLanguage(l.id)} className="flex w-full items-center gap-3 text-left">
+              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border font-mono text-[11px] font-extrabold ${l.badgeColor}`}>{l.shortTag}</span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center justify-between text-xs">
+                  <span className="font-bold text-white">{l.name}</span>
+                  <span className="font-mono text-slate-400">{done}/{l.exercises.length}</span>
+                </span>
+                <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-slate-800">
+                  <span className="block h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400" style={{ width: `${pct}%` }} />
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </Card>
+  );
+
+  const theoryProgress = (
+    <Card title={t('dash.theoryTitle')} action={<a href={hrefFor('theory')} className="inline-flex items-center gap-1 text-xs font-bold text-sky-400 hover:text-sky-300">{t('dash.theoryOpen')} <ArrowRight className="h-3.5 w-3.5" /></a>}>
+      <div className="space-y-3">
+        {THEORY_TRACKS.map((track) => {
+          const lessons = getTrackLessons(track.id, lang);
+          const done = lessons.filter((l) => readLessonIds.includes(l.id)).length;
+          const pct = lessons.length ? Math.round((done / lessons.length) * 100) : 0;
+          const next = lessons.find((l) => !readLessonIds.includes(l.id));
+          return (
+            <a key={track.id} href={hrefFor('theory', track.id, next?.slug)} className="flex items-center gap-3">
+              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border font-mono text-[11px] font-extrabold ${track.badgeColor}`}>{track.shortTag}</span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center justify-between text-xs">
+                  <span className="font-bold text-white">{track.name}</span>
+                  <span className="font-mono text-slate-400">{done}/{lessons.length}</span>
+                </span>
+                <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-slate-800">
+                  <span className="block h-full rounded-full bg-gradient-to-r from-violet-400 to-sky-400" style={{ width: `${pct}%` }} />
+                </span>
+              </span>
+            </a>
+          );
+        })}
+      </div>
+    </Card>
+  );
+
+  const coursesList = (limit) => (
+    <div className="space-y-3">
+      {ownedCourses.slice(0, limit).map((course) => (
+        <div key={course.id} className="flex flex-col justify-between gap-4 rounded-xl border border-slate-800 bg-[#0B1120] p-4 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-4">
+            <span className={`hidden h-12 w-12 shrink-0 rounded-xl bg-gradient-to-br sm:block ${course.accent}`} />
+            <div>
+              <span className="text-[11px] font-bold text-sky-400">{course.category}</span>
+              <h3 className="mt-0.5 text-sm font-bold text-white">{course.title}</h3>
+              <p className="mt-1 text-xs text-slate-400">
+                {t('common.lessonsCount', { n: course.lessons })} • {course.duration}
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => onStartLanguage(course.languageId)}
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-sky-500/15 px-4 py-2 text-xs font-bold text-sky-300 ring-1 ring-sky-500/30 hover:bg-sky-500/25"
+          >
+            <Play className="h-3.5 w-3.5 fill-current" />
+            {t('dash.continue')}
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+
+  const badgeGrid = (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {badges.map((badge) => (
+        <div
+          key={badge.id}
+          className={`flex items-center gap-3 rounded-xl border p-4 ${
+            badge.unlocked ? 'border-emerald-500/30 bg-emerald-500/10' : 'border-slate-800 bg-[#0B1120] opacity-55'
+          }`}
+        >
+          <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${badge.unlocked ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-500'}`}>
+            <Award className="h-5 w-5" />
+          </div>
+          <div>
+            <p className="text-sm font-bold text-white">{badge.name}</p>
+            <p className="text-xs text-slate-400">{badge.desc}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[280px_minmax(0,1fr)]">
+        {/* ===== Cột trái: hồ sơ ===== */}
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <div className="flex items-center gap-4 lg:block">
+            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-blue-600 text-3xl font-extrabold text-white shadow-glow ring-4 ring-slate-800 lg:h-56 lg:w-56 lg:text-7xl">
+              {user.name.charAt(0).toUpperCase()}
+            </div>
+            <div className="lg:mt-5">
+              <h1 className="text-2xl font-extrabold leading-tight text-white">{user.name}</h1>
+              <p className="text-base text-slate-400">@{handle}</p>
+            </div>
+          </div>
+
+          <div className="mt-5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="rounded-lg bg-sky-500/20 px-2.5 py-0.5 font-bold text-sky-300">Level {level}</span>
+              <span className="font-semibold text-slate-400">{t('dash.toNextLevel', { cur: xpIntoLevel, next: level + 1 })}</span>
+            </div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-800">
+              <div className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400" style={{ width: `${levelProgress}%` }} />
+            </div>
+          </div>
+
+          <a
+            href={hrefFor('practice')}
+            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 py-2 text-sm font-bold text-white transition hover:border-sky-500/50"
+          >
+            <Code2 className="h-4 w-4 text-sky-400" />
+            {t('dash.keepPracticing')}
+          </a>
+
+          <ul className="mt-5 space-y-2 text-sm text-slate-400">
+            <li className="flex items-center gap-2">
+              <Flame className="h-4 w-4 text-amber-400" />
+              <span>
+                <strong className="text-white">{streak}</strong> {t('acc.streakLabel')}
+              </span>
+            </li>
+            <li className="flex items-center gap-2">
+              <GraduationCap className="h-4 w-4 text-violet-300" />
+              <span>
+                <strong className="text-white">{readLessonIds.length}</strong> {t('acc.lessonsLabel')}
+              </span>
+            </li>
+            {user.email && (
+              <li className="flex items-center gap-2">
+                <Mail className="h-4 w-4" />
+                <span className="truncate">{user.email}</span>
+              </li>
+            )}
+            <li className="flex items-center gap-2">
+              <CalendarDays className="h-4 w-4" />
+              {t('acc.memberSince')}
+            </li>
+          </ul>
+
+          <div className="mt-5 border-t border-slate-800 pt-5">
+            <p className="mb-3 text-xs font-bold text-white">{t('dash.badges')}</p>
+            <div className="flex flex-wrap gap-2">
+              {badges.map((b) => (
+                <span
+                  key={b.id}
+                  title={`${b.name} — ${b.desc}`}
+                  className={`flex h-10 w-10 items-center justify-center rounded-full ${b.unlocked ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40' : 'bg-slate-800 text-slate-600'}`}
+                >
+                  <Award className="h-5 w-5" />
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <button
+            onClick={onLogout}
+            className="mt-6 flex items-center gap-2 text-xs font-semibold text-slate-500 transition hover:text-rose-400"
+          >
+            <LogOut className="h-3.5 w-3.5" /> {t('nav.logout')}
+          </button>
+        </aside>
+
+        {/* ===== Cột phải: tab ===== */}
+        <div className="min-w-0">
+          <nav className="mb-6 flex gap-1 overflow-x-auto border-b border-slate-800" aria-label={t('nav.account')}>
+            {TABS.map(({ id, key, icon: Icon }) => {
+              const active = activeTab === id;
+              return (
+                <a
+                  key={id || 'overview'}
+                  href={hrefFor('account', id)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-sm font-semibold transition ${
+                    active ? 'border-sky-400 text-white' : 'border-transparent text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  {t(key)}
+                  {counts[id] != null && <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] text-slate-300">{counts[id]}</span>}
+                </a>
+              );
+            })}
+          </nav>
+
+          {activeTab === '' && (
+            <div className="space-y-6">
+              {kpis}
+              {heatmap}
+              <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+                {theoryProgress}
+                {practiceProgress}
+              </div>
+              <Card
+                title={t('dash.yourCourses')}
+                action={
+                  <a href={hrefFor('account', 'khoa-hoc')} className="inline-flex items-center gap-1 text-xs font-bold text-sky-400 hover:text-sky-300">
+                    {t('acc.seeAll')} <ArrowRight className="h-3.5 w-3.5" />
+                  </a>
+                }
+              >
+                {coursesList(2)}
+              </Card>
+            </div>
+          )}
+
+          {activeTab === 'tien-do' && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+                {theoryProgress}
+                {practiceProgress}
+              </div>
+              {weekly}
+              {heatmap}
+            </div>
+          )}
+
+          {activeTab === 'khoa-hoc' && (
+            <Card
+              title={t('dash.yourCourses')}
+              action={
+                <a href={hrefFor('courses')} className="inline-flex items-center gap-1 text-xs font-bold text-sky-400 hover:text-sky-300">
+                  {t('dash.exploreMore')} <ArrowRight className="h-3.5 w-3.5" />
+                </a>
+              }
+            >
+              {coursesList()}
+            </Card>
+          )}
+
+          {activeTab === 'huy-hieu' && (
+            <Card title={t('acc.badgesTitle', { n: unlockedCount, total: badges.length })}>{badgeGrid}</Card>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
