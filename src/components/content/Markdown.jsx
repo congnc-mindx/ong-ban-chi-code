@@ -43,7 +43,7 @@ function formatLogArg(a) {
   }
 }
 
-function runJs(src) {
+export function runJs(src) {
   const logs = [];
   const fakeConsole = {
     log: (...a) => logs.push({ kind: 'log', text: a.map(formatLogArg).join(' ') }),

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { GraduationCap, ArrowRight, BookOpen, Clock, CheckCircle2, Shuffle, Lightbulb, Code2, Repeat } from 'lucide-react';
-import { trackName, THEORY_TRACKS, getTrackLessons } from '../../content/theory';
+import { trackName, THEORY_GROUPS, tracksOfGroup, getTrackLessons } from '../../content/theory';
 import { COMPARE, COMPARE_LANGS } from '../../content/compare';
 import { useI18n } from '../../i18n';
 import { hrefFor } from '../../router';
@@ -70,8 +70,17 @@ export default function TheoryPage({ readLessonIds }) {
         <p className="text-xs font-bold uppercase tracking-wider text-sky-400">{t('theory.pickEyebrow')}</p>
         <h2 className="mt-1 text-2xl font-extrabold text-white sm:text-3xl">{t('theory.pickTitle')}</h2>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {THEORY_TRACKS.map((track) => {
+        {THEORY_GROUPS.map((group) => (
+        <div key={group.id} id={`nhom-${group.id}`} className="mt-10 scroll-mt-24">
+          <div className="flex flex-wrap items-end justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <h3 className="text-lg font-extrabold text-white sm:text-xl">{pick(group.label)}</h3>
+              <p className="mt-1 text-sm text-slate-400">{pick(group.desc)}</p>
+            </div>
+            <span className="text-xs font-bold text-slate-500">{t('theory.topicsCount', { n: tracksOfGroup(group.id).length })}</span>
+          </div>
+        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {tracksOfGroup(group.id).map((track) => {
             const lessons = getTrackLessons(track.id, lang);
             const done = lessons.filter((l) => readLessonIds.includes(l.id)).length;
             const pct = lessons.length ? Math.round((done / lessons.length) * 100) : 0;
@@ -132,6 +141,8 @@ export default function TheoryPage({ readLessonIds }) {
             );
           })}
         </div>
+        </div>
+        ))}
       </section>
 
       {/* COMPARE */}

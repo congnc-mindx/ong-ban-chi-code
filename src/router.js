@@ -16,6 +16,10 @@
 //  #/chinh-sach/bao-mat       Trang chính sách
 //  #/admin                    Trang quản trị (chỉ tài khoản quản trị)
 //  #/hoc/web-basic-01/bai-1   Học khóa video (kiểu Udemy)
+//  #/lo-trinh/lam-web         Lộ trình học
+//  #/san-choi/python          Sân chơi code
+//  #/bang-xep-hang            Bảng xếp hạng
+//  #/gioi-thieu               Giới thiệu & Liên hệ
 // =============================================================
 
 const PAGE_TO_SLUG = {
@@ -28,6 +32,10 @@ const PAGE_TO_SLUG = {
   legal: 'chinh-sach',
   admin: 'admin',
   learn: 'hoc',
+  roadmap: 'lo-trinh',
+  playground: 'san-choi',
+  leaderboard: 'bang-xep-hang',
+  about: 'gioi-thieu',
 };
 const SLUG_TO_PAGE = {
   ...Object.fromEntries(Object.entries(PAGE_TO_SLUG).map(([k, v]) => [v, k])),

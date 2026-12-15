@@ -265,10 +265,11 @@ export async function sendVerification() {
 }
 
 // ---------- Góp ý: feedback/{id} (ai cũng gửi được, chỉ quản trị đọc) ----------
-export async function submitFeedback({ kind, message, email, page, uid, username }) {
+export async function submitFeedback({ kind, message, email, page, uid, username, name = '' }) {
   const { db, fsMod } = await getFirebase();
   await fsMod.addDoc(fsMod.collection(db, 'feedback'), {
     kind,
+    name: String(name || '').slice(0, 60),
     message: String(message).slice(0, 2000),
     email: String(email || '').slice(0, 120),
     page: String(page || '').slice(0, 200),
@@ -277,4 +278,31 @@ export async function submitFeedback({ kind, message, email, page, uid, username
     status: 'new',
     createdAt: fsMod.serverTimestamp(),
   });
+}
+
+// ---------- Bảng xếp hạng: leaderboard/{uid} (công khai, chủ tài khoản tự ghi) ----------
+export async function syncLeaderboard(uid, entry) {
+  const { db, fsMod } = await getFirebase();
+  await fsMod.setDoc(fsMod.doc(db, 'leaderboard', uid), {
+    name: String(entry.name || '').slice(0, 60),
+    username: String(entry.username || '').slice(0, 30),
+    xp: Math.max(0, Math.round(entry.xp || 0)),
+    weekXp: Math.max(0, Math.round(entry.weekXp || 0)),
+    weekStart: entry.weekStart || '',
+    streak: Math.max(0, Math.round(entry.streak || 0)),
+    updatedAt: fsMod.serverTimestamp(),
+  });
+}
+
+export async function removeLeaderboard(uid) {
+  const { db, fsMod } = await getFirebase();
+  await fsMod.deleteDoc(fsMod.doc(db, 'leaderboard', uid));
+}
+
+export async function loadLeaderboard(field = 'xp', max = 100) {
+  const { db, fsMod } = await getFirebase();
+  const snap = await fsMod.getDocs(fsMod.query(fsMod.collection(db, 'leaderboard'), fsMod.orderBy(field, 'desc'), fsMod.limit(max)));
+  const out = [];
+  snap.forEach((d) => out.push({ uid: d.id, ...d.data() }));
+  return out;
 }

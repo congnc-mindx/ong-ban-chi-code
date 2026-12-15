@@ -1,6 +1,6 @@
 // =============================================================
 //  THANH TOÁN CHUYỂN KHOẢN BẰNG MÃ QR
-//  1. Đặt ảnh QR ngân hàng/ví của bạn vào: public/payment/qr.png
+//  1. Ảnh QR ngân hàng nằm ở: public/payment/qr.jpg
 //     (tên khác thì sửa qrImage bên dưới).
 //  2. Điền thông tin tài khoản để người mua chép lại khi cần.
 //  Người mua chuyển khoản với NỘI DUNG = mã đơn (vd OBCC7K2QX). Bạn kiểm tra
@@ -8,10 +8,10 @@
 // =============================================================
 
 export const PAYMENT = {
-  qrImage: 'payment/qr.png', // nằm trong thư mục public/
-  bankName: '', // vd 'MB Bank'
-  accountNumber: '', // vd '0123456789'
-  accountName: '', // vd 'NGUYEN CHI CONG'
+  qrImage: 'payment/qr.jpg', // nằm trong thư mục public/ (VietQR · NAPAS)
+  bankName: 'BIDV - PGD Thanh Xuân Bắc',
+  accountNumber: '2152901867',
+  accountName: 'NGUYEN CHI CONG',
   note: '', // ghi chú thêm (tùy chọn)
 };
 

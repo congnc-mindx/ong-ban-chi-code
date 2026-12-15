@@ -27,6 +27,10 @@ import FeedbackModal from './components/FeedbackModal';
 // Trang quản trị tải riêng (người xem thường không phải tải phần này)
 const AdminPage = lazy(() => import('./admin/AdminPage'));
 const CourseLearnPage = lazy(() => import('./components/learn/CourseLearnPage'));
+const RoadmapPage = lazy(() => import('./components/pages/RoadmapPage'));
+const PlaygroundPage = lazy(() => import('./components/pages/PlaygroundPage'));
+const LeaderboardPage = lazy(() => import('./components/pages/LeaderboardPage'));
+const AboutPage = lazy(() => import('./components/pages/AboutPage'));
 
 
 export default function App() {
@@ -67,7 +71,7 @@ export default function App() {
   // Tiêu đề tab mặc định (các trang blog, lý thuyết, chính sách tự đặt tiêu đề riêng)
   useEffect(() => {
     if (['blog', 'theory', 'legal'].includes(activePage) && route.params.length) return;
-    const key = { home: 'meta.home', courses: 'nav.courses', theory: 'nav.theory', practice: 'nav.practice', blog: 'nav.blog', account: 'nav.account', admin: 'nav.admin' }[activePage];
+    const key = { home: 'meta.home', courses: 'nav.courses', theory: 'nav.theory', practice: 'nav.practice', blog: 'nav.blog', account: 'nav.account', admin: 'nav.admin', roadmap: 'nav.roadmap', playground: 'nav.playground', leaderboard: 'nav.leaderboard', about: 'nav.about' }[activePage];
     document.title = activePage === 'home' ? t('meta.home') : `${t(key)} · Ông Bạn Chí Code`;
   }, [activePage, route.params.length, t]);
 
@@ -164,7 +168,7 @@ export default function App() {
             courseId={route.params[0]}
             lectureId={route.params[1]}
             user={user}
-            profileName={learner.progress?.displayName || learner.progress?.username || user?.name || 'Học viên'}
+            profileName={user?.name || user?.username || 'Học viên'}
             ownedCourseIds={ownedCourseIds}
             isAdmin={isAdmin}
             inCart={cartIds.includes(route.params[0])}
@@ -208,7 +212,7 @@ export default function App() {
     );
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas pb-[calc(4rem+env(safe-area-inset-bottom))] text-slate-100 md:pb-0">
+    <div className="flex min-h-screen flex-col bg-canvas pb-[calc(4rem+env(safe-area-inset-bottom))] text-slate-100 lg:pb-0">
       <Navbar
         activePage={activePage}
         user={user}
@@ -273,6 +277,12 @@ export default function App() {
           (route.params[0] ? <BlogPostPage slug={route.params[0]} /> : <BlogPage />)}
 
         {activePage === 'legal' && <LegalPage docId={legalId} onOpenDoc={handleOpenLegal} />}
+        {activePage === 'roadmap' && <RoadmapPage params={route.params} progress={learner.progress} ownedCourseIds={ownedCourseIds} />}
+        {activePage === 'playground' && <PlaygroundPage params={route.params} />}
+        {activePage === 'leaderboard' && (
+          <LeaderboardPage user={user} progress={learner.progress} streak={learner.streak} onOpenAuth={openLogin} onSetHideRank={learner.setHideRank} />
+        )}
+        {activePage === 'about' && <AboutPage user={user} />}
 
         {activePage === 'account' && (
           <AccountPage
@@ -336,7 +346,7 @@ export default function App() {
 
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-4 right-4 z-[60] rounded-2xl text-center md:bottom-5 md:left-auto md:right-5 md:text-left border border-sky-500/40 bg-surface px-5 py-3 text-xs font-bold text-sky-200 shadow-2xl shadow-sky-950/80">
+        <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-4 right-4 z-[60] rounded-2xl text-center lg:bottom-5 lg:left-auto lg:right-5 lg:text-left border border-sky-500/40 bg-surface px-5 py-3 text-xs font-bold text-sky-200 shadow-2xl shadow-sky-950/80">
           {toast}
         </div>
       )}

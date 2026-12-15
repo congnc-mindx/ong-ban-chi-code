@@ -15,20 +15,15 @@ import {
   Award,
   BarChart3,
   Settings2,
+  ExternalLink,
 } from 'lucide-react';
+import { NAV_ICONS, NAV_TONES, navItemHref, isNavActive } from '../data/nav';
+import { useNav } from './useNav';
 import LanguageSwitcher from './LanguageSwitcher';
 import ThemeToggle from './ThemeToggle';
 import { MailHeartIcon } from './FeedbackModal';
 import { useI18n } from '../i18n';
 import { hrefFor } from '../router';
-
-// Menu "Góc học tập": gom 3 trang học vào một dropdown cho thanh điều hướng gọn
-const LEARN_ITEMS = [
-  { id: 'courses', key: 'nav.courses', descKey: 'nav.coursesDesc', icon: BookOpen, tone: 'bg-sky-500/15 text-sky-400' },
-  { id: 'theory', key: 'nav.theory', descKey: 'nav.theoryDesc', icon: GraduationCap, tone: 'bg-violet-500/15 text-violet-300' },
-  { id: 'practice', key: 'nav.practice', descKey: 'nav.practiceDesc', icon: Code2, tone: 'bg-emerald-500/15 text-emerald-300' },
-];
-const LEARN_IDS = LEARN_ITEMS.map((i) => i.id);
 
 // Đóng menu khi bấm ra ngoài hoặc nhấn Esc
 function useDismiss(open, setOpen) {
@@ -61,14 +56,14 @@ function TopLink({ href, active, children }) {
   );
 }
 
-function LearnMenu({ activePage }) {
-  const { t } = useI18n();
+// Nhóm menu thả xuống (Góc học tập, Cộng đồng…) — dữ liệu từ src/data/nav.js hoặc #/admin → Menu
+function NavGroup({ item, activePage }) {
+  const { pick } = useI18n();
   const [open, setOpen] = useState(false);
   const ref = useDismiss(open, setOpen);
-  const active = LEARN_IDS.includes(activePage);
-
+  const active = isNavActive(item, activePage);
+  const children = (item.children || []).filter((c) => !c.hidden);
   useEffect(() => setOpen(false), [activePage]);
-
   return (
     <div ref={ref} className="relative" onMouseLeave={() => setOpen(false)}>
       <button
@@ -80,32 +75,39 @@ function LearnMenu({ activePage }) {
           active ? 'bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/30' : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'
         }`}
       >
-        {t('nav.learn')}
+        {pick(item.label)}
         <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
-
       {open && (
         // pt-2 làm "cầu nối" để rê chuột từ nút xuống menu không bị đóng
-        <div className="absolute left-1/2 top-full z-50 w-[22rem] -translate-x-1/2 pt-2">
-          <div className="overflow-hidden rounded-2xl border border-slate-800 bg-surface p-2 shadow-2xl shadow-sky-950/60">
-            {LEARN_ITEMS.map(({ id, key, descKey, icon: Icon, tone }) => (
-              <a
-                key={id}
-                href={hrefFor(id)}
-                onClick={() => setOpen(false)}
-                className={`flex items-start gap-3 rounded-xl p-3 transition ${
-                  activePage === id ? 'bg-sky-500/10' : 'hover:bg-slate-800/60'
-                }`}
-              >
-                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tone}`}>
-                  <Icon className="h-5 w-5" />
-                </span>
-                <span>
-                  <span className={`block text-sm font-bold ${activePage === id ? 'text-sky-300' : 'text-white'}`}>{t(key)}</span>
-                  <span className="mt-0.5 block text-xs leading-relaxed text-slate-400">{t(descKey)}</span>
-                </span>
-              </a>
-            ))}
+        <div className="absolute left-1/2 top-full z-50 w-[23rem] -translate-x-1/2 pt-2">
+          <div className="animate-[pop_.15s_ease-out] overflow-hidden rounded-2xl border border-slate-800 bg-surface p-2 shadow-2xl shadow-sky-950/60">
+            {children.map((c) => {
+              const Icon = NAV_ICONS[c.icon] || NAV_ICONS.link;
+              const here = c.page && c.page === activePage;
+              const external = !!c.href && /^https?:/.test(c.href);
+              return (
+                <a
+                  key={c.id}
+                  href={navItemHref(c, hrefFor)}
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noreferrer' : undefined}
+                  onClick={() => setOpen(false)}
+                  className={`flex items-start gap-3 rounded-xl p-3 transition ${here ? 'bg-sky-500/10' : 'hover:bg-slate-800/60'}`}
+                >
+                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${NAV_TONES[c.tone] || NAV_TONES.sky}`}>
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className={`flex items-center gap-1.5 text-sm font-bold ${here ? 'text-sky-300' : 'text-white'}`}>
+                      {pick(c.label)}
+                      {external && <ExternalLink className="h-3 w-3 text-slate-500" />}
+                    </span>
+                    {c.desc && <span className="mt-0.5 block text-xs leading-relaxed text-slate-400">{pick(c.desc)}</span>}
+                  </span>
+                </a>
+              );
+            })}
           </div>
         </div>
       )}
@@ -211,7 +213,8 @@ function AccountMenu({ user, xp, streak, syncState, onLogout, isAdmin }) {
 }
 
 export default function Navbar({ activePage, user, authReady = true, syncState, onOpenAuth, onLogout, cartCount, onOpenCart, xp, streak, isAdmin = false, onOpenFeedback }) {
-  const { t } = useI18n();
+  const { t, pick } = useI18n();
+  const nav = useNav();
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-canvas/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
@@ -229,15 +232,17 @@ export default function Navbar({ activePage, user, authReady = true, syncState, 
           </div>
         </a>
 
-        {/* Desktop Nav: Trang chủ · Góc học tập ▾ · Blog */}
-        <nav className="hidden items-center gap-1 md:flex" aria-label={t('nav.aria')}>
-          <TopLink href={hrefFor('home')} active={activePage === 'home'}>
-            {t('nav.home')}
-          </TopLink>
-          <LearnMenu activePage={activePage} />
-          <TopLink href={hrefFor('blog')} active={activePage === 'blog'}>
-            {t('nav.blog')}
-          </TopLink>
+        {/* Desktop Nav (sửa trong #/admin → Menu) */}
+        <nav className="hidden items-center gap-1 lg:flex" aria-label={t('nav.aria')}>
+          {nav.map((item) =>
+            item.children ? (
+              <NavGroup key={item.id} item={item} activePage={activePage} />
+            ) : (
+              <TopLink key={item.id} href={navItemHref(item, hrefFor)} active={isNavActive(item, activePage)}>
+                {pick(item.label)}
+              </TopLink>
+            )
+          )}
         </nav>
 
         {/* Right Actions */}

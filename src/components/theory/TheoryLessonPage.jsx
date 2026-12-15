@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, Circle, Clock, Info, Menu, X, Play, GraduationCap } from 'lucide-react';
-import { trackName, THEORY_TRACKS, getTrack, getLesson, findSameConcept } from '../../content/theory';
+import { trackName, THEORY_TRACKS, THEORY_GROUPS, tracksOfGroup, getTrack, getLesson, findSameConcept } from '../../content/theory';
 import { useI18n } from '../../i18n';
 import { hrefFor, navigate } from '../../router';
 import Markdown from '../content/Markdown';
 import { Toc, ReadingProgress } from '../content/Toc';
 
 export default function TheoryLessonPage({ trackId, lessonSlug, readLessonIds, onToggleRead, onStartLanguage }) {
-  const { t, lang } = useI18n();
+  const { t, lang, pick } = useI18n();
   const track = getTrack(trackId);
   const { lesson, lessons } = track ? getLesson(trackId, lessonSlug, lang) : { lesson: null, lessons: [] };
   const [menuOpen, setMenuOpen] = useState(false);
@@ -103,8 +103,10 @@ export default function TheoryLessonPage({ trackId, lessonSlug, readLessonIds, o
             {t('nav.theory')}
           </a>
           <span className="h-5 w-px shrink-0 bg-slate-800" />
-          <span className="shrink-0 text-[11px] font-semibold text-slate-500">{t('theory.switchLang')}</span>
-          {THEORY_TRACKS.map((tr) => (
+          <span className="shrink-0 text-[11px] font-semibold text-slate-500">
+            {track.group === 'languages' ? t('theory.switchLang') : `${pick(THEORY_GROUPS.find((g) => g.id === track.group)?.label || '')}:`}
+          </span>
+          {tracksOfGroup(track.group).map((tr) => (
             <button
               key={tr.id}
               onClick={() => tr.id !== track.id && switchTrack(tr.id)}

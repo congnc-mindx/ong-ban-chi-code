@@ -12,6 +12,8 @@ import {
   changeUsername,
   requestEmailChange,
   syncUsernameEmail,
+  syncLeaderboard,
+  removeLeaderboard,
 } from '../firebase';
 
 // =============================================================
@@ -30,6 +32,8 @@ export const EMPTY_PROGRESS = {
   streak: 0,
   lastActive: '',
   activity: {}, // { 'YYYY-MM-DD': số hoạt động trong ngày }
+  xpDays: {}, // { 'YYYY-MM-DD': XP kiếm được trong ngày } — cho bảng xếp hạng tuần
+  hideRank: false, // ẩn khỏi bảng xếp hạng
   solvedIds: [],
   readLessonIds: [],
   ownedCourseIds: [],
@@ -45,6 +49,18 @@ function addDays(key, n) {
 }
 
 // Streak hiển thị: chỉ còn giữ nếu hôm nay hoặc hôm qua có học
+// Tuần bắt đầu từ thứ Hai. XP tuần = tổng XP các ngày từ thứ Hai đến hôm nay.
+export function weekStart(d = new Date()) {
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+  return dayKey(x);
+}
+export function weekStats(p) {
+  const start = weekStart();
+  const weekXp = Object.entries(p.xpDays || {}).reduce((s, [k, v]) => (k >= start ? s + v : s), 0);
+  return { weekXp, weekStart: start };
+}
+
 export function liveStreak(p) {
   const today = dayKey();
   return p.lastActive === today || p.lastActive === addDays(today, -1) ? p.streak : 0;
@@ -56,6 +72,8 @@ function sanitize(p = {}) {
     streak: Number.isFinite(p.streak) ? p.streak : 0,
     lastActive: typeof p.lastActive === 'string' ? p.lastActive : '',
     activity: p.activity && typeof p.activity === 'object' ? p.activity : {},
+    xpDays: p.xpDays && typeof p.xpDays === 'object' ? p.xpDays : {},
+    hideRank: !!p.hideRank,
     solvedIds: Array.isArray(p.solvedIds) ? p.solvedIds : [],
     readLessonIds: Array.isArray(p.readLessonIds) ? p.readLessonIds : [],
     ownedCourseIds: Array.isArray(p.ownedCourseIds) ? p.ownedCourseIds : [],
@@ -67,12 +85,16 @@ function mergeProgress(cloud, local) {
   const union = (a, b) => Array.from(new Set([...(a || []), ...(b || [])]));
   const activity = { ...cloud.activity };
   for (const [k, v] of Object.entries(local.activity || {})) activity[k] = (activity[k] || 0) + v;
+  const xpDays = { ...(cloud.xpDays || {}) };
+  for (const [k, v] of Object.entries(local.xpDays || {})) xpDays[k] = (xpDays[k] || 0) + v;
   const newer = (local.lastActive || '') > (cloud.lastActive || '') ? local : cloud;
   return {
     xp: cloud.xp + local.xp,
     streak: Math.max(newer.streak, 0),
     lastActive: newer.lastActive,
     activity,
+    xpDays,
+    hideRank: !!cloud.hideRank,
     solvedIds: union(cloud.solvedIds, local.solvedIds),
     readLessonIds: union(cloud.readLessonIds, local.readLessonIds),
     ownedCourseIds: union(cloud.ownedCourseIds, local.ownedCourseIds),
@@ -186,7 +208,12 @@ export function useLearner() {
     setSyncState('saving');
     saveTimer.current = setTimeout(() => {
       saveProgress(user.uid, { ...progress, email: user.email })
-        .then(() => setSyncState('saved'))
+        .then(() => {
+          setSyncState('saved');
+          // Bảng xếp hạng công khai: chỉ tên hiển thị, username, XP, streak
+          const entry = { name: user.name || user.username || 'Học viên', username: user.username || '', xp: progress.xp, streak: liveStreak(progress), ...weekStats(progress) };
+          return progress.hideRank ? removeLeaderboard(user.uid) : syncLeaderboard(user.uid, entry);
+        })
         .catch(() => setSyncState('error'));
     }, 800);
   }, [progress, user, authReady, orders]);
@@ -201,10 +228,13 @@ export function useLearner() {
         lastActive = today;
       }
       const activity = { ...prev.activity, [today]: (prev.activity[today] || 0) + 1 };
+      const xpDays = { ...prev.xpDays, [today]: (prev.xpDays[today] || 0) + xpGain };
+      const xpCut = addDays(today, -60);
+      for (const k of Object.keys(xpDays)) if (k < xpCut) delete xpDays[k];
       // Chỉ giữ 1 năm gần nhất cho gọn
       const cutoff = addDays(today, -370);
       for (const k of Object.keys(activity)) if (k < cutoff) delete activity[k];
-      return patch({ ...prev, xp: prev.xp + xpGain, streak, lastActive, activity });
+      return patch({ ...prev, xp: prev.xp + xpGain, streak, lastActive, activity, xpDays });
     });
   }, []);
 
@@ -271,6 +301,8 @@ export function useLearner() {
     setProgress((p) => p);
   }, []);
 
+  const setHideRank = useCallback((hide) => setProgress((p) => ({ ...p, hideRank: !!hide })), []);
+
   const logout = useCallback(async () => {
     if (isFirebaseConfigured) await logoutFirebase();
     else {
@@ -293,6 +325,7 @@ export function useLearner() {
     saveProfile,
     localLogin,
     logout,
+    setHideRank,
     lockedNotice,
     isCloud: isFirebaseConfigured,
   };

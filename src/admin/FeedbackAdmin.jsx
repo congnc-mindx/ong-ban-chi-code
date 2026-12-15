@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { RefreshCw, Lightbulb, Bug, Heart, Check, Trash2, Mail, RotateCcw } from 'lucide-react';
+import { RefreshCw, Lightbulb, Bug, Heart, Check, Trash2, Mail, RotateCcw, Send } from 'lucide-react';
 import { loadFeedback, setFeedbackStatus, deleteFeedback } from '../cms/api';
 import { Btn, Card, IconBtn } from './ui';
 
@@ -7,6 +7,7 @@ const KIND = {
   idea: { label: 'Ý tưởng', icon: Lightbulb, cls: 'text-amber-400 bg-amber-500/15' },
   bug: { label: 'Báo lỗi', icon: Bug, cls: 'text-rose-400 bg-rose-500/15' },
   love: { label: 'Lời khen', icon: Heart, cls: 'text-pink-400 bg-pink-500/15' },
+  contact: { label: 'Liên hệ', icon: Send, cls: 'text-sky-300 bg-sky-500/15' },
 };
 
 export default function FeedbackAdmin({ onCount }) {
@@ -49,7 +50,7 @@ export default function FeedbackAdmin({ onCount }) {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex rounded-xl border border-slate-800 bg-canvas p-1 text-xs font-bold">
-              {[['new', 'Chưa đọc'], ['idea', 'Ý tưởng'], ['bug', 'Báo lỗi'], ['love', 'Lời khen'], ['all', 'Tất cả']].map(([id, label]) => (
+              {[['new', 'Chưa đọc'], ['contact', 'Liên hệ'], ['idea', 'Ý tưởng'], ['bug', 'Báo lỗi'], ['love', 'Lời khen'], ['all', 'Tất cả']].map(([id, label]) => (
                 <button key={id} onClick={() => setFilter(id)} className={`rounded-lg px-3 py-1.5 ${filter === id ? 'bg-slate-700 text-white' : 'text-slate-400'}`}>
                   {label}
                 </button>
@@ -81,7 +82,7 @@ export default function FeedbackAdmin({ onCount }) {
                   <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-200">{f.message}</p>
                   <footer className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3">
                     <span className="min-w-0 truncate text-[11px] text-slate-500">
-                      {f.username ? `@${f.username}` : 'Khách'} {f.page && `· trang ${f.page}`}
+                      {f.name ? `${f.name} · ` : ''}{f.username ? `@${f.username}` : 'Khách'}{f.email ? ` · ${f.email}` : ''} {f.page && `· trang ${f.page}`}
                     </span>
                     <span className="flex items-center gap-1">
                       {f.email && (

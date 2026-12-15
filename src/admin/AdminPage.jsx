@@ -18,6 +18,7 @@ import PaymentAdmin from './PaymentAdmin';
 import OrdersAdmin from './OrdersAdmin';
 import MembersAdmin from './MembersAdmin';
 import FeedbackAdmin from './FeedbackAdmin';
+import MenuAdmin from './MenuAdmin';
 import ThemeToggle from '../components/ThemeToggle';
 
 // =============================================================
@@ -29,6 +30,7 @@ import ThemeToggle from '../components/ThemeToggle';
 const TABS = [
   { id: '', label: 'Tổng quan', icon: LayoutDashboard },
   { id: 'trang-chu', label: 'Trang chủ', icon: Home, el: HomeBuilder },
+  { id: 'menu', label: 'Menu', icon: Menu, el: MenuAdmin },
   { id: 'khoa-hoc', label: 'Khóa học', icon: BookOpen, el: CoursesAdmin },
   { id: 'blog', label: 'Blog', icon: Newspaper, el: PostsAdmin },
   { id: 'ly-thuyet', label: 'Lý thuyết', icon: GraduationCap, el: LessonsAdmin },

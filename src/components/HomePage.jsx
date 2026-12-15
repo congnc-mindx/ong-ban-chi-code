@@ -20,7 +20,7 @@ import { LANGUAGES } from '../data/languages';
 import { useI18n } from '../i18n';
 import { locCourse, locLanguage } from '../i18n/data';
 import { hrefFor } from '../router';
-import { trackName, THEORY_TRACKS, getTrackLessons } from '../content/theory';
+import { trackName, THEORY_TRACKS, THEORY_GROUPS, tracksOfGroup, getTrackLessons } from '../content/theory';
 import { getAllPosts } from '../content/blog';
 import { coverClass } from './blog/covers';
 import Testimonials from './Testimonials';
@@ -186,8 +186,14 @@ export default function HomePage({
           <p className="mt-2 max-w-2xl text-sm text-slate-400">{t('home.theorySub')}</p>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-          {THEORY_TRACKS.map((track) => {
+        {THEORY_GROUPS.map((group) => (
+        <div key={group.id} className="mt-8">
+          <h3 className="mb-3 flex items-center gap-3 text-sm font-extrabold uppercase tracking-wider text-slate-400">
+            {pick(group.label)}
+            <span className="h-px flex-1 bg-slate-800" />
+          </h3>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+          {tracksOfGroup(group.id).map((track) => {
             const lessons = getTrackLessons(track.id, lang);
             const practice = LANGUAGES.find((l) => l.id === track.practiceId);
             return (
@@ -217,6 +223,8 @@ export default function HomePage({
             );
           })}
         </div>
+        </div>
+        ))}
       </section>
 
       </>

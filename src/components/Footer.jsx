@@ -82,15 +82,17 @@ export default function Footer({ onOpenLegal, onOpenDesignSystem }) {
           <h3 className="mb-4 text-[11px] font-bold uppercase tracking-wider text-slate-200">{t('footer.explore')}</h3>
           <ul className="space-y-2.5">
             {[
-              ['home', 'nav.home'],
+              ['roadmap', 'nav.roadmap'],
               ['courses', 'nav.courses'],
               ['theory', 'nav.theory'],
               ['practice', 'nav.practice'],
+              ['playground', 'nav.playground'],
+              ['leaderboard', 'nav.leaderboard'],
               ['blog', 'nav.blog'],
+              ['about', 'nav.about'],
             ].map(([page, key]) => (
               <li key={page}><a href={hrefFor(page)} className={link}>{t(key)}</a></li>
             ))}
-            <li><button onClick={() => onOpenLegal('gioi-thieu')} className={link}>{t('footer.about')}</button></li>
           </ul>
         </div>
 

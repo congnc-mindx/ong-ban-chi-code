@@ -18,9 +18,29 @@ import { parseFrontmatter, parseBlocks, readingMinutes, headingsOf } from './mar
 //  thư mục cùng id trong src/content/theory/.
 // =============================================================
 
+// Nhóm chủ đề: ngôn ngữ lập trình tách riêng với công cụ và kiến thức nền tảng
+export const THEORY_GROUPS = [
+  {
+    id: 'languages',
+    label: { vi: 'Ngôn ngữ lập trình', en: 'Programming languages' },
+    desc: { vi: 'Cú pháp, ví dụ chạy được ngay — đổi qua lại giữa các ngôn ngữ cùng một khái niệm.', en: 'Syntax with runnable examples — switch languages on the same concept.' },
+  },
+  {
+    id: 'tools',
+    label: { vi: 'Kéo thả, làm game & phần mềm', en: 'Visual tools, games & apps' },
+    desc: { vi: 'Scratch, GameMaker, Qt Designer — làm ra sản phẩm có hình ảnh, cửa sổ thật.', en: 'Scratch, GameMaker, Qt Designer — build visual games and desktop apps.' },
+  },
+  {
+    id: 'foundations',
+    label: { vi: 'Kiến thức nền tảng', en: 'Computer science fundamentals' },
+    desc: { vi: 'Tư duy dùng được với mọi ngôn ngữ: hướng đối tượng, thuật toán, cấu trúc dữ liệu.', en: 'Ideas that work in any language: OOP, algorithms, data structures.' },
+  },
+];
+
 export const THEORY_TRACKS = [
   {
     id: 'javascript',
+    group: 'languages',
     name: 'JavaScript',
     shortTag: 'JS',
     badgeColor: 'bg-amber-400/15 text-amber-300 border-amber-400/30',
@@ -34,6 +54,7 @@ export const THEORY_TRACKS = [
   },
   {
     id: 'python',
+    group: 'languages',
     name: 'Python',
     shortTag: 'PY',
     badgeColor: 'bg-emerald-400/15 text-emerald-300 border-emerald-400/30',
@@ -47,6 +68,7 @@ export const THEORY_TRACKS = [
   },
   {
     id: 'htmlcss',
+    group: 'languages',
     name: 'HTML & CSS',
     shortTag: 'UI',
     badgeColor: 'bg-sky-400/15 text-sky-300 border-sky-400/30',
@@ -60,6 +82,7 @@ export const THEORY_TRACKS = [
   },
   {
     id: 'cpp',
+    group: 'languages',
     name: 'C++',
     shortTag: 'C++',
     badgeColor: 'bg-violet-400/15 text-violet-300 border-violet-400/30',
@@ -73,6 +96,7 @@ export const THEORY_TRACKS = [
   },
   {
     id: 'scratch',
+    group: 'tools',
     name: 'Scratch',
     shortTag: 'SC',
     badgeColor: 'bg-orange-400/15 text-orange-300 border-orange-400/30',
@@ -86,6 +110,7 @@ export const THEORY_TRACKS = [
   },
   {
     id: 'gamemaker',
+    group: 'tools',
     name: 'GameMaker',
     shortTag: 'GM',
     badgeColor: 'bg-rose-400/15 text-rose-300 border-rose-400/30',
@@ -98,7 +123,22 @@ export const THEORY_TRACKS = [
     },
   },
   {
+    id: 'qtdesigner',
+    group: 'tools',
+    name: 'Qt Designer',
+    shortTag: 'QT',
+    badgeColor: 'bg-lime-400/15 text-lime-300 border-lime-400/30',
+    glowColor: 'hover:border-lime-400/50',
+    accent: 'from-lime-400 to-emerald-500',
+    practiceId: null,
+    desc: {
+      vi: 'Kéo thả giao diện, làm phần mềm Python có cửa sổ.',
+      en: 'Drag-and-drop UIs for desktop Python apps.',
+    },
+  },
+  {
     id: 'oop',
+    group: 'foundations',
     name: 'Hướng đối tượng',
     nameEn: 'Object-Oriented',
     shortTag: 'OOP',
@@ -113,6 +153,7 @@ export const THEORY_TRACKS = [
   },
   {
     id: 'dsa',
+    group: 'foundations',
     name: 'Thuật toán & CTDL',
     nameEn: 'Algorithms & DS',
     shortTag: 'DSA',
@@ -197,6 +238,10 @@ export function setCmsLessons(map) {
 function pick(versions, lang) {
   const v = versions[lang] || versions.vi || versions.en;
   return v ? { ...v, fallback: v.locale !== lang } : null;
+}
+
+export function tracksOfGroup(groupId) {
+  return THEORY_TRACKS.filter((t) => t.group === groupId);
 }
 
 export function trackName(track, lang) {
