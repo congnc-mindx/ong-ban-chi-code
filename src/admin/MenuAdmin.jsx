@@ -26,7 +26,7 @@ function Target({ item, onChange }) {
     <div className="flex gap-1.5">
       <select
         value={kind === 'url' ? '__url' : item.page || 'home'}
-        onChange={(e) => (e.target.value === '__url' ? onChange({ page: undefined, href: 'https://' }) : onChange({ page: e.target.value, href: undefined }))}
+        onChange={(e) => (e.target.value === '__url' ? onChange({ page: undefined, params: undefined, href: 'https://' }) : onChange({ page: e.target.value, params: undefined, href: undefined }))}
         className={`${inputCls} w-44 shrink-0`}
       >
         {Object.entries(NAV_PAGES).map(([id, name]) => (
@@ -103,7 +103,7 @@ export default function MenuAdmin() {
     <div className="space-y-5">
       <Card title="Thanh menu trên cùng">
         <p className="-mt-2 mb-4 text-xs text-slate-400">
-          Mục đơn là một liên kết; nhóm sẽ mở menu thả xuống. Trên điện thoại, 4 tab Trang chủ · Khóa học · Lý thuyết · Luyện code cố định, các mục còn lại nằm trong nút “Thêm”.
+          Xóa hay ẩn ở đây chỉ bỏ mục khỏi thanh menu — trang và code vẫn còn nguyên, bấm “Về mặc định” là có lại. Mục đơn là một liên kết; nhóm sẽ mở menu thả xuống. Trên điện thoại, 4 tab Trang chủ · Khóa học · Lý thuyết · Luyện code cố định, các mục còn lại nằm trong nút “Thêm”.
         </p>
         <div className="space-y-4">
           {nav.map((item, i) => (

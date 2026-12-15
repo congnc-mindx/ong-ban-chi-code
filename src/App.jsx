@@ -19,6 +19,8 @@ import { useCms } from './cms/store';
 import { LANGUAGES } from './data/languages';
 import { parseHash, navigate } from './router';
 import { ADMIN_EMAIL } from './cms/api';
+import { useViewAs } from './admin/viewAs';
+import ViewAsBar from './admin/ViewAsBar';
 import { useI18n } from './i18n';
 import { useLearner } from './store/useLearner';
 import MobileTabBar from './components/MobileTabBar';
@@ -43,8 +45,14 @@ export default function App() {
 
   const cms = useCms(); // vẽ lại toàn trang khi nội dung từ trang Quản trị được tải về
   const learner = useLearner();
-  const { user, progress, streak } = learner;
-  const { xp, solvedIds, ownedCourseIds, readLessonIds } = progress;
+  const { user: realUser, progress, streak } = learner;
+  const realIsAdmin = (realUser?.authEmail || '').toLowerCase() === ADMIN_EMAIL;
+  // Quản trị xem web với vai trò khác (Khách / Học viên / Học viên Pro) — chỉ đổi hiển thị
+  const viewAs = useViewAs();
+  const previewing = realIsAdmin && !!viewAs && activePage !== 'admin';
+  const user = previewing && viewAs === 'guest' ? null : realUser;
+  const { xp, solvedIds, readLessonIds } = progress;
+  const ownedCourseIds = previewing ? (viewAs === 'buyer' ? getCourses().map((c) => c.id) : []) : progress.ownedCourseIds;
   const [cartIds, setCartIds] = useState([]);
 
   const [authMode, setAuthMode] = useState(null); // null | 'login' | 'register'
@@ -127,18 +135,18 @@ export default function App() {
   };
 
   const cartCourses = getCourses().filter((c) => cartIds.includes(c.id));
-  const isAdmin = (user?.authEmail || '').toLowerCase() === ADMIN_EMAIL;
+  const isAdmin = realIsAdmin && !previewing;
 
   // Tài khoản quản trị không dùng phần học: đăng nhập xong vào thẳng trang quản trị
   const prevUid = useRef(undefined);
   useEffect(() => {
     if (!learner.authReady) return;
     const before = prevUid.current;
-    prevUid.current = user?.uid || null;
-    if (!isAdmin) return;
-    const justLoggedIn = before === null && user;
+    prevUid.current = realUser?.uid || null;
+    if (!realIsAdmin || previewing) return;
+    const justLoggedIn = before === null && realUser;
     if (justLoggedIn || activePage === 'account') navigate('admin');
-  }, [learner.authReady, user, isAdmin, activePage]);
+  }, [learner.authReady, realUser, realIsAdmin, previewing, activePage]);
 
   // Tài khoản bị quản trị khóa: đã tự đăng xuất, báo cho người dùng
   useEffect(() => {
@@ -181,6 +189,7 @@ export default function App() {
             onOpenAuth={openLogin}
           />
         </Suspense>
+        {previewing && <ViewAsBar role={viewAs} />}
         {authModal}
         <CartDrawer
           isOpen={cartOpen}
@@ -205,7 +214,7 @@ export default function App() {
     return (
       <div className="min-h-[100dvh] bg-canvas text-slate-100">
         <Suspense fallback={fallback}>
-          <AdminPage tab={route.params[0] || ''} user={user} authReady={learner.authReady} onOpenAuth={openLogin} onLogout={handleLogout} />
+          <AdminPage tab={route.params[0] || ''} user={realUser} authReady={learner.authReady} onOpenAuth={openLogin} onLogout={handleLogout} />
         </Suspense>
         {authModal}
       </div>
@@ -282,7 +291,7 @@ export default function App() {
         {activePage === 'leaderboard' && (
           <LeaderboardPage user={user} progress={learner.progress} streak={learner.streak} onOpenAuth={openLogin} onSetHideRank={learner.setHideRank} />
         )}
-        {activePage === 'about' && <AboutPage user={user} />}
+        {activePage === 'about' && <AboutPage user={user} params={route.params} />}
 
         {activePage === 'account' && (
           <AccountPage
@@ -307,6 +316,7 @@ export default function App() {
       </main>
 
       <Footer
+        hideFollow={activePage === 'about'}
         onNavigate={handleNavigate}
         onOpenLegal={handleOpenLegal}
         onOpenDesignSystem={() => setDesignSystemOpen(true)}
@@ -340,6 +350,7 @@ export default function App() {
         onOpenLegal={handleOpenLegal}
       />
 
+      {previewing && <ViewAsBar role={viewAs} />}
       <FeedbackModal open={feedbackOpen} onClose={() => setFeedbackOpen(false)} user={user} />
 
       <DesignSystemModal isOpen={designSystemOpen} onClose={() => setDesignSystemOpen(false)} />

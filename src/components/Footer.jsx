@@ -19,23 +19,12 @@ const base = import.meta.env.BASE_URL;
 // Chân trang theo yêu cầu công khai thông tin của Luật Thương mại điện tử 2025
 // và Nghị định 248/2026/NĐ-CP: thông tin chủ sở hữu, liên hệ, đường dẫn tới các
 // chính sách, biểu tượng đã thông báo Bộ Công Thương.
-export default function Footer({ onOpenLegal, onOpenDesignSystem }) {
+// Thẻ mạng xã hội dùng chung (footer + trang Giới thiệu), cùng thứ tự
+export function SocialCards({ className = 'grid grid-cols-2 gap-3 lg:grid-cols-4' }) {
   const { t } = useI18n();
-  const year = new Date().getFullYear();
   const socials = SOCIALS.filter((s) => OWNER[s.id]);
-  const link = 'text-left text-slate-400 transition hover:text-white';
-
   return (
-    <footer className="border-t border-slate-800/80 bg-canvas text-xs text-slate-400">
-      {/* Theo dõi kênh: YouTube, TikTok, Facebook */}
-      {socials.length > 0 && (
-        <div className="border-b border-slate-800/80">
-          <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-8 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-            <div>
-              <p className="text-sm font-extrabold text-white">{t('footer.followTitle')}</p>
-              <p className="mt-1 text-xs text-slate-400">{t('footer.followSub')}</p>
-            </div>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className={className}>
               {socials.map(({ id, name, handleKey, Icon, tone }) => (
                 <a
                   key={id}
@@ -55,6 +44,26 @@ export default function Footer({ onOpenLegal, onOpenDesignSystem }) {
                 </a>
               ))}
             </div>
+  );
+}
+
+export default function Footer({ onOpenLegal, onOpenDesignSystem, hideFollow = false }) {
+  const { t } = useI18n();
+  const year = new Date().getFullYear();
+  const socials = SOCIALS.filter((s) => OWNER[s.id]);
+  const link = 'text-left text-slate-400 transition hover:text-white';
+
+  return (
+    <footer className="border-t border-slate-800/80 bg-canvas text-xs text-slate-400">
+      {/* Theo dõi kênh: YouTube, TikTok, Facebook */}
+      {!hideFollow && socials.length > 0 && (
+        <div className="border-b border-slate-800/80">
+          <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-8 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+            <div>
+              <p className="text-sm font-extrabold text-white">{t('footer.followTitle')}</p>
+              <p className="mt-1 text-xs text-slate-400">{t('footer.followSub')}</p>
+            </div>
+            <SocialCards />
           </div>
         </div>
       )}

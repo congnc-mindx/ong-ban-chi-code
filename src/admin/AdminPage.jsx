@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { LayoutDashboard, Home, BookOpen, Newspaper, GraduationCap, MessageSquareQuote, Type, QrCode, Receipt, ShieldAlert, Loader2, MailCheck, ExternalLink, LogOut, Menu, X, Users, MessageCircleHeart } from 'lucide-react';
+import { LayoutDashboard, Home, BookOpen, Newspaper, GraduationCap, MessageSquareQuote, Type, QrCode, Receipt, ShieldAlert, Loader2, MailCheck, ExternalLink, LogOut, Menu, X, Users, MessageCircleHeart, Eye } from 'lucide-react';
 import { hrefFor } from '../router';
 import { ADMIN_EMAIL } from '../cms/api';
 import { isFirebaseConfigured, sendVerification } from '../firebase';
@@ -20,6 +20,8 @@ import MembersAdmin from './MembersAdmin';
 import FeedbackAdmin from './FeedbackAdmin';
 import MenuAdmin from './MenuAdmin';
 import ThemeToggle from '../components/ThemeToggle';
+import { VIEW_ROLES, setViewAs } from './viewAs';
+import { navigate } from '../router';
 
 // =============================================================
 //  TRANG QUẢN TRỊ  #/admin
@@ -84,6 +86,26 @@ function Overview() {
           </a>
         ))}
       </div>
+      <Card title="Xem web như người dùng">
+        <p className="-mt-2 mb-4 text-xs text-slate-400">
+          Chọn một vai trò để xem website đúng như người đó thấy (menu, nút mua, khóa học bị khóa…). Chỉ đổi hiển thị trên máy này, không đổi dữ liệu thật. Thanh màu vàng ở cuối trang giúp đổi vai trò hoặc thoát.
+        </p>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          {Object.entries(VIEW_ROLES).map(([id, r]) => (
+            <button
+              key={id}
+              onClick={() => {
+                setViewAs(id);
+                navigate('home');
+              }}
+              className="flex items-center gap-3 rounded-xl border border-slate-800 bg-canvas px-4 py-3 text-left text-sm font-semibold text-slate-200 transition hover:border-amber-400/50 hover:text-white"
+            >
+              <Eye className="h-4 w-4 shrink-0 text-amber-400" />
+              {r.vi}
+            </button>
+          ))}
+        </div>
+      </Card>
       <Card title="Bắt đầu nhanh">
         <ul className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
           {TABS.slice(1).map((t) => (
@@ -213,6 +235,24 @@ export default function AdminPage({ tab = '', user, authReady, onOpenAuth, onLog
         </a>
         <ThemeToggle />
       </div>
+      <label className="flex items-center gap-2 rounded-xl px-3 py-1.5 text-sm font-semibold text-slate-400">
+        <Eye className="h-4 w-4 shrink-0" />
+        <select
+          value=""
+          onChange={(e) => {
+            if (!e.target.value) return;
+            setViewAs(e.target.value);
+            navigate('home');
+          }}
+          className="min-w-0 flex-1 cursor-pointer bg-transparent text-sm font-semibold text-slate-400 focus:outline-none"
+          aria-label="Xem web với vai trò"
+        >
+          <option value="">Xem web như…</option>
+          {Object.entries(VIEW_ROLES).map(([id, r]) => (
+            <option key={id} value={id}>{r.vi}</option>
+          ))}
+        </select>
+      </label>
       <UserBox user={user} onLogout={onLogout} />
     </div>
   );

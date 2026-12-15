@@ -66,8 +66,10 @@ export const NAV_PAGES = {
   account: 'Tài khoản',
 };
 
+// Thứ tự: Trang chủ → Giới thiệu → Góc học tập ▾ → Cộng đồng ▾ → Blog
 export const DEFAULT_NAV = [
   { id: 'home', page: 'home', label: { vi: 'Trang chủ', en: 'Home' } },
+  { id: 'about', page: 'about', label: { vi: 'Giới thiệu', en: 'About' } },
   {
     id: 'learn',
     label: { vi: 'Góc học tập', en: 'Learn' },
@@ -84,20 +86,19 @@ export const DEFAULT_NAV = [
     label: { vi: 'Cộng đồng', en: 'Community' },
     children: [
       { id: 'leaderboard', page: 'leaderboard', icon: 'trophy', tone: 'amber', label: { vi: 'Bảng xếp hạng', en: 'Leaderboard' }, desc: { vi: 'Đua top XP tuần này cùng các bạn', en: 'Race for the weekly XP top spot' } },
-      { id: 'blog', page: 'blog', icon: 'news', tone: 'rose', label: { vi: 'Blog', en: 'Blog' }, desc: { vi: 'Mẹo học, lộ trình, chuyện nghề lập trình', en: 'Study tips, paths and dev stories' } },
-      { id: 'youtube', href: 'https://www.youtube.com/@ongbanchicode', icon: 'youtube', tone: 'rose', label: { vi: 'Kênh YouTube', en: 'YouTube channel' }, desc: { vi: 'Video ngắn dạy tin học, lập trình mỗi ngày', en: 'Daily short coding videos' } },
+      { id: 'contact', page: 'about', params: ['lien-he'], icon: 'mail', tone: 'rose', label: { vi: 'Liên hệ & góp ý', en: 'Contact & feedback' }, desc: { vi: 'Hỏi đáp, hợp tác, gợi ý bài học mới', en: 'Questions, partnerships, lesson ideas' } },
     ],
   },
-  { id: 'about', page: 'about', label: { vi: 'Giới thiệu', en: 'About' } },
+  { id: 'blog', page: 'blog', label: { vi: 'Blog', en: 'Blog' } },
 ];
 
 export function navItemHref(item, hrefFor) {
   if (item.href) return item.href;
-  return hrefFor(item.page || 'home');
+  return hrefFor(item.page || 'home', ...(item.params || []));
 }
 
 // Trang nào thuộc mục menu nào (để tô sáng mục đang mở)
 export function isNavActive(item, activePage) {
-  if (item.page && item.page === activePage) return true;
-  return (item.children || []).some((c) => c.page === activePage);
+  if (item.page && item.page === activePage && !item.params) return true;
+  return (item.children || []).some((c) => c.page === activePage && !c.params);
 }

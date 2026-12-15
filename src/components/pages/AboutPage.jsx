@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Mail, MapPin, Send, Loader2, CheckCircle2, ChevronDown, Heart, Target, Sparkles, GraduationCap, Code2, BookOpen, Layers } from 'lucide-react';
 import { useI18n } from '../../i18n';
 import { hrefFor } from '../../router';
@@ -7,7 +7,7 @@ import { THEORY_TRACKS, getTrackLessons } from '../../content/theory';
 import { LANGUAGES } from '../../data/languages';
 import { getCourses } from '../../data/courses';
 import { isFirebaseConfigured, submitFeedback } from '../../firebase';
-import { YoutubeIcon, TiktokIcon, FacebookIcon, GithubIcon } from '../SocialIcons';
+import { SocialCards } from '../Footer';
 
 // =============================================================
 //  GIỚI THIỆU & LIÊN HỆ  #/gioi-thieu
@@ -90,19 +90,20 @@ const TXT = {
   },
 };
 
-const SOCIALS = [
-  ['YouTube', OWNER.youtube, YoutubeIcon, 'hover:border-rose-500/50 hover:text-rose-400'],
-  ['TikTok', OWNER.tiktok, TiktokIcon, 'hover:border-pink-400/50 hover:text-pink-300'],
-  ['Facebook', OWNER.facebook, FacebookIcon, 'hover:border-sky-500/50 hover:text-sky-400'],
-  ['GitHub', OWNER.github, GithubIcon, 'hover:border-slate-400/50 hover:text-white'],
-];
 
-export default function AboutPage({ user }) {
+export default function AboutPage({ user, params = [] }) {
   const { lang, num } = useI18n();
   const T = (k) => (TXT[lang] || TXT.vi)[k];
   const [openFaq, setOpenFaq] = useState(0);
   const [form, setForm] = useState({ name: user?.name || '', email: user?.email || '', message: '' });
   const [state, setState] = useState('idle');
+
+  // #/gioi-thieu/lien-he → cuộn tới form liên hệ
+  useEffect(() => {
+    if (params[0] !== 'lien-he') return undefined;
+    const t = setTimeout(() => document.getElementById('lien-he')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+    return () => clearTimeout(t);
+  }, [params[0]]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const stats = [
     THEORY_TRACKS.length,
@@ -188,21 +189,6 @@ export default function AboutPage({ user }) {
         ))}
       </section>
 
-      {/* Kênh */}
-      <section className="border-y border-slate-800/80 bg-surface/60 py-14">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-extrabold text-white">{T('follow')}</h2>
-          <p className="mt-1 text-sm text-slate-400">{T('followSub')}</p>
-          <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-            {SOCIALS.filter(([, url]) => url).map(([name, url, Icon, hover]) => (
-              <a key={name} href={url} target="_blank" rel="noreferrer" className={`flex items-center gap-3 rounded-2xl border border-slate-800 bg-canvas p-4 font-bold text-slate-300 transition ${hover}`}>
-                <Icon className="h-6 w-6" /> {name}
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* FAQ + Liên hệ */}
       <section className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:px-8">
         <div>
@@ -253,6 +239,16 @@ export default function AboutPage({ user }) {
               </p>
             </div>
           </div>
+        </div>
+      </section>
+      {/* Theo dõi kênh — luôn ở cuối trang, ngay trước footer (cùng kiểu & thứ tự với footer) */}
+      <section className="border-t border-slate-800/80 bg-surface/60 py-14">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+          <div>
+            <h2 className="text-2xl font-extrabold text-white">{T('follow')}</h2>
+            <p className="mt-1 text-sm text-slate-400">{T('followSub')}</p>
+          </div>
+          <SocialCards />
         </div>
       </section>
     </div>
