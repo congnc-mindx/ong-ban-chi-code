@@ -4,7 +4,7 @@
 //     (tên khác thì sửa qrImage bên dưới).
 //  2. Điền thông tin tài khoản để người mua chép lại khi cần.
 //  Người mua chuyển khoản với NỘI DUNG = mã đơn (vd OBCC7K2QX). Bạn kiểm tra
-//  tiền về, rồi vào Firebase Console mở khóa (xem FIREBASE.md → "Xác nhận đơn").
+//  tiền về, rồi xác nhận đơn trong trang quản trị #/admin → Đơn hàng.
 // =============================================================
 
 export const PAYMENT = {

@@ -22,7 +22,7 @@ export default function FeedbackAdmin({ onCount }) {
       setItems(list);
       onCount?.(list.filter((f) => f.status === 'new').length);
     } catch (e) {
-      setError(e?.code === 'permission-denied' ? 'Không có quyền đọc góp ý — hãy Publish lại firestore.rules mới.' : String(e?.message || e));
+      setError(e?.code === 'permission-denied' ? 'Không có quyền đọc góp ý — kiểm tra Rules trong Firebase Console.' : String(e?.message || e));
       setItems([]);
     }
   };

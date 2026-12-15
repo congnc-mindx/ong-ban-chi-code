@@ -19,13 +19,15 @@ export default function CourseDetailModal({
   inCart,
   onClose,
   onAddToCart,
-  onStartLanguage,
+  onLearn,
 }) {
   const { t, lang, money, num } = useI18n();
   const [openModuleIdx, setOpenModuleIdx] = useState(0);
 
   if (!courseProp) return null;
-  const course = locCourse(getCourses().find((c) => c.id === courseProp.id) || courseProp, lang);
+  const rawCourse = getCourses().find((c) => c.id === courseProp.id) || courseProp;
+  const course = locCourse(rawCourse, lang);
+  const hasPreview = (rawCourse.syllabus || []).some((m) => (m.items || []).some((it) => it && typeof it === 'object' && it.preview));
 
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/80 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -102,9 +104,10 @@ export default function CourseDetailModal({
                     {open && (
                       <ul className="space-y-2 border-t border-slate-800/80 px-4 py-3 text-xs text-slate-300">
                         {mod.items.map((lesson, i) => (
-                          <li key={lesson} className="flex items-center gap-2">
-                            <span className="font-mono text-sky-400">0{i + 1}.</span>
-                            {lesson}
+                          <li key={i} className="flex items-center gap-2">
+                            <span className="font-mono text-sky-400">{String(i + 1).padStart(2, '0')}.</span>
+                            <span className="flex-1">{typeof lesson === 'string' ? lesson : lesson.title}</span>
+                            {typeof lesson === 'object' && lesson.duration && <span className="text-slate-500">{lesson.duration}</span>}
                           </li>
                         ))}
                       </ul>
@@ -135,16 +138,24 @@ export default function CourseDetailModal({
 
           {isOwned || course.price === 0 ? (
             <button
-              onClick={() => {
-                onClose();
-                onStartLanguage(course.languageId);
-              }}
+              onClick={() => onLearn(course.id)}
               className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-400"
             >
               <Play className="h-4 w-4 fill-current" />
               {t('detail.start')}
             </button>
-          ) : inCart ? (
+          ) : (
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {hasPreview && (
+                <button
+                  onClick={() => onLearn(course.id)}
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-bold text-slate-200 hover:border-sky-500/50 hover:text-white"
+                >
+                  <Play className="h-4 w-4" />
+                  {t('detail.preview')}
+                </button>
+              )}
+          {inCart ? (
             <span className="inline-flex items-center gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 px-5 py-2.5 text-sm font-bold text-sky-300">
               <CheckCircle2 className="h-4 w-4" />
               {t('detail.inCart')}
@@ -160,6 +171,8 @@ export default function CourseDetailModal({
               <ShoppingCart className="h-4 w-4" />
               {t('common.addToCart')}
             </button>
+          )}
+            </div>
           )}
         </div>
       </div>

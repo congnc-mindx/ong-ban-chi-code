@@ -246,7 +246,7 @@ export default function Navbar({ activePage, user, authReady = true, syncState, 
             onClick={onOpenFeedback}
             aria-label={t('nav.feedback')}
             title={t('nav.feedback')}
-            className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-800 bg-slate-900/80 text-slate-300 transition hover:border-pink-400/50 hover:text-pink-400 sm:flex"
+            className={`h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-800 bg-slate-900/80 text-slate-300 transition hover:border-pink-400/50 hover:text-pink-400 sm:flex sm:h-9 sm:w-9 ${cartCount > 0 ? 'hidden' : 'flex'}`}
           >
             <MailHeartIcon />
           </button>
@@ -255,7 +255,7 @@ export default function Navbar({ activePage, user, authReady = true, syncState, 
 
           {!isAdmin && <button
             onClick={onOpenCart}
-            className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/80 sm:h-10 sm:w-10 text-slate-300 transition hover:border-sky-500/40 hover:text-white"
+            className={`relative h-9 w-9 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/80 sm:flex sm:h-10 sm:w-10 ${cartCount > 0 ? 'flex' : 'hidden'} text-slate-300 transition hover:border-sky-500/40 hover:text-white`}
             aria-label={t('nav.openCart')}
           >
             <ShoppingCart className="h-4 w-4" />

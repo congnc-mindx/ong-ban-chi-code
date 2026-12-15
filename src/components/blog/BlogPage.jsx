@@ -3,7 +3,7 @@ import { Search, Newspaper, Clock, ArrowRight, Sparkles } from 'lucide-react';
 import { getAllPosts } from '../../content/blog';
 import { useI18n } from '../../i18n';
 import { hrefFor } from '../../router';
-import { coverClass } from './covers';
+import BlogThumb from './BlogThumb';
 import { AuthorChip } from './Author';
 
 export default function BlogPage() {
@@ -87,19 +87,19 @@ export default function BlogPage() {
           href={hrefFor('blog', featured.slug)}
           className="group mt-8 grid grid-cols-1 overflow-hidden rounded-3xl border border-slate-800 bg-surface transition duration-200 hover:border-sky-500/40 lg:grid-cols-5"
         >
-          <div className={`relative min-h-[180px] p-6 lg:col-span-2 ${coverClass(featured.cover)}`}>
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-950/60 px-2.5 py-1 text-xs font-bold text-white backdrop-blur">
-              <Sparkles className="h-3.5 w-3.5" />
-              {t('blog.latest')}
-            </span>
-            <div className="absolute bottom-6 left-6 right-6 flex flex-wrap gap-2">
-              {featured.tags.map((tg) => (
+          <BlogThumb post={featured} size="lg" className="aspect-video lg:col-span-2 lg:aspect-auto lg:min-h-[280px]">
+            <div className="flex flex-wrap items-center gap-2 p-6">
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-black/40 px-2.5 py-1 text-xs font-bold text-white backdrop-blur">
+                <Sparkles className="h-3.5 w-3.5" />
+                {t('blog.latest')}
+              </span>
+              {featured.tags.slice(0, 2).map((tg) => (
                 <span key={tg} className="rounded-lg bg-white/20 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur">
                   #{tg}
                 </span>
               ))}
             </div>
-          </div>
+          </BlogThumb>
           <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-3">
             <div>
               <h2 className="text-2xl font-extrabold leading-tight text-white group-hover:text-sky-300 sm:text-3xl">
@@ -136,16 +136,16 @@ export function PostCard({ post }) {
       href={hrefFor('blog', post.slug)}
       className="group flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-surface transition duration-200 hover:-translate-y-1 hover:border-sky-500/40"
     >
-      <div className={`relative h-32 p-5 ${coverClass(post.cover)}`}>
-        <div className="flex items-center justify-between">
+      <BlogThumb post={post} className="aspect-video">
+        <div className="flex items-center justify-between p-4">
           {post.tags[0] && (
-            <span className="rounded-lg bg-slate-950/65 px-2.5 py-1 text-xs font-bold text-white backdrop-blur">#{post.tags[0]}</span>
+            <span className="rounded-lg bg-black/40 px-2.5 py-1 text-xs font-bold text-white backdrop-blur">#{post.tags[0]}</span>
           )}
           {post.fallback && (
             <span className="rounded-lg bg-white/20 px-2 py-1 text-[10px] font-bold uppercase text-white backdrop-blur">{post.locale}</span>
           )}
         </div>
-      </div>
+      </BlogThumb>
       <div className="flex flex-1 flex-col justify-between p-5">
         <div>
           <h3 className="text-base font-bold leading-snug text-white transition group-hover:text-sky-300">{post.title}</h3>

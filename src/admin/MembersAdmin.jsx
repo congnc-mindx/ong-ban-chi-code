@@ -143,7 +143,7 @@ export default function MembersAdmin() {
     try {
       setMembers(await loadMembers());
     } catch (e) {
-      setError(e?.code === 'permission-denied' ? 'Không có quyền đọc thành viên — hãy Publish lại firestore.rules mới.' : String(e?.message || e));
+      setError(e?.code === 'permission-denied' ? 'Không có quyền đọc thành viên — kiểm tra Rules trong Firebase Console.' : String(e?.message || e));
       setMembers([]);
     }
   };

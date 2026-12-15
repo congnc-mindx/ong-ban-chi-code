@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Plus, Search, Star, Clock, BookOpen, Trash2, EyeOff, RotateCcw, ChevronUp, ChevronDown, X } from 'lucide-react';
+import { Plus, Search, Star, Clock, BookOpen, Trash2, EyeOff, RotateCcw, ChevronUp, ChevronDown, X, Video } from 'lucide-react';
 import { getCourses, COURSE_DEFAULTS, COURSES, COURSE_CATEGORIES } from '../data/courses';
 import { LANGUAGES } from '../data/languages';
 import { locCourse } from '../i18n/data';
 import { saveCourse, removeCourseDoc } from '../cms/api';
 import { useCms } from '../cms/store';
+import { slugify as lectureSlug } from '../learn/syllabus';
+import { youtubeId } from '../components/learn/VideoPlayer';
 import { Field, Input, NumberInput, TextArea, Select, Toggle, LocaleTabs, ListEditor, Btn, SaveBar, useSaver, Card, GradientPicker, IconBtn, slugify, inputCls } from './ui';
 
 const LEVELS = ['Cơ bản', 'Cơ bản - Trung cấp', 'Trung cấp', 'Trung cấp - Nâng cao', 'Nâng cao'];
@@ -58,7 +60,69 @@ function CoursePreview({ c }) {
   );
 }
 
-function SyllabusEditor({ value = [], onChange }) {
+// ---------- Bài giảng trong một chương (tên, thời lượng, video, tóm tắt, học thử) ----------
+const newId = () => `l${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+const asLecture = (it) => (it && typeof it === 'object' ? it : { id: lectureSlug(it), title: String(it || '') });
+
+function LectureList({ items = [], onChange }) {
+  const [open, setOpen] = useState(null);
+  const list = items.map(asLecture);
+  const set = (i, patch) => onChange(list.map((l, k) => (k === i ? { ...l, ...patch } : l)));
+  const move = (i, d) => {
+    const n = [...list];
+    [n[i], n[i + d]] = [n[i + d], n[i]];
+    onChange(n);
+  };
+  return (
+    <div className="space-y-1.5">
+      {list.map((l, i) => (
+        <div key={l.id || i} className="rounded-lg border border-slate-800 bg-surface">
+          <div className="flex flex-wrap items-center gap-1.5 p-1.5">
+            <span className="w-6 text-center font-mono text-[11px] text-slate-500">{i + 1}</span>
+            <input value={l.title} onChange={(e) => set(i, { title: e.target.value })} placeholder="Tên bài giảng" className={`${inputCls} min-w-[160px] flex-1`} />
+            <input value={l.duration || ''} onChange={(e) => set(i, { duration: e.target.value })} placeholder="08:30" title="Thời lượng (phút:giây)" className={`${inputCls} w-20 text-center font-mono`} />
+            <button
+              type="button"
+              onClick={() => set(i, { preview: !l.preview })}
+              title="Cho xem miễn phí dù chưa mua"
+              className={`rounded-lg px-2 py-1.5 text-[11px] font-bold ${l.preview ? 'bg-emerald-500/15 text-emerald-300' : 'text-slate-500 hover:text-white'}`}
+            >
+              Học thử
+            </button>
+            <button
+              type="button"
+              onClick={() => setOpen(open === i ? null : i)}
+              className={`inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold ${l.video ? 'text-sky-300' : 'text-slate-400'} hover:bg-slate-800`}
+            >
+              <Video className="h-3.5 w-3.5" /> {l.video ? 'Có video' : 'Video & tóm tắt'}
+            </button>
+            <IconBtn disabled={i === 0} onClick={() => move(i, -1)} label="Lên"><ChevronUp className="h-4 w-4" /></IconBtn>
+            <IconBtn disabled={i === list.length - 1} onClick={() => move(i, 1)} label="Xuống"><ChevronDown className="h-4 w-4" /></IconBtn>
+            <IconBtn danger onClick={() => onChange(list.filter((_, k) => k !== i))} label="Xóa bài"><X className="h-4 w-4" /></IconBtn>
+          </div>
+          {open === i && (
+            <div className="space-y-3 border-t border-slate-800 p-3">
+              <Field label="Link video" hint="YouTube (có thể để chế độ “Không công khai”) hoặc link file .mp4">
+                <Input value={l.video || ''} onChange={(v) => set(i, { video: v.trim() })} placeholder="https://youtu.be/…" />
+              </Field>
+              {youtubeId(l.video) && (
+                <img src={`https://i.ytimg.com/vi/${youtubeId(l.video)}/mqdefault.jpg`} alt="" className="w-48 rounded-lg" />
+              )}
+              <Field label="Tóm tắt bài học" hint="Hiện ở tab Tổng quan dưới video. Viết được Markdown: ## tiêu đề, **đậm**, - gạch đầu dòng, ```python run">
+                <TextArea rows={6} value={l.summary || ''} onChange={(v) => set(i, { summary: v })} />
+              </Field>
+            </div>
+          )}
+        </div>
+      ))}
+      <Btn onClick={() => onChange([...list, { id: newId(), title: '' }])}>
+        <Plus className="h-3.5 w-3.5" /> Thêm bài giảng
+      </Btn>
+    </div>
+  );
+}
+
+function SyllabusEditor({ value = [], onChange, simple = false }) {
   const set = (i, patch) => onChange(value.map((m, k) => (k === i ? { ...m, ...patch } : m)));
   const move = (i, d) => {
     const n = [...value];
@@ -75,7 +139,11 @@ function SyllabusEditor({ value = [], onChange }) {
             <IconBtn disabled={i === value.length - 1} onClick={() => move(i, 1)} label="Xuống"><ChevronDown className="h-4 w-4" /></IconBtn>
             <IconBtn danger onClick={() => onChange(value.filter((_, k) => k !== i))} label="Xóa chương"><X className="h-4 w-4" /></IconBtn>
           </div>
-          <ListEditor items={m.items} onChange={(items) => set(i, { items })} placeholder="Thêm bài học (Enter)" />
+          {simple ? (
+            <ListEditor items={(m.items || []).map((it) => (typeof it === 'string' ? it : it.title))} onChange={(items) => set(i, { items })} placeholder="Add lecture title (Enter)" />
+          ) : (
+            <LectureList items={m.items} onChange={(items) => set(i, { items })} />
+          )}
         </div>
       ))}
       <Btn onClick={() => onChange([...value, { module: `Chương ${value.length + 1}: `, items: [] }])}>
@@ -246,7 +314,7 @@ export default function CoursesAdmin() {
                 <Field label="Tên khóa học"><Input value={draft.title} onChange={(v) => set({ title: v, id: draft.__new && !draft.idTouched ? slugify(v) : draft.id })} /></Field>
                 <Field label="Mô tả ngắn"><TextArea value={draft.shortDesc} onChange={(v) => set({ shortDesc: v })} /></Field>
                 <Field label="Học xong làm được gì"><ListEditor items={draft.highlights} onChange={(v) => set({ highlights: v })} placeholder="Thêm ý (Enter)" /></Field>
-                <Field label="Chương trình học"><SyllabusEditor value={draft.syllabus} onChange={(v) => set({ syllabus: v })} /></Field>
+                <Field label="Chương trình học" hint="Mỗi bài giảng: tên, thời lượng, link video, tóm tắt. Bật “Học thử” để ai cũng xem được bài đó."><SyllabusEditor value={draft.syllabus} onChange={(v) => set({ syllabus: v })} /></Field>
               </div>
             ) : (
               <div className="space-y-4">
@@ -254,7 +322,7 @@ export default function CoursesAdmin() {
                 <Field label="Course title"><Input value={draft.en.title} onChange={(v) => setEn({ title: v })} placeholder={draft.title} /></Field>
                 <Field label="Short description"><TextArea value={draft.en.shortDesc} onChange={(v) => setEn({ shortDesc: v })} placeholder={draft.shortDesc} /></Field>
                 <Field label="Outcomes"><ListEditor items={draft.en.highlights} onChange={(v) => setEn({ highlights: v })} placeholder="Add (Enter)" /></Field>
-                <Field label="Syllabus"><SyllabusEditor value={draft.en.syllabus} onChange={(v) => setEn({ syllabus: v })} /></Field>
+                <Field label="Syllabus (titles only — videos are shared with the Vietnamese version)"><SyllabusEditor simple value={draft.en.syllabus} onChange={(v) => setEn({ syllabus: v })} /></Field>
               </div>
             )}
           </Card>

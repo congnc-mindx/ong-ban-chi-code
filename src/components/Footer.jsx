@@ -1,4 +1,3 @@
-import { MailHeartIcon } from './FeedbackModal';
 import React from 'react';
 import { Palette, Mail, Phone, MapPin, Clock, MessageCircle, ArrowUpRight } from 'lucide-react';
 import { OWNER, LEGAL_DOCS, ownerRows } from '../data/legal';
@@ -20,7 +19,7 @@ const base = import.meta.env.BASE_URL;
 // Chân trang theo yêu cầu công khai thông tin của Luật Thương mại điện tử 2025
 // và Nghị định 248/2026/NĐ-CP: thông tin chủ sở hữu, liên hệ, đường dẫn tới các
 // chính sách, biểu tượng đã thông báo Bộ Công Thương.
-export default function Footer({ onOpenLegal, onOpenDesignSystem, onOpenFeedback }) {
+export default function Footer({ onOpenLegal, onOpenDesignSystem }) {
   const { t } = useI18n();
   const year = new Date().getFullYear();
   const socials = SOCIALS.filter((s) => OWNER[s.id]);
@@ -115,11 +114,6 @@ export default function Footer({ onOpenLegal, onOpenDesignSystem, onOpenFeedback
             </li>
             <li className="flex gap-2"><Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-400" />
               {OWNER.email ? <a href={`mailto:${OWNER.email}`} className="break-all hover:text-white">{OWNER.email}</a> : <Value />}
-            </li>
-            <li>
-              <button onClick={onOpenFeedback} className="flex gap-2 text-left font-semibold text-pink-400 hover:text-pink-300">
-                <MailHeartIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {t('nav.feedback')}
-              </button>
             </li>
             {OWNER.supportHours && <li className="flex gap-2"><Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-400" />{OWNER.supportHours}</li>}
           </ul>

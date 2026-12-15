@@ -1,64 +1,60 @@
-# Ông Bạn Chí Code — React + Tailwind CSS + Vite
+<div align="center">
 
-Hệ thống website học lập trình tương tác và bán khóa học cho thương hiệu **Ông Bạn Chí Code**.
+<img src="public/avatar.png" alt="Ông Bạn Chí Code" width="120" />
 
-## Tính năng chính
-- **Trang chủ**: Giới thiệu thương hiệu, khung code minh họa, chọn nhanh ngôn ngữ và khóa học nổi bật.
-- **Trang Khóa học**: Tìm kiếm, lọc danh mục, lọc Miễn phí / Pro, Modal xem lộ trình chi tiết (Accordion), Giỏ hàng hỗ trợ mã giảm giá `CHICODE20` (-20%) và mở khóa tự động.
-- **Luyện code Python**: 21 bài chia 3 cấp Cơ bản / Trung bình / Nâng cao (`src/data/pythonExercises.js`), chấm bằng cách **chạy code Python thật** trong Web Worker (Pyodide), tự dừng code lặp vô tận sau 8 giây.
-- **Trang Luyện code**:
-  - Bước 1: Chọn ngôn ngữ trước khi học (`JavaScript`, `Python`, `HTML/CSS`, `C++`, `Java`).
-  - Bước 2: IDE 3 khung chấm bài trực tiếp, gợi ý mở dần từng bước, Live Preview cho HTML/CSS, cộng XP đồng bộ tức thì.
-- **Thanh điều hướng gọn**: Trang chủ · Góc học tập ▾ (Khóa học, Lý thuyết, Luyện code) · Blog.
-- **Trang tài khoản** (`#/tai-khoan`, kiểu hồ sơ GitHub): mở từ avatar khi đã đăng nhập, gồm các tab Tổng quan, Tiến độ, Khóa học, Huy hiệu (Streak, XP, bản đồ nhiệt, tiến độ lý thuyết/luyện code).
-- **Lý thuyết** (`#/ly-thuyet`): Python đầy đủ 15 bài cơ bản chia 4 chương, chạy code Python ngay trên trình duyệt (Pyodide); 5 ngôn ngữ (JavaScript, Python, HTML/CSS, C++, Java), mỗi bài có code chạy thử / xem trước, mục lục, đánh dấu "đã hiểu" (+10 XP), chuyển sang cùng chủ đề ở ngôn ngữ khác và bảng **So sánh nhanh** cú pháp.
-- **Blog** (`#/blog`): lọc theo thẻ, tìm kiếm, bài nổi bật, mục lục, chia sẻ, bài liên quan.
-- **Song ngữ Việt / Anh**: tự chọn theo ngôn ngữ trình duyệt, đổi bằng nút VI/EN trên thanh điều hướng.
-- **Tài khoản**: nút **Đăng nhập** riêng và nút **Bắt đầu miễn phí** (tạo tài khoản), hỗ trợ Google, quên mật khẩu.
-- **Điện thoại**: thanh điều hướng dưới đáy, hộp thoại dạng trượt lên, IDE luyện code chia tab Đề bài / Code / Kết quả.
+# Ông Bạn Chí Code
 
-## Firebase
-Đăng nhập (Email/Mật khẩu, Google) và lưu tiến độ trên Firestore. Hướng dẫn kết nối từng bước: **[FIREBASE.md](FIREBASE.md)**. Chưa kết nối thì web chạy ở chế độ thử (lưu trên trình duyệt).
+**Ông Bạn chỉ code, còn bạn tự làm nhé!**
 
-## Hướng dẫn chạy dự án
+Nền tảng học lập trình tiếng Việt cho học sinh và người mới bắt đầu:
+đọc lý thuyết dễ hiểu, gõ code chạy ngay trên trình duyệt, học khóa video như Udemy.
+
+[🌐 Vào học ngay](https://congnc-mindx.github.io/ong-ban-chi-code/) ·
+[▶️ YouTube](https://www.youtube.com/@ongbanchicode) ·
+[🎵 TikTok](https://www.tiktok.com/@ongbanchicode) ·
+[📘 Facebook](https://www.facebook.com/ongbanchicode)
+
+</div>
+
+---
+
+## Học gì ở đây?
+
+| | |
+| --- | --- |
+| 📖 **Lý thuyết 8 chủ đề** | JavaScript, Python, HTML & CSS, C++, Scratch, GameMaker, Lập trình hướng đối tượng, Thuật toán & Cấu trúc dữ liệu — viết ngắn gọn, ví dụ đời thường, hợp với học sinh cấp 2 |
+| ▶️ **Chạy code ngay trong bài** | Bấm *Chạy thử* là thấy kết quả, không cần cài đặt gì |
+| 🧩 **Luyện code chấm tự động** | Bài tập 3 cấp độ Cơ bản → Trung bình → Nâng cao, chấm bằng test thật, có gợi ý từng bước |
+| 🎬 **Khóa học video** | Giao diện học như Udemy: video, mục lục bài, tóm tắt, ghi chú theo thời điểm, đánh dấu bài, hỏi đáp |
+| 🔥 **Giữ lửa mỗi ngày** | XP, chuỗi ngày học, huy hiệu và bản đồ hoạt động cả năm trong trang tài khoản |
+| ✍️ **Blog** | Mẹo học, lộ trình cho người mới, hướng dẫn đưa web lên mạng |
+
+## Trải nghiệm
+
+- 🌗 Giao diện **sáng / tối**, đẹp trên điện thoại, máy tính bảng lẫn màn hình 2K – 4K
+- 🇻🇳 🇬🇧 **Tiếng Việt / English**, tự chọn theo ngôn ngữ trình duyệt
+- 👤 Đăng nhập bằng email, username hoặc Google — tiến độ đồng bộ trên mọi thiết bị
+- 💌 Gửi góp ý trực tiếp cho Ông Bạn ngay trên thanh menu
+
+## Dành cho chủ kênh
+
+Trang quản trị riêng giúp cập nhật toàn bộ website **không cần đụng tới code**:
+khóa học và video bài giảng, blog, lý thuyết, bố cục trang chủ, chữ trên giao diện,
+cảm nhận học viên, thông tin thanh toán, đơn hàng, thành viên và góp ý.
+
+## Công nghệ
+
+React 18 · Vite · Tailwind CSS · Firebase (Auth + Firestore) · Pyodide (chạy Python trên trình duyệt) · GitHub Pages
+
 ```bash
 npm install
 npm run dev
 ```
 
-Build bản Production:
-```bash
-npm run build
-```
-
-## Viết bài blog mới
-Tạo file `src/content/blog/<duong-dan-bai>.vi.md` (thêm `.en.md` nếu có bản tiếng Anh):
-```md
----
-title: Tiêu đề bài
-description: Một câu tóm tắt
-date: 2026-12-20
-tags: [Mẹo học, Python]
-cover: sky        # sky | amber | emerald | violet | rose | indigo
-featured: true    # tùy chọn: ghim lên đầu
 ---
 
-## Tiêu đề mục
-Nội dung **Markdown**, `code`, [link](https://...).
+<div align="center">
 
-```js run
-console.log("Khối JS có nút Chạy thử");
-```
+Làm bằng ❤️ tại Gia Lâm, Hà Nội bởi **Nguyễn Chí Công** · [ngchicong.dev@gmail.com](mailto:ngchicong.dev@gmail.com)
 
-> [!TIP]
-> Hộp mẹo (còn có [!NOTE] và [!WARN])
-```
-Ảnh để trong `public/blog/` rồi chèn `![mô tả](blog/anh.png)`.
-
-## Thêm bài lý thuyết
-Tạo file `src/content/theory/<ngon-ngu>/<so-thu-tu>-<duong-dan>.vi.md` với frontmatter `title`, `summary`, `concept` (intro, variables, conditions, loops, functions…). Thêm ngôn ngữ mới: khai báo trong `THEORY_TRACKS` ở `src/content/theory.js`.
-
-## Đa ngôn ngữ
-- Chữ giao diện: `src/i18n/messages.js` (mỗi khóa có ở cả `vi` và `en`).
-- Bản tiếng Anh của khóa học, bài tập: `src/i18n/data.js`.
-- Trang chính sách chỉ có tiếng Việt (bản chính thức theo quy định).
+</div>

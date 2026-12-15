@@ -4,7 +4,7 @@
 //
 //  Các giá trị này KHÔNG phải mật khẩu: mọi website Firebase đều công khai
 //  chúng trong trình duyệt. Dữ liệu được bảo vệ bằng Firestore Rules
-//  (file firestore.rules ở thư mục gốc). Xem hướng dẫn trong FIREBASE.md.
+//  (Firebase Console → Firestore → Rules).
 //
 //  Khi apiKey còn trống, web chạy ở "chế độ thử": đăng nhập giả lập và
 //  tiến độ chỉ lưu trên trình duyệt.

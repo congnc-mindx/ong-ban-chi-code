@@ -146,7 +146,7 @@ export default function AdminPage({ tab = '', user, authReady, onOpenAuth, onLog
   if (!isFirebaseConfigured)
     return (
       <Gate icon={ShieldAlert} title="Chưa kết nối Firebase">
-        <p>Trang quản trị lưu nội dung lên Firestore, cần kết nối Firebase trước (xem FIREBASE.md).</p>
+        <p>Trang quản trị lưu nội dung lên Firestore, cần điền cấu hình Firebase vào file .env trước.</p>
       </Gate>
     );
   if (!authReady)

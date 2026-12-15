@@ -1,3 +1,4 @@
+import { hrefFor } from '../router';
 import React, { useState, useMemo } from 'react';
 import {
   Search,
@@ -209,13 +210,13 @@ export default function CoursesPage({
 
                     <div className="mt-3">
                       {isOwned ? (
-                        <button
-                          onClick={() => onStartLanguage(course.languageId)}
+                        <a
+                          href={hrefFor('learn', course.id)}
                           className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500/15 py-2.5 text-xs font-bold text-emerald-300 ring-1 ring-emerald-500/30 transition hover:bg-emerald-500/25"
                         >
                           <Play className="h-3.5 w-3.5 fill-current" />
                           {t('courses.startLearning')}
-                        </button>
+                        </a>
                       ) : inCart ? (
                         <button
                           disabled

@@ -6,6 +6,7 @@ import { hrefFor } from '../../router';
 import Markdown from '../content/Markdown';
 import { Toc, ReadingProgress } from '../content/Toc';
 import { FacebookIcon } from '../SocialIcons';
+import BlogThumb from './BlogThumb';
 import { coverClass } from './covers';
 import { AuthorChip } from './Author';
 import { PostCard } from './BlogPage';
@@ -75,7 +76,7 @@ export default function BlogPostPage({ slug }) {
             </div>
           </div>
         </div>
-        <div className={`h-1.5 ${coverClass(post.cover)}`} />
+        {post.image ? <BlogThumb post={post} size="lg" className="aspect-[21/9] max-h-[420px] w-full" /> : <div className={`h-1.5 ${coverClass(post.cover)}`} />}
       </header>
 
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-10 sm:px-6 lg:px-8 xl:grid-cols-[1fr_minmax(0,48rem)_1fr]">

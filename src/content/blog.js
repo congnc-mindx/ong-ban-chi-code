@@ -16,6 +16,7 @@ import { parseFrontmatter, parseBlocks, readingMinutes, headingsOf } from './mar
 //  date: 2026-12-13
 //  tags: [Lộ trình, Người mới]
 //  cover: sky            (sky | amber | emerald | violet | rose | indigo)
+//  image: https://...     (thumbnail; bỏ trống = tự vẽ thumbnail mặc định)
 //  featured: true        (tùy chọn: ghim lên đầu trang blog)
 //  draft: true           (tùy chọn: ẩn bài đang viết dở)
 //  ---
@@ -48,6 +49,7 @@ function makeVersion(slug, locale, d, body, shared = {}) {
     date: String(d.date || ''),
     tags: Array.isArray(d.tags) ? d.tags : d.tags ? String(d.tags).split(',').map((x) => x.trim()).filter(Boolean) : [],
     cover: shared.cover || d.cover || 'sky',
+    image: shared.image || d.image || '',
     featured: shared.featured ?? (d.featured === 'true' || d.featured === true),
     readMinutes: readingMinutes(body || ''),
     blocks,
@@ -62,7 +64,7 @@ export function getEditablePost(slug) {
   const f = FILE_POSTS[slug];
   if (!f) return null;
   const pick = (v) => (v ? { title: v.data.title || '', description: v.data.description || '', date: String(v.data.date || ''), tags: v.data.tags || [], body: v.body } : null);
-  return { slug, source: 'file', hidden: false, draft: false, featured: f.vi?.data.featured === 'true' || f.vi?.data.featured === true, cover: f.vi?.data.cover || 'sky', vi: pick(f.vi), en: pick(f.en) };
+  return { slug, source: 'file', hidden: false, draft: false, featured: f.vi?.data.featured === 'true' || f.vi?.data.featured === true, cover: f.vi?.data.cover || 'sky', image: f.vi?.data.image || '', vi: pick(f.vi), en: pick(f.en) };
 }
 
 export function listPostSlugs() {
@@ -77,7 +79,7 @@ function rebuild() {
     if (p.source === 'file' && (FILE_POSTS[slug].vi?.data.draft === 'true' || FILE_POSTS[slug].vi?.data.draft === true)) continue;
     BY_SLUG[slug] = {};
     for (const loc of ['vi', 'en']) {
-      if (p[loc]?.title || p[loc]?.body) BY_SLUG[slug][loc] = makeVersion(slug, loc, p[loc], p[loc].body, { cover: p.cover, featured: p.featured });
+      if (p[loc]?.title || p[loc]?.body) BY_SLUG[slug][loc] = makeVersion(slug, loc, p[loc], p[loc].body, { cover: p.cover, image: p.image, featured: p.featured });
     }
   }
 }

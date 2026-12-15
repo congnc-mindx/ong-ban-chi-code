@@ -26,6 +26,7 @@ import FeedbackModal from './components/FeedbackModal';
 
 // Trang quản trị tải riêng (người xem thường không phải tải phần này)
 const AdminPage = lazy(() => import('./admin/AdminPage'));
+const CourseLearnPage = lazy(() => import('./components/learn/CourseLearnPage'));
 
 
 export default function App() {
@@ -154,6 +155,47 @@ export default function App() {
     />
   );
 
+  // Trang học khóa video: giao diện riêng toàn màn hình (kiểu Udemy)
+  if (activePage === 'learn')
+    return (
+      <div className="min-h-[100dvh] bg-canvas text-slate-100">
+        <Suspense fallback={fallback}>
+          <CourseLearnPage
+            courseId={route.params[0]}
+            lectureId={route.params[1]}
+            user={user}
+            profileName={learner.progress?.displayName || learner.progress?.username || user?.name || 'Học viên'}
+            ownedCourseIds={ownedCourseIds}
+            isAdmin={isAdmin}
+            inCart={cartIds.includes(route.params[0])}
+            onBuy={() => {
+              const c = getCourses().find((x) => x.id === route.params[0]);
+              if (c) handleAddToCart(c);
+              setCartOpen(true);
+            }}
+            onOpenCart={() => setCartOpen(true)}
+            onOpenAuth={openLogin}
+          />
+        </Suspense>
+        {authModal}
+        <CartDrawer
+          isOpen={cartOpen}
+          onClose={() => setCartOpen(false)}
+          cartCourses={cartCourses}
+          onRemoveItem={handleRemoveCartItem}
+          user={user}
+          onRequireLogin={handleRequireLogin}
+          onPlaceOrder={handlePlaceOrder}
+          onOpenLegal={handleOpenLegal}
+        />
+        {toast && (
+          <div className="fixed bottom-5 left-4 right-4 z-[60] rounded-2xl border border-sky-500/40 bg-surface px-5 py-3 text-center text-xs font-bold text-sky-200 shadow-2xl md:left-auto md:right-5 md:text-left">
+            {toast}
+          </div>
+        )}
+      </div>
+    );
+
   // Trang quản trị: giao diện riêng toàn màn hình, không header/footer của website
   if (activePage === 'admin')
     return (
@@ -255,7 +297,6 @@ export default function App() {
       </main>
 
       <Footer
-        onOpenFeedback={() => setFeedbackOpen(true)}
         onNavigate={handleNavigate}
         onOpenLegal={handleOpenLegal}
         onOpenDesignSystem={() => setDesignSystemOpen(true)}
@@ -272,7 +313,10 @@ export default function App() {
         inCart={detailCourse ? cartIds.includes(detailCourse.id) : false}
         onClose={() => setDetailCourse(null)}
         onAddToCart={handleAddToCart}
-        onStartLanguage={handleStartLanguage}
+        onLearn={(id) => {
+          setDetailCourse(null);
+          navigate('learn', id);
+        }}
       />
 
       <CartDrawer

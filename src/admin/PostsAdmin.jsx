@@ -1,3 +1,4 @@
+import BlogThumb from '../components/blog/BlogThumb';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Plus, Search, Trash2, EyeOff, RotateCcw, ExternalLink } from 'lucide-react';
 import { listPostSlugs, getEditablePost, FILE_POSTS } from '../content/blog';
@@ -128,9 +129,15 @@ export default function PostsAdmin() {
               <Field label="Đường dẫn bài" hint={draft.__new ? 'Tự tạo từ tiêu đề, có thể sửa' : `…/#/blog/${draft.slug}`}>
                 <Input value={draft.slug} disabled={!draft.__new} onChange={(x) => set({ slug: slugify(x), slugTouched: true })} placeholder="ten-bai-viet" />
               </Field>
-              <Field label="Ảnh bìa (màu)">
+              <Field label="Màu thumbnail mặc định">
                 <GradientPicker value={draft.cover} onChange={(x) => set({ cover: x })} mode="name" />
               </Field>
+              <Field label="Ảnh thumbnail (tùy chọn)" hint="Dán link ảnh 16:9. Bỏ trống = web tự vẽ thumbnail như bên cạnh" className="sm:col-span-2">
+                <Input value={draft.image || ''} onChange={(x) => set({ image: x.trim() })} placeholder="https://…" />
+              </Field>
+              <div className="sm:col-span-2">
+                <BlogThumb post={{ slug: draft.slug, title: draft.vi?.title || 'Tiêu đề bài viết', cover: draft.cover, image: draft.image }} className="aspect-video max-w-sm rounded-xl" />
+              </div>
             </div>
             <div className="mt-4 flex flex-wrap gap-5">
               <Toggle checked={!!draft.featured} onChange={(x) => set({ featured: x })} label="Ghim bài nổi bật" />

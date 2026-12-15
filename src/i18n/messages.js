@@ -210,6 +210,7 @@ const vi = {
   'detail.students': '{n} học viên',
   'detail.outcomes': 'Bạn sẽ làm được gì sau khóa học?',
   'detail.syllabus': 'Nội dung chương trình học',
+  'detail.preview': 'Học thử',
   'detail.start': 'Vào học ngay',
   'detail.inCart': 'Đã ở trong giỏ',
 
@@ -660,6 +661,7 @@ const en = {
   'detail.students': '{n} learners',
   'detail.outcomes': 'What you will be able to do',
   'detail.syllabus': 'Syllabus',
+  'detail.preview': 'Preview',
   'detail.start': 'Start learning',
   'detail.inCart': 'In your cart',
 

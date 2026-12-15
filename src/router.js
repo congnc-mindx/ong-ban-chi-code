@@ -15,6 +15,7 @@
 //  #/tai-khoan/khoa-hoc      Tab Khóa học của tôi (tien-do, huy-hieu tương tự)
 //  #/chinh-sach/bao-mat       Trang chính sách
 //  #/admin                    Trang quản trị (chỉ tài khoản quản trị)
+//  #/hoc/web-basic-01/bai-1   Học khóa video (kiểu Udemy)
 // =============================================================
 
 const PAGE_TO_SLUG = {
@@ -26,6 +27,7 @@ const PAGE_TO_SLUG = {
   account: 'tai-khoan',
   legal: 'chinh-sach',
   admin: 'admin',
+  learn: 'hoc',
 };
 const SLUG_TO_PAGE = {
   ...Object.fromEntries(Object.entries(PAGE_TO_SLUG).map(([k, v]) => [v, k])),

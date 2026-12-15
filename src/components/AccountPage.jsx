@@ -253,13 +253,13 @@ export default function AccountPage({
               </p>
             </div>
           </div>
-          <button
-            onClick={() => onStartLanguage(course.languageId)}
+          <a
+            href={hrefFor('learn', course.id)}
             className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-sky-500/15 px-4 py-2 text-xs font-bold text-sky-300 ring-1 ring-sky-500/30 hover:bg-sky-500/25"
           >
             <Play className="h-3.5 w-3.5 fill-current" />
             {t('dash.continue')}
-          </button>
+          </a>
         </div>
       ))}
     </div>
