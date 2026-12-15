@@ -16,7 +16,9 @@ import {
   BarChart3,
   Settings2,
   ExternalLink,
+  Eye,
 } from 'lucide-react';
+import { VIEW_ROLES, setViewAs } from '../admin/viewAs';
 import { NAV_ICONS, NAV_TONES, navItemHref, isNavActive } from '../data/nav';
 import { useNav } from './useNav';
 import LanguageSwitcher from './LanguageSwitcher';
@@ -126,7 +128,7 @@ function Avatar({ user, size = 'h-8 w-8 text-xs' }) {
 }
 
 // Menu tài khoản kiểu GitHub: avatar → hồ sơ, tiến độ, khóa học, huy hiệu, đăng xuất
-function AccountMenu({ user, xp, streak, syncState, onLogout, isAdmin }) {
+function AccountMenu({ user, xp, streak, syncState, onLogout, isAdmin, canPreview, viewAs }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const ref = useDismiss(open, setOpen);
@@ -195,6 +197,28 @@ function AccountMenu({ user, xp, streak, syncState, onLogout, isAdmin }) {
           </nav>
             </>
           )}
+          {canPreview && (
+            <div className="border-t border-slate-800 p-2">
+              <p className="flex items-center gap-1.5 px-3 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400">
+                <Eye className="h-3.5 w-3.5" /> Xem web như
+              </p>
+              {[['', 'Quản trị (bình thường)'], ...Object.entries(VIEW_ROLES).map(([id, r]) => [id, r.vi])].map(([id, label]) => (
+                <button
+                  key={id || 'admin'}
+                  onClick={() => {
+                    setOpen(false);
+                    setViewAs(id || null);
+                  }}
+                  className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-left text-sm transition hover:bg-slate-800/70 ${
+                    (viewAs || '') === id ? 'font-bold text-amber-300' : 'text-slate-300'
+                  }`}
+                >
+                  <span className={`h-2 w-2 shrink-0 rounded-full ${(viewAs || '') === id ? 'bg-amber-400' : 'bg-slate-700'}`} />
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="border-t border-slate-800 p-2">
             <button
               onClick={() => {
@@ -212,7 +236,7 @@ function AccountMenu({ user, xp, streak, syncState, onLogout, isAdmin }) {
   );
 }
 
-export default function Navbar({ activePage, user, authReady = true, syncState, onOpenAuth, onLogout, cartCount, onOpenCart, xp, streak, isAdmin = false, onOpenFeedback }) {
+export default function Navbar({ activePage, user, authReady = true, syncState, onOpenAuth, onLogout, cartCount, onOpenCart, xp, streak, isAdmin = false, canPreview = false, viewAs = null, onOpenFeedback }) {
   const { t, pick } = useI18n();
   const nav = useNav();
 
@@ -274,7 +298,7 @@ export default function Navbar({ activePage, user, authReady = true, syncState, 
           {!authReady ? (
             <span className="h-9 w-9 animate-pulse rounded-full bg-slate-800 md:w-40 md:rounded-xl" aria-hidden />
           ) : user ? (
-            <AccountMenu user={user} xp={xp} streak={streak} syncState={syncState} onLogout={onLogout} isAdmin={isAdmin} />
+            <AccountMenu user={user} xp={xp} streak={streak} syncState={syncState} onLogout={onLogout} isAdmin={isAdmin} canPreview={canPreview} viewAs={viewAs} />
           ) : (
             <button
               onClick={onOpenAuth}

@@ -19,9 +19,6 @@ import OrdersAdmin from './OrdersAdmin';
 import MembersAdmin from './MembersAdmin';
 import FeedbackAdmin from './FeedbackAdmin';
 import MenuAdmin from './MenuAdmin';
-import ThemeToggle from '../components/ThemeToggle';
-import { VIEW_ROLES, setViewAs } from './viewAs';
-import { navigate } from '../router';
 
 // =============================================================
 //  TRANG QUẢN TRỊ  #/admin
@@ -47,7 +44,7 @@ const TABS = [
 // Màn hình toàn trang (chưa đăng nhập / chưa có quyền) — không có header của website
 function Gate({ icon: Icon, title, children }) {
   return (
-    <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-canvas px-4 py-10 text-center">
+    <div className="keep-dark flex min-h-[100dvh] flex-col items-center justify-center bg-canvas px-4 py-10 text-center">
       <a href={hrefFor('home')} className="mb-10 flex items-center gap-3">
         <img src={`${import.meta.env.BASE_URL}avatar.png`} alt="" className="h-10 w-10 rounded-xl" />
         <span className="text-left leading-tight">
@@ -86,26 +83,6 @@ function Overview() {
           </a>
         ))}
       </div>
-      <Card title="Xem web như người dùng">
-        <p className="-mt-2 mb-4 text-xs text-slate-400">
-          Chọn một vai trò để xem website đúng như người đó thấy (menu, nút mua, khóa học bị khóa…). Chỉ đổi hiển thị trên máy này, không đổi dữ liệu thật. Thanh màu vàng ở cuối trang giúp đổi vai trò hoặc thoát.
-        </p>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          {Object.entries(VIEW_ROLES).map(([id, r]) => (
-            <button
-              key={id}
-              onClick={() => {
-                setViewAs(id);
-                navigate('home');
-              }}
-              className="flex items-center gap-3 rounded-xl border border-slate-800 bg-canvas px-4 py-3 text-left text-sm font-semibold text-slate-200 transition hover:border-amber-400/50 hover:text-white"
-            >
-              <Eye className="h-4 w-4 shrink-0 text-amber-400" />
-              {r.vi}
-            </button>
-          ))}
-        </div>
-      </Card>
       <Card title="Bắt đầu nhanh">
         <ul className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
           {TABS.slice(1).map((t) => (
@@ -175,7 +152,7 @@ export default function AdminPage({ tab = '', user, authReady, onOpenAuth, onLog
     );
   if (!authReady)
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center text-slate-400">
+      <div className="keep-dark flex min-h-[100dvh] items-center justify-center bg-canvas text-slate-400">
         <Loader2 className="h-5 w-5 animate-spin" />
       </div>
     );
@@ -233,32 +210,13 @@ export default function AdminPage({ tab = '', user, authReady, onOpenAuth, onLog
         <a href={hrefFor('home')} target="_blank" rel="noreferrer" className="flex flex-1 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-400 transition hover:bg-slate-800/60 hover:text-white">
           <ExternalLink className="h-4 w-4" /> Xem website
         </a>
-        <ThemeToggle />
       </div>
-      <label className="flex items-center gap-2 rounded-xl px-3 py-1.5 text-sm font-semibold text-slate-400">
-        <Eye className="h-4 w-4 shrink-0" />
-        <select
-          value=""
-          onChange={(e) => {
-            if (!e.target.value) return;
-            setViewAs(e.target.value);
-            navigate('home');
-          }}
-          className="min-w-0 flex-1 cursor-pointer bg-transparent text-sm font-semibold text-slate-400 focus:outline-none"
-          aria-label="Xem web với vai trò"
-        >
-          <option value="">Xem web như…</option>
-          {Object.entries(VIEW_ROLES).map(([id, r]) => (
-            <option key={id} value={id}>{r.vi}</option>
-          ))}
-        </select>
-      </label>
       <UserBox user={user} onLogout={onLogout} />
     </div>
   );
 
   return (
-    <div className="min-h-[100dvh] bg-canvas lg:grid lg:grid-cols-[clamp(220px,15vw,300px)_minmax(0,1fr)]">
+    <div className="keep-dark min-h-[100dvh] bg-canvas text-slate-100 lg:grid lg:grid-cols-[clamp(220px,15vw,300px)_minmax(0,1fr)]">
       {/* Sidebar cố định (máy tính) */}
       <aside className="sticky top-0 hidden h-[100dvh] flex-col gap-6 border-r border-slate-800/80 bg-panel p-4 lg:flex">
         <Brand />

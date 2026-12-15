@@ -230,6 +230,8 @@ export default function App() {
         onOpenAuth={openLogin}
         onLogout={handleLogout}
         isAdmin={isAdmin}
+        canPreview={realIsAdmin}
+        viewAs={previewing ? viewAs : null}
         onOpenFeedback={() => setFeedbackOpen(true)}
         cartCount={cartIds.length}
         onOpenCart={() => setCartOpen(true)}
@@ -302,6 +304,11 @@ export default function App() {
             syncState={learner.syncState}
             orders={learner.orders}
             onSaveProfile={learner.saveProfile}
+            onDeleteAccount={async () => {
+              await learner.deleteAccount();
+              navigate('home');
+              showToast(t('acc.deleted'));
+            }}
             xp={xp}
             streak={streak}
             solvedIds={solvedIds}

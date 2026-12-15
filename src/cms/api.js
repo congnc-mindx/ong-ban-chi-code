@@ -144,3 +144,17 @@ export async function deleteFeedback(id) {
   const { db, fsMod } = await getFirebase();
   await fsMod.deleteDoc(fsMod.doc(db, 'feedback', id));
 }
+
+// Xóa hồ sơ thành viên (dữ liệu trên Firestore). Tài khoản đăng nhập phải xóa
+// trong Firebase Console → Authentication (trình duyệt không có quyền này).
+export async function deleteMemberData(m) {
+  const { db, fsMod } = await getFirebase();
+  const delWhere = async (col) => {
+    const snap = await fsMod.getDocs(fsMod.query(fsMod.collection(db, col), fsMod.where('uid', '==', m.uid)));
+    await Promise.all(snap.docs.map((d) => fsMod.deleteDoc(d.ref)));
+  };
+  await delWhere('course_comments').catch(() => {});
+  await fsMod.deleteDoc(fsMod.doc(db, 'leaderboard', m.uid)).catch(() => {});
+  if (m.username) await fsMod.deleteDoc(fsMod.doc(db, 'usernames', m.username)).catch(() => {});
+  await fsMod.deleteDoc(fsMod.doc(db, 'users', m.uid));
+}

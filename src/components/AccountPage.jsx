@@ -22,6 +22,7 @@ import {
   Clock,
   CheckCircle2,
   Receipt,
+  Trash2,
 } from 'lucide-react';
 import { INITIAL_BADGES } from '../data/dashboard';
 import { dayKey } from '../store/useLearner';
@@ -88,6 +89,65 @@ function SignInPrompt({ onOpenAuth }) {
   );
 }
 
+// Vùng nguy hiểm: xóa vĩnh viễn tài khoản. Phải gõ đúng username (hoặc XOA) để xác nhận.
+function DeleteAccount({ user, onDelete }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [confirmText, setConfirmText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const word = user.username || 'XOA';
+  if (!onDelete) return null;
+  const run = async () => {
+    setBusy(true);
+    setErr('');
+    try {
+      await onDelete();
+    } catch (e) {
+      setErr(e?.code === 'auth/requires-recent-login' ? t('acc.deleteRelogin') : t('acc.deleteError'));
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/5 p-3">
+      {!open ? (
+        <button type="button" onClick={() => setOpen(true)} className="flex items-center gap-1.5 text-xs font-bold text-rose-400 hover:text-rose-300">
+          <Trash2 className="h-3.5 w-3.5" /> {t('acc.deleteTitle')}
+        </button>
+      ) : (
+        <div className="space-y-2.5">
+          <p className="text-xs font-bold text-rose-300">{t('acc.deleteTitle')}</p>
+          <p className="text-[11px] leading-relaxed text-slate-400">{t('acc.deleteWarn')}</p>
+          <label className="block text-[11px] text-slate-400">
+            {t('acc.deleteType', { word })}
+            <input
+              value={confirmText}
+              onChange={(e) => setConfirmText(e.target.value)}
+              autoComplete="off"
+              className="mt-1 w-full rounded-lg border border-slate-700 bg-canvas px-3 py-1.5 font-mono text-sm text-white focus:border-rose-500 focus:outline-none"
+            />
+          </label>
+          {err && <p role="alert" className="text-[11px] text-rose-300">{err}</p>}
+          <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={busy || confirmText.trim() !== word}
+              onClick={run}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-40"
+            >
+              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+              {t('acc.deleteConfirm')}
+            </button>
+            <button type="button" onClick={() => { setOpen(false); setConfirmText(''); setErr(''); }} className="rounded-lg px-3 py-1.5 text-xs font-bold text-slate-400 hover:text-white">
+              {t('acc.cancel')}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function AccountPage({
   tab = '',
   user,
@@ -96,6 +156,7 @@ export default function AccountPage({
   syncState,
   orders = [],
   onSaveProfile,
+  onDeleteAccount,
   xp,
   streak,
   solvedIds,
@@ -380,6 +441,7 @@ export default function AccountPage({
                   {t('acc.cancel')}
                 </button>
               </div>
+              <DeleteAccount user={user} onDelete={onDeleteAccount} />
             </form>
           ) : (
             <>

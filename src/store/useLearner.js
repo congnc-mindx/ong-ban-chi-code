@@ -14,6 +14,7 @@ import {
   syncUsernameEmail,
   syncLeaderboard,
   removeLeaderboard,
+  deleteMyAccount,
 } from '../firebase';
 
 // =============================================================
@@ -301,6 +302,19 @@ export function useLearner() {
     setProgress((p) => p);
   }, []);
 
+  // Xóa vĩnh viễn tài khoản đang đăng nhập (và tiến độ trên máy này)
+  const deleteAccount = useCallback(async () => {
+    if (isFirebaseConfigured) await deleteMyAccount(user?.username);
+    try {
+      localStorage.removeItem(LOCAL_KEY);
+    } catch {
+      /* bị chặn */
+    }
+    guestRef.current = sanitize({});
+    setProgress(sanitize({}));
+    setUser(null);
+  }, [user]);
+
   const setHideRank = useCallback((hide) => setProgress((p) => ({ ...p, hideRank: !!hide })), []);
 
   const logout = useCallback(async () => {
@@ -326,6 +340,7 @@ export function useLearner() {
     localLogin,
     logout,
     setHideRank,
+    deleteAccount,
     lockedNotice,
     isCloud: isFirebaseConfigured,
   };

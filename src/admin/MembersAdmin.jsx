@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Search, RefreshCw, Lock, Unlock, BookOpen, X, Flame, Zap, Code2, GraduationCap, ChevronRight } from 'lucide-react';
-import { loadMembers, setMemberCourses, setMemberLocked, ADMIN_EMAIL } from '../cms/api';
+import { Search, RefreshCw, Lock, Unlock, BookOpen, X, Trash2, Flame, Zap, Code2, GraduationCap, ChevronRight } from 'lucide-react';
+import { loadMembers, setMemberCourses, setMemberLocked, deleteMemberData, ADMIN_EMAIL } from '../cms/api';
 import { getCourses } from '../data/courses';
 import { Btn, Card, useSaver, inputCls } from './ui';
 
@@ -23,7 +23,7 @@ function Avatar({ m, size = 'h-10 w-10 text-sm' }) {
   return <span className={`flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-500 to-indigo-600 font-bold text-white ${size}`}>{ch}</span>;
 }
 
-function MemberDrawer({ m, onClose, onChanged }) {
+function MemberDrawer({ m, onClose, onChanged, onRemoved }) {
   const courses = getCourses();
   const [owned, setOwned] = useState(m.ownedCourseIds);
   const [reason, setReason] = useState(m.lockReason);
@@ -120,6 +120,28 @@ function MemberDrawer({ m, onClose, onChanged }) {
           >
             {m.locked ? <Unlock className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
             {m.locked ? 'Mở khóa' : 'Khóa tài khoản'}
+          </Btn>
+        </div>
+        <div className="mt-4 rounded-2xl border border-rose-500/30 bg-rose-500/5 p-4">
+          <h3 className="flex items-center gap-2 text-sm font-bold text-white">
+            <Trash2 className="h-4 w-4 text-rose-400" /> Xóa hồ sơ thành viên
+          </h3>
+          <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+            Xóa hồ sơ, XP, tiến độ, khóa học đã mở, bình luận và tên trên bảng xếp hạng. Tài khoản đăng nhập vẫn còn — muốn chặn hẳn thì xóa thêm trong Firebase Console → Authentication, hoặc dùng “Khóa tài khoản” ở trên.
+          </p>
+          <Btn
+            variant="danger"
+            busy={saver.saving}
+            className="mt-3"
+            onClick={() => {
+              if (window.prompt(`Gõ ${m.username || 'XOA'} để xác nhận xóa`) !== (m.username || 'XOA')) return;
+              saver.run(async () => {
+                await deleteMemberData(m);
+                onRemoved(m.uid);
+              });
+            }}
+          >
+            <Trash2 className="h-3.5 w-3.5" /> Xóa hồ sơ
           </Btn>
         </div>
         {saver.error && <p className="mt-3 text-xs text-rose-400">{saver.error}</p>}
@@ -250,6 +272,10 @@ export default function MembersAdmin() {
           m={opened}
           onClose={() => setOpenUid(null)}
           onChanged={(nm) => setMembers((ms) => ms.map((x) => (x.uid === nm.uid ? nm : x)))}
+          onRemoved={(uid) => {
+            setOpenUid(null);
+            setMembers((ms) => ms.filter((x) => x.uid !== uid));
+          }}
         />
       )}
     </div>

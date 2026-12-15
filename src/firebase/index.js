@@ -306,3 +306,25 @@ export async function loadLeaderboard(field = 'xp', max = 100) {
   snap.forEach((d) => out.push({ uid: d.id, ...d.data() }));
   return out;
 }
+
+// ---------- Xóa tài khoản của chính mình ----------
+// Firebase chỉ cho xóa khi vừa đăng nhập gần đây (~5 phút): kiểm tra trước để
+// không xóa dữ liệu rồi mới phát hiện không xóa được tài khoản.
+export async function deleteMyAccount(username) {
+  const { auth, authMod, db, fsMod } = await getFirebase();
+  const me = auth.currentUser;
+  if (!me) throw Object.assign(new Error('not-signed-in'), { code: 'auth/no-current-user' });
+  const last = Date.parse(me.metadata?.lastSignInTime || '') || 0;
+  if (Date.now() - last > 4.5 * 60 * 1000) throw Object.assign(new Error('recent-login'), { code: 'auth/requires-recent-login' });
+
+  const uid = me.uid;
+  const delWhere = async (col) => {
+    const snap = await fsMod.getDocs(fsMod.query(fsMod.collection(db, col), fsMod.where('uid', '==', uid)));
+    await Promise.all(snap.docs.map((d) => fsMod.deleteDoc(d.ref).catch(() => {})));
+  };
+  await Promise.all([delWhere('course_notes'), delWhere('course_comments'), delWhere('course_progress')]).catch(() => {});
+  await fsMod.deleteDoc(fsMod.doc(db, 'leaderboard', uid)).catch(() => {});
+  if (username) await fsMod.deleteDoc(fsMod.doc(db, 'usernames', username)).catch(() => {});
+  await fsMod.deleteDoc(fsMod.doc(db, 'users', uid)).catch(() => {});
+  await authMod.deleteUser(me);
+}

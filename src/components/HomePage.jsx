@@ -121,7 +121,7 @@ export default function HomePage({
                   <span className="h-3 w-3 rounded-full bg-amber-400/80" />
                   <span className="h-3 w-3 rounded-full bg-emerald-400/80" />
                   <span className="ml-2 font-mono text-xs text-slate-400">
-                    chicode-ide.js
+                    ong-ban-chi-code.js
                   </span>
                 </div>
                 <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-300">
@@ -132,19 +132,20 @@ export default function HomePage({
               <div className="p-5 font-mono text-xs leading-6 sm:text-[13px]">
                 <pre className="overflow-x-auto text-slate-200">
                   <code>
-                    <span className="text-sky-400">function</span>{' '}
-                    <span className="text-amber-300">tinhTongDonHang</span>(giaGoc, giam) {'{\n'}
-                    {'  '}
-                    <span className="text-slate-500">{t('home.codeComment')}</span>
+                    <span className="text-sky-400">const</span> <span className="text-amber-300">ongBan</span> = {'{\n'}
+                    {'  '}ten: <span className="text-emerald-300">"Ông Bạn Chí Code"</span>,{'\n'}
+                    {'  '}day: [<span className="text-emerald-300">"Python"</span>, <span className="text-emerald-300">"JS"</span>, <span className="text-emerald-300">"Scratch"</span>, <span className="text-emerald-300">"AI"</span>],{'\n'}
+                    {'  '}slogan: <span className="text-emerald-300">"{t('brand.tagline')}"</span>,{'\n'}
+                    {'};\n\n'}
+                    <span className="text-sky-400">function</span> <span className="text-amber-300">hocCung</span>(ban) {'{\n'}
+                    {'  '}<span className="text-slate-500">{t('home.codeComment')}</span>
                     {'\n'}
-                    {'  '}
-                    <span className="text-sky-400">return</span> Math.
-                    <span className="text-emerald-300">round</span>(giaGoc * (1 - giam / 100));
+                    {'  '}<span className="text-sky-400">return</span> <span className="text-emerald-300">{'`${ban} + ${ongBan.ten} = 🚀`'}</span>;
                     {'\n}\n\n'}
                     <span className="text-slate-500">{t('home.codeResult')}</span>
                     {'\n'}
-                    <span className="text-emerald-400">✔</span> tinhTongDonHang(500000, 20) ==={' '}
-                    <span className="text-sky-300">400000</span>
+                    <span className="text-emerald-400">✔</span> hocCung(<span className="text-emerald-300">"Bạn"</span>){' '}
+                    <span className="text-slate-500">→</span> <span className="text-sky-300">"Bạn + Ông Bạn Chí Code = 🚀"</span>
                   </code>
                 </pre>
 
