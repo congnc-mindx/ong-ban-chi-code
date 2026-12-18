@@ -21,7 +21,7 @@ const TXT = {
     title: 'Học code như có một ông bạn ngồi cạnh',
     intro:
       'Ông Bạn Chí Code bắt đầu từ những video ngắn dạy tin học, lập trình cho học sinh. Website này gom mọi thứ về một chỗ: bài lý thuyết dễ hiểu, bài tập chấm điểm tự động và khóa học video — để bạn tự tay làm ra sản phẩm, không học vẹt.',
-    slogan: 'Ông Bạn chỉ code, còn bạn tự làm nhé!',
+    slogan: 'Ông bạn Chí Code, giúp mấy ní dốt, chỉ dạy ý tốt!',
     m1: 'Dễ hiểu trước, đúng chuẩn sau',
     m1d: 'Ví dụ đời thường, ngôn ngữ của học sinh — hiểu bản chất rồi mới đi sâu.',
     m2: 'Học đi đôi với làm',
@@ -57,7 +57,7 @@ const TXT = {
     title: 'Learn to code like a friend is sitting next to you',
     intro:
       'Ông Bạn Chí Code started as short videos teaching computing and coding to students. This site brings it all together: easy theory, auto-graded exercises and video courses — so you build real things instead of memorising.',
-    slogan: 'I just code, the rest is on you!',
+    slogan: 'Your coding buddy — plain lessons, good ideas!',
     m1: 'Clear first, rigorous next',
     m1d: 'Everyday examples in plain words — understand the idea, then go deeper.',
     m2: 'Learn by doing',

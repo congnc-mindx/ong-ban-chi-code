@@ -25,6 +25,7 @@ import { useI18n } from './i18n';
 import { useLearner } from './store/useLearner';
 import MobileTabBar from './components/MobileTabBar';
 import FeedbackModal from './components/FeedbackModal';
+import PlaygroundFab from './components/PlaygroundFab';
 
 // Trang quản trị tải riêng (người xem thường không phải tải phần này)
 const AdminPage = lazy(() => import('./admin/AdminPage'));
@@ -357,6 +358,7 @@ export default function App() {
         onOpenLegal={handleOpenLegal}
       />
 
+      <PlaygroundFab activePage={activePage} />
       {previewing && <ViewAsBar role={viewAs} />}
       <FeedbackModal open={feedbackOpen} onClose={() => setFeedbackOpen(false)} user={user} />
 
@@ -364,7 +366,7 @@ export default function App() {
 
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-4 right-4 z-[60] rounded-2xl text-center lg:bottom-5 lg:left-auto lg:right-5 lg:text-left border border-sky-500/40 bg-surface px-5 py-3 text-xs font-bold text-sky-200 shadow-2xl shadow-sky-950/80">
+        <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-4 right-4 z-[60] rounded-2xl text-center lg:bottom-24 lg:left-auto lg:right-6 lg:text-left border border-sky-500/40 bg-surface px-5 py-3 text-xs font-bold text-sky-200 shadow-2xl shadow-sky-950/80">
           {toast}
         </div>
       )}

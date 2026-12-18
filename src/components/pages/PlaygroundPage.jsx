@@ -125,11 +125,12 @@ const load = (l) => {
   }
 };
 
-export default function PlaygroundPage({ params = [] }) {
+export default function PlaygroundPage({ params = [], embedded = false }) {
   const { lang } = useI18n();
   const T = (k) => (TXT[lang] || TXT.vi)[k];
-  const langId = LANGS[params[0]] ? params[0] : 'js';
-  const sharedCode = params[1] ? dec(params[1]) : null;
+  const [embLang, setEmbLang] = useState('js');
+  const langId = embedded ? embLang : LANGS[params[0]] ? params[0] : 'js';
+  const sharedCode = !embedded && params[1] ? dec(params[1]) : null;
   const [code, setCode] = useState(() => sharedCode ?? load(langId));
   const [isShared, setIsShared] = useState(!!sharedCode);
   const [output, setOutput] = useState(null);
@@ -223,9 +224,9 @@ export default function PlaygroundPage({ params = [] }) {
   const btn = 'inline-flex items-center gap-1.5 rounded-xl border border-slate-700 px-3 py-2 text-xs font-bold text-slate-300 transition hover:border-slate-500 hover:text-white';
 
   return (
-    <div className="mx-auto max-w-[1600px] px-3 py-6 sm:px-6 lg:px-8">
+    <div className={embedded ? 'flex h-full flex-col p-3' : 'mx-auto max-w-[1600px] px-3 py-6 sm:px-6 lg:px-8'}>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
+        <div className={embedded ? 'hidden' : ''}>
           <h1 className="flex items-center gap-2 text-2xl font-extrabold text-white sm:text-3xl">
             <SquareTerminal className="h-7 w-7 text-cyan-400" /> {T('title')}
           </h1>
@@ -235,7 +236,7 @@ export default function PlaygroundPage({ params = [] }) {
           {Object.entries(LANGS).map(([id, l]) => (
             <button
               key={id}
-              onClick={() => navigate('playground', id)}
+              onClick={() => (embedded ? setEmbLang(id) : navigate('playground', id))}
               className={`rounded-xl px-3 py-2 text-xs font-bold transition sm:px-4 ${langId === id ? 'bg-sky-500 text-white' : 'text-slate-400 hover:text-white'}`}
             >
               {l.name}
@@ -246,9 +247,9 @@ export default function PlaygroundPage({ params = [] }) {
 
       {isShared && <p className="mt-4 rounded-xl border border-sky-500/30 bg-sky-500/10 px-4 py-2.5 text-xs text-sky-200">{T('shared')}</p>}
 
-      <div className="keep-dark mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className={`keep-dark grid grid-cols-1 gap-3 ${embedded ? 'mt-3 min-h-0 flex-1 grid-rows-[minmax(0,1.4fr)_minmax(0,1fr)]' : 'mt-5 gap-4 lg:grid-cols-2'}`}>
         {/* Trình soạn code */}
-        <section className="flex min-h-[420px] flex-col overflow-hidden rounded-2xl border border-slate-800 bg-canvas lg:h-[calc(100dvh-15rem)]">
+        <section className={`flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-canvas ${embedded ? 'min-h-0' : 'min-h-[420px] lg:h-[calc(100dvh-15rem)]'}`}>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-surface px-3 py-2">
             <span className="font-mono text-xs text-slate-400">{LANGS[langId].file}</span>
             <div className="flex flex-wrap gap-1.5">
@@ -299,7 +300,7 @@ export default function PlaygroundPage({ params = [] }) {
         </section>
 
         {/* Kết quả */}
-        <section className="flex min-h-[320px] flex-col overflow-hidden rounded-2xl border border-slate-800 bg-canvas lg:h-[calc(100dvh-15rem)]">
+        <section className={`flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-canvas ${embedded ? 'min-h-0' : 'min-h-[320px] lg:h-[calc(100dvh-15rem)]'}`}>
           <div className="flex items-center justify-between border-b border-slate-800 bg-surface px-3 py-2.5">
             <span className="text-xs font-bold text-slate-300">{langId === 'web' ? T('preview') : T('output')}</span>
             {langId !== 'web' && output && (

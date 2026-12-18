@@ -21,7 +21,7 @@ export default function TheoryPage({ readLessonIds }) {
           {/* Ảnh thương hiệu + câu khẩu hiệu */}
           <div className="order-last hidden flex-col items-center lg:flex">
             <div className="relative rounded-2xl border border-slate-700 bg-surface px-4 py-3 text-sm font-semibold text-slate-200 shadow-xl">
-              {t('auth.slogan')}
+              {t('brand.motto')}
               <span className="absolute -bottom-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 border-b border-r border-slate-700 bg-surface" />
             </div>
             <img src={`${import.meta.env.BASE_URL}avatar.png`} alt="Ông Bạn Chí Code" className="mt-5 h-48 w-48 rounded-[2.5rem] border border-slate-700 shadow-glow" />
