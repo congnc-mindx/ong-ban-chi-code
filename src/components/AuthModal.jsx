@@ -32,6 +32,7 @@ const inputCls =
 export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOpenLegal, onLocalLogin, isCloud }) {
   const { t } = useI18n();
   const [view, setView] = useState(mode || 'login'); // login | register | reset
+  const [idFocus, setIdFocus] = useState(false);
   const [identifier, setIdentifier] = useState(''); // email HOẶC username (cả đăng nhập lẫn đăng ký)
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
@@ -171,7 +172,7 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
           <div className="pointer-events-none absolute -top-16 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full bg-sky-300/30 blur-3xl" />
           <img src={`${base}avatar.png`} alt="Ông Bạn Chí Code" className="relative h-32 w-32 rounded-[2rem] shadow-2xl ring-4 ring-white/15" />
           <p className="relative mt-5 text-lg font-extrabold leading-snug text-white">Ông Bạn Chí Code</p>
-          <p className="relative mt-1 text-xs italic text-sky-100/90">“{t('auth.slogan')}”</p>
+          <p className="relative mt-1 text-xs italic text-sky-100/90">“{t('brand.motto')}”</p>
           <ul className="relative mt-6 space-y-2 text-left text-[11px] font-medium text-sky-50">
             {[t('auth.perk1'), t('auth.perk2'), t('auth.perk3')].map((item) => (
               <li key={item} className="flex items-start gap-2">
@@ -251,13 +252,19 @@ export default function AuthModal({ mode, onModeChange, onClose, onSuccess, onOp
                     required
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value.replace(/\s/g, ''))}
+                    onFocus={() => setIdFocus(true)}
+                    onBlur={() => setIdFocus(false)}
                     placeholder={t('auth.identifier')}
                     className={`${inputCls} pl-10`}
                   />
+                  {/* Gợi ý nổi (không đẩy bố cục): đang gõ email → username sẽ tự tạo */}
+                  {view === 'register' && idFocus && identifier && (isEmailId || nameHint) && (
+                    <div role="status" className="absolute left-0 right-0 top-full z-20 mt-2 animate-[pop_.15s_ease-out] rounded-xl border border-sky-500/40 bg-elevated px-3 py-2 text-[11px] leading-snug shadow-xl shadow-black/40">
+                      <span className="absolute -top-1.5 left-6 h-3 w-3 rotate-45 border-l border-t border-sky-500/40 bg-elevated" />
+                      {isEmailId ? <span className="relative flex items-center gap-1.5 text-sky-200"><Info className="h-3.5 w-3.5 shrink-0" />{t('auth.regEmailHint')}</span> : <span className="relative">{nameHint}</span>}
+                    </div>
+                  )}
                 </div>
-                {view === 'register' && (
-                  <p className="mt-1 min-h-[1rem] px-1 text-[11px]">{isEmailId ? <span className="text-slate-500">{t('auth.regEmailHint')}</span> : nameHint}</p>
-                )}
               </div>
 
               {view !== 'reset' && (

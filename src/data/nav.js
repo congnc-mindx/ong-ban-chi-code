@@ -78,7 +78,6 @@ export const DEFAULT_NAV = [
       { id: 'courses', page: 'courses', icon: 'book', tone: 'sky', label: { vi: 'Khóa học', en: 'Courses' }, desc: { vi: 'Khóa video bài bản, từ miễn phí đến Pro', en: 'Structured video courses, free to Pro' } },
       { id: 'theory', page: 'theory', icon: 'cap', tone: 'violet', label: { vi: 'Lý thuyết', en: 'Theory' }, desc: { vi: 'Ngôn ngữ, công cụ, kiến thức nền tảng — đọc là hiểu', en: 'Languages, tools and fundamentals made simple' } },
       { id: 'practice', page: 'practice', icon: 'code', tone: 'emerald', label: { vi: 'Luyện code', en: 'Practice' }, desc: { vi: 'Bài tập 3 cấp độ, chấm điểm tự động', en: 'Auto-graded exercises in 3 levels' } },
-      { id: 'playground', page: 'playground', icon: 'terminal', tone: 'cyan', label: { vi: 'Sân chơi code', en: 'Playground' }, desc: { vi: 'Gõ và chạy thử JS, Python, HTML tự do', en: 'Write and run JS, Python, HTML freely' } },
     ],
   },
   {

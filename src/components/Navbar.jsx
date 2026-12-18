@@ -252,7 +252,7 @@ export default function Navbar({ activePage, user, authReady = true, syncState, 
             <span className="block whitespace-nowrap text-sm font-extrabold leading-tight tracking-tight text-white max-[440px]:leading-[1.05] sm:text-base">
               Ông Bạn <span className="text-sky-400 max-[440px]:block">Chí Code</span>
             </span>
-            <span className="hidden text-[11px] font-medium text-slate-400 min-[441px]:block">{t('brand.tagline')}</span>
+            <span className="hidden text-[11px] font-medium text-slate-400 min-[441px]:block">{t('brand.motto')}</span>
           </div>
         </a>
 
