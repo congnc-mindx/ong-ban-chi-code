@@ -22,6 +22,7 @@ export const ROADMAPS = [
       { type: 'practice', language: 'htmlcss', title: { vi: 'Luyện HTML & CSS', en: 'Practice HTML & CSS' } },
       { type: 'theory', track: 'javascript', title: { vi: 'JavaScript', en: 'JavaScript' }, note: { vi: 'Biến, hàm, mảng, DOM, sự kiện', en: 'Variables, functions, arrays, DOM, events' } },
       { type: 'practice', language: 'javascript', title: { vi: 'Luyện JavaScript', en: 'Practice JavaScript' } },
+      { type: 'theory', track: 'git', title: { vi: 'Git & làm việc nhóm', en: 'Git & teamwork' }, note: { vi: 'Commit, nhánh, Pull Request, gỡ conflict', en: 'Commits, branches, pull requests, conflicts' } },
       { type: 'course', courseId: 'web-basic-01', title: { vi: 'Khóa Web Basic Thực Chiến', en: 'Web Basics course' } },
       { type: 'course', courseId: 'js-core-02', title: { vi: 'Khóa JavaScript làm dự án', en: 'JavaScript projects course' } },
       { type: 'course', courseId: 'react-tailwind-pro-03', title: { vi: 'React + Tailwind Pro', en: 'React + Tailwind Pro' } },

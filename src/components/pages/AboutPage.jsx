@@ -35,7 +35,7 @@ const TXT = {
     faq: [
       ['Website có miễn phí không?', 'Toàn bộ lý thuyết, luyện code, sân chơi code và các khóa có nhãn "Miễn phí" đều miễn phí. Chỉ các khóa Pro mới cần mua.'],
       ['Bao nhiêu tuổi thì học được?', 'Scratch phù hợp từ lớp 3. Python, HTML & CSS, JavaScript phù hợp từ lớp 6. Các bài đều viết cho học sinh cấp 2 cũng hiểu được.'],
-      ['Có cần cài phần mềm gì không?', 'Không. Mọi ví dụ và bài tập chạy ngay trên trình duyệt, kể cả trên điện thoại. Riêng GameMaker, Qt Designer bạn cần cài để làm sản phẩm thật.'],
+      ['Có cần cài phần mềm gì không?', 'Không. Mọi ví dụ và bài tập chạy ngay trên trình duyệt, kể cả trên điện thoại. Riêng GameMaker, Qt Designer, Git bạn cần cài để làm sản phẩm thật.'],
       ['Mua khóa học thế nào?', 'Thêm khóa vào giỏ, quét mã QR chuyển khoản với nội dung là mã đơn. Ông Bạn xác nhận xong, khóa học tự mở trong tài khoản của bạn.'],
       ['Tiến độ học có bị mất không?', 'Khi đăng nhập, tiến độ, XP, ghi chú được lưu trên máy chủ và đồng bộ mọi thiết bị.'],
       ['Tôi muốn gợi ý bài học mới?', 'Gửi qua form liên hệ bên dưới hoặc nút góp ý trên thanh menu — mọi ý kiến đều được đọc.'],
@@ -71,7 +71,7 @@ const TXT = {
     faq: [
       ['Is the site free?', 'All theory, practice, the playground and courses labelled "Free" are free. Only Pro courses are paid.'],
       ['What age is it for?', 'Scratch suits age 8+. Python, HTML & CSS and JavaScript suit age 11+. Lessons are written so middle-schoolers can follow.'],
-      ['Do I need to install anything?', 'No. Examples and exercises run in the browser, even on phones. GameMaker and Qt Designer need installing to build real apps.'],
+      ['Do I need to install anything?', 'No. Examples and exercises run in the browser, even on phones. GameMaker, Qt Designer and Git need installing to build real apps.'],
       ['How do I buy a course?', 'Add it to the cart and scan the bank QR with the order code as the transfer note. Once confirmed, the course unlocks in your account.'],
       ['Will I lose my progress?', 'When logged in, progress, XP and notes are stored online and synced across devices.'],
       ['Can I suggest new lessons?', 'Use the contact form below or the feedback button in the menu — every message is read.'],

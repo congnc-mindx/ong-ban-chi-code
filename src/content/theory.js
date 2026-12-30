@@ -33,7 +33,7 @@ export const THEORY_GROUPS = [
   {
     id: 'foundations',
     label: { vi: 'Kiến thức nền tảng', en: 'Computer science fundamentals' },
-    desc: { vi: 'Tư duy dùng được với mọi ngôn ngữ: hướng đối tượng, thuật toán, cấu trúc dữ liệu.', en: 'Ideas that work in any language: OOP, algorithms, data structures.' },
+    desc: { vi: 'Tư duy dùng được với mọi ngôn ngữ: hướng đối tượng, thuật toán, cấu trúc dữ liệu, Git và làm việc nhóm.', en: 'Ideas that work in any language: OOP, algorithms, data structures, Git and teamwork.' },
   },
 ];
 
@@ -164,6 +164,21 @@ export const THEORY_TRACKS = [
     desc: {
       vi: 'Tìm kiếm, sắp xếp, đệ quy — nền tảng thi Tin.',
       en: 'Searching, sorting, recursion — contest basics.',
+    },
+  },
+  {
+    id: 'git',
+    group: 'foundations',
+    name: 'Git & làm việc nhóm',
+    nameEn: 'Git & Teamwork',
+    shortTag: 'GIT',
+    badgeColor: 'bg-rose-400/15 text-rose-300 border-rose-400/30',
+    glowColor: 'hover:border-rose-400/50',
+    accent: 'from-rose-500 to-orange-500',
+    practiceId: null,
+    desc: {
+      vi: 'Commit, nhánh, Pull Request, gỡ conflict.',
+      en: 'Commits, branches, pull requests, conflicts.',
     },
   },
 ];
