@@ -42,7 +42,7 @@ const colors = {};
 for (const p of PALETTES) colors[p] = Object.fromEntries(SHADES.map((s) => [s, v(`${p}-${s}`)]));
 
 export default {
-  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}', './src/content/roadmap/paths/*.md'],
   theme: {
     extend: {
       fontFamily: {

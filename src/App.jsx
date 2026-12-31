@@ -297,7 +297,7 @@ export default function App() {
           (route.params[0] ? <BlogPostPage slug={route.params[0]} /> : <BlogPage />)}
 
         {activePage === 'legal' && <LegalPage docId={legalId} onOpenDoc={handleOpenLegal} />}
-        {activePage === 'roadmap' && <RoadmapPage params={route.params} progress={learner.progress} ownedCourseIds={ownedCourseIds} />}
+        {activePage === 'roadmap' && <RoadmapPage params={route.params} user={user} progress={learner.progress} />}
         {activePage === 'playground' && <PlaygroundPage params={route.params} />}
         {activePage === 'leaderboard' && (
           <LeaderboardPage user={user} progress={learner.progress} streak={learner.streak} onOpenAuth={openLogin} onSetHideRank={learner.setHideRank} />
