@@ -1,23 +1,28 @@
 import React, { useEffect, useState } from 'react';
-import { Home, BookOpen, GraduationCap, Code2, LayoutGrid, X, ExternalLink } from 'lucide-react';
+import { Home, BookOpen, GraduationCap, Code2, LayoutGrid, Route, X, ExternalLink } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { hrefFor } from '../router';
 import { NAV_ICONS, NAV_TONES, navItemHref } from '../data/nav';
 import { useNav } from './useNav';
+import { useCoursesVisible } from '../cms/coursesFlag';
 
 // Thanh điều hướng dưới đáy cho điện thoại / máy tính bảng (ẩn từ lg trở lên).
 // 4 tab cố định + "Thêm" mở bảng chứa mọi mục còn lại của menu.
-const TABS = [
+const ALL_TABS = [
   { id: 'home', key: 'nav.home', icon: Home },
   { id: 'courses', key: 'nav.courses', icon: BookOpen },
   { id: 'theory', key: 'nav.theory', icon: GraduationCap },
   { id: 'practice', key: 'nav.practiceShort', icon: Code2 },
 ];
-const FIXED = TABS.map((t) => t.id);
+// Khi phần Khóa học đang ẩn, chỗ đó dành cho Lộ trình học
+const ROADMAP_TAB = { id: 'roadmap', key: 'nav.roadmap', icon: Route };
 
 export default function MobileTabBar({ activePage }) {
   const { t, pick } = useI18n();
   const nav = useNav();
+  const showCourses = useCoursesVisible();
+  const TABS = showCourses ? ALL_TABS : ALL_TABS.map((x) => (x.id === 'courses' ? ROADMAP_TAB : x));
+  const FIXED = TABS.map((x) => x.id);
   const [more, setMore] = useState(false);
   useEffect(() => setMore(false), [activePage]);
 

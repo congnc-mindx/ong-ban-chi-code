@@ -51,6 +51,8 @@ async function del(path) {
 const clean = (o) => JSON.parse(JSON.stringify(o));
 
 // Ghi đè toàn bộ tài liệu cms/site (truyền bản đầy đủ đã ghép sẵn)
+// Chỉ ghi một công tắc, không đụng phần còn lại của cms/site
+export const saveSiteFlag = (key, value) => put(['cms', 'site'], { [key]: value }, true);
 export const saveSite = (site) => put(['cms', 'site'], clean(site));
 export const saveCourse = (id, data) => put(['cms_courses', id], clean(data));
 export const removeCourseDoc = (id) => del(['cms_courses', id]);

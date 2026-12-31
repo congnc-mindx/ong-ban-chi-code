@@ -27,10 +27,12 @@ import {
 import { INITIAL_BADGES } from '../data/dashboard';
 import { dayKey } from '../store/useLearner';
 import { getCourses } from '../data/courses';
+import { useCoursesVisible } from '../cms/coursesFlag';
 import { LANGUAGES } from '../data/languages';
 import { useI18n } from '../i18n';
 import { locCourse, locBadge, locLanguage } from '../i18n/data';
 import { trackName, THEORY_TRACKS, getTrackLessons } from '../content/theory';
+import CoursesHidden from './CoursesHidden';
 import { hrefFor } from '../router';
 import { authErrorKey } from '../firebase';
 
@@ -193,9 +195,12 @@ export default function AccountPage({
   const levelProgress = Math.round((xpIntoLevel / 250) * 100);
   const handle = user.username || (user.email || '').split('@')[0] || user.name;
 
-  const ownedCourses = getCourses().filter((c) => c.price === 0 || ownedCourseIds.includes(c.id)).map((c) => locCourse(c, lang));
+  // Phần Khóa học đang ẩn: chỉ người đã mua / đã đặt đơn còn thấy khóa của mình
+  const showCourses = useCoursesVisible();
+  const ownedCourses = getCourses().filter((c) => (showCourses && c.price === 0) || ownedCourseIds.includes(c.id)).map((c) => locCourse(c, lang));
   const ownedProCount = getCourses().filter((c) => c.price > 0 && ownedCourseIds.includes(c.id)).length;
-  const badges = INITIAL_BADGES.map((b) => ({
+  const hasCourseArea = showCourses || ownedCourses.length > 0 || orders.length > 0;
+  const badges = INITIAL_BADGES.filter((b) => hasCourseArea || b.id !== 'pro-learner').map((b) => ({
     ...locBadge(b, lang),
     unlocked: b.unlockedBy({ solved: solvedIds.length, pro: ownedProCount, streak, read: readLessonIds.length }),
   }));
@@ -206,13 +211,13 @@ export default function AccountPage({
 
   // ---------- Khối dùng lại ----------
   const kpis = (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+    <div className={`grid gap-3 sm:gap-4 ${hasCourseArea ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-1 sm:grid-cols-3'}`}>
       {[
         { label: t('dash.kpiStreak'), value: t('dash.days', { n: streak }), sub: t('dash.kpiStreakSub'), icon: Flame, color: 'text-amber-400 bg-amber-400/15' },
         { label: t('dash.kpiXp'), value: `${xp} XP`, sub: t('dash.kpiXpSub', { level }), icon: Trophy, color: 'text-sky-400 bg-sky-400/15' },
         { label: t('dash.kpiSolved'), value: t('dash.exercises', { n: solvedIds.length }), sub: t('dash.kpiSolvedSub', { n: readLessonIds.length }), icon: Code2, color: 'text-emerald-400 bg-emerald-400/15' },
-        { label: t('dash.kpiCourses'), value: t('dash.courses', { n: ownedCourses.length }), sub: t('dash.kpiCoursesSub', { n: ownedProCount }), icon: BookOpen, color: 'text-violet-400 bg-violet-400/15' },
-      ].map(({ label, value, sub, icon: Icon, color }) => (
+        { label: t('dash.kpiCourses'), value: t('dash.courses', { n: ownedCourses.length }), sub: t('dash.kpiCoursesSub', { n: ownedProCount }), icon: BookOpen, color: 'text-violet-400 bg-violet-400/15', course: true },
+      ].filter((k) => hasCourseArea || !k.course).map(({ label, value, sub, icon: Icon, color }) => (
         <div key={label} className="rounded-2xl border border-slate-800 bg-surface p-4 sm:p-5">
           <div className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${color}`}>
             <Icon className="h-5 w-5" />
@@ -539,7 +544,7 @@ export default function AccountPage({
         {/* ===== Cột phải: tab ===== */}
         <div className="min-w-0">
           <nav className="-mx-4 mb-6 flex gap-1 overflow-x-auto border-b border-slate-800 px-4 [scrollbar-width:none] sm:mx-0 sm:px-0" aria-label={t('nav.account')}>
-            {TABS.map(({ id, key, icon: Icon }) => {
+            {TABS.filter((x) => hasCourseArea || x.id !== 'khoa-hoc').map(({ id, key, icon: Icon }) => {
               const active = activeTab === id;
               return (
                 <a
@@ -566,7 +571,7 @@ export default function AccountPage({
                 {theoryProgress}
                 {practiceProgress}
               </div>
-              <Card
+              {hasCourseArea && <Card
                 title={t('dash.yourCourses')}
                 action={
                   <a href={hrefFor('account', 'khoa-hoc')} className="inline-flex items-center gap-1 text-xs font-bold text-sky-400 hover:text-sky-300">
@@ -575,7 +580,7 @@ export default function AccountPage({
                 }
               >
                 {coursesList(2)}
-              </Card>
+              </Card>}
             </div>
           )}
 
@@ -621,11 +626,12 @@ export default function AccountPage({
             </Card>
           )}
 
-          {activeTab === 'khoa-hoc' && (
+          {activeTab === 'khoa-hoc' && !hasCourseArea && <CoursesHidden />}
+          {activeTab === 'khoa-hoc' && hasCourseArea && (
             <Card
               title={t('dash.yourCourses')}
               action={
-                <a href={hrefFor('courses')} className="inline-flex items-center gap-1 text-xs font-bold text-sky-400 hover:text-sky-300">
+                showCourses && <a href={hrefFor('courses')} className="inline-flex items-center gap-1 text-xs font-bold text-sky-400 hover:text-sky-300">
                   {t('dash.exploreMore')} <ArrowRight className="h-3.5 w-3.5" />
                 </a>
               }

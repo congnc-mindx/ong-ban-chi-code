@@ -6,6 +6,7 @@ import { OWNER } from '../../data/legal';
 import { THEORY_TRACKS, getTrackLessons } from '../../content/theory';
 import { LANGUAGES } from '../../data/languages';
 import { getCourses } from '../../data/courses';
+import { useCoursesVisible } from '../../cms/coursesFlag';
 import { isFirebaseConfigured, submitFeedback } from '../../firebase';
 import { SocialCards } from '../Footer';
 
@@ -91,6 +92,18 @@ const TXT = {
 };
 
 
+// Chữ thay khi phần Khóa học đang ẩn
+const NO_COURSE = {
+  vi: {
+    intro: 'Ông Bạn Chí Code bắt đầu từ những video ngắn dạy tin học, lập trình cho học sinh. Website này gom mọi thứ về một chỗ: bài lý thuyết dễ hiểu, bài tập chấm điểm tự động và lộ trình học từng bước — để bạn tự tay làm ra sản phẩm, không học vẹt.',
+    free: 'Có. Toàn bộ lý thuyết, luyện code và sân chơi code đều miễn phí.',
+  },
+  en: {
+    intro: 'Ông Bạn Chí Code started as short videos teaching computing and coding to students. This site brings it all together: easy theory, auto-graded exercises and step-by-step paths — so you build real things instead of memorising.',
+    free: 'Yes. All theory, coding practice and the playground are free.',
+  },
+};
+
 export default function AboutPage({ user, params = [] }) {
   const { lang, num } = useI18n();
   const T = (k) => (TXT[lang] || TXT.vi)[k];
@@ -105,11 +118,16 @@ export default function AboutPage({ user, params = [] }) {
     return () => clearTimeout(t);
   }, [params[0]]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const showCourses = useCoursesVisible();
+  const HIDDEN = NO_COURSE[lang] || NO_COURSE.vi;
+  const intro = showCourses ? T('intro') : HIDDEN.intro;
+  // Câu 1 nói về giá, câu 4 nói về mua khóa học
+  const faq = showCourses ? T('faq') : T('faq').filter((_, i) => i !== 3).map((x, i) => (i === 0 ? [x[0], HIDDEN.free] : x));
   const stats = [
     THEORY_TRACKS.length,
     THEORY_TRACKS.reduce((s, tr) => s + getTrackLessons(tr.id, lang).length, 0),
     LANGUAGES.reduce((s, l) => s + (l.exercises?.length || 0), 0),
-    getCourses().length,
+    ...(showCourses ? [getCourses().length] : []),
   ];
   const statIcons = [Layers, GraduationCap, Code2, BookOpen];
 
@@ -139,7 +157,7 @@ export default function AboutPage({ user, params = [] }) {
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-sky-400">{T('eyebrow')}</p>
             <h1 className="mt-3 text-3xl font-extrabold leading-tight text-white sm:text-5xl">{T('title')}</h1>
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300">{T('intro')}</p>
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300">{intro}</p>
             <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-sky-500/30 bg-sky-500/10 px-4 py-2 text-sm font-bold text-sky-300">
               <Sparkles className="h-4 w-4" /> {T('slogan')}
             </p>
@@ -159,7 +177,7 @@ export default function AboutPage({ user, params = [] }) {
       </section>
 
       {/* Con số */}
-      <section className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 py-12 sm:px-6 lg:grid-cols-4 lg:px-8">
+      <section className={`mx-auto grid max-w-7xl gap-4 px-4 py-12 sm:px-6 lg:px-8 ${showCourses ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-1 sm:grid-cols-3'}`}>
         {stats.map((n, i) => {
           const Icon = statIcons[i];
           return (
@@ -194,7 +212,7 @@ export default function AboutPage({ user, params = [] }) {
         <div>
           <h2 className="text-2xl font-extrabold text-white">{T('faqTitle')}</h2>
           <div className="mt-6 space-y-2.5">
-            {T('faq').map(([q, a], i) => (
+            {faq.map(([q, a], i) => (
               <div key={q} className="overflow-hidden rounded-2xl border border-slate-800 bg-surface">
                 <button onClick={() => setOpenFaq(openFaq === i ? -1 : i)} aria-expanded={openFaq === i} className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left text-sm font-bold text-white">
                   {q}

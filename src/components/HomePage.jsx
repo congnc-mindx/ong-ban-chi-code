@@ -25,6 +25,7 @@ import { getAllPosts } from '../content/blog';
 import { coverClass } from './blog/covers';
 import Testimonials from './Testimonials';
 import TrackHeader from './TrackHeader';
+import { useCoursesVisible } from '../cms/coursesFlag';
 
 export default function HomePage({
   layout,
@@ -38,6 +39,8 @@ export default function HomePage({
 }) {
   const { t, lang, money, num, date, pick } = useI18n();
   const featuredCourses = getCourses().filter((c) => !c.hidden).slice(0, 3).map((c) => locCourse(c, lang));
+  const showCourses = useCoursesVisible();
+  const lessonTotal = THEORY_TRACKS.reduce((s, tr) => s + getTrackLessons(tr.id, lang).length, 0);
   const latestPosts = getAllPosts(lang).slice(0, 3);
 
   const handlePrimaryCTA = () => {
@@ -106,8 +109,8 @@ export default function HomePage({
                 <p className="text-xs font-medium text-slate-400">{t('home.statExercises')}</p>
               </div>
               <div>
-                <p className="text-2xl font-extrabold text-emerald-400">{t('home.statRatingValue')}</p>
-                <p className="text-xs font-medium text-slate-400">{t('home.statRating')}</p>
+                <p className="text-2xl font-extrabold text-emerald-400">{showCourses ? t('home.statRatingValue') : num(lessonTotal)}</p>
+                <p className="text-xs font-medium text-slate-400">{showCourses ? t('home.statRating') : pick({ vi: 'Bài lý thuyết', en: 'Theory lessons' })}</p>
               </div>
             </div>
           </div>
@@ -267,7 +270,7 @@ export default function HomePage({
 
       </>
     ),
-    featured: (
+    featured: !showCourses ? null : (
       <>
       {/* FEATURED COURSES PREVIEW */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
@@ -404,11 +407,11 @@ export default function HomePage({
                 <ArrowRight className="h-4 w-4" />
               </button>
               <button
-                onClick={() => onNavigate('courses')}
+                onClick={() => onNavigate(showCourses ? 'courses' : 'roadmap')}
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/70 px-5 py-3.5 text-sm font-bold text-white hover:border-sky-500/40"
               >
                 <BookOpen className="h-4 w-4 text-sky-400" />
-                {t('home.viewCourses')}
+                {showCourses ? t('home.viewCourses') : t('nav.roadmap')}
               </button>
             </div>
           </div>
@@ -435,7 +438,7 @@ export default function HomePage({
             className={`relative cursor-pointer outline-offset-[-3px] transition ${highlight === sec.id ? 'outline outline-[3px] outline-sky-400' : 'hover:outline hover:outline-2 hover:outline-sky-400/40'}`}
           >
             {sections[sec.id] || (
-              <div className="mx-auto max-w-7xl px-8 py-10 text-center text-sm text-slate-500">({sec.id})</div>
+              <div className="mx-auto max-w-7xl px-8 py-10 text-center text-sm text-slate-500">{sec.id === 'featured' ? 'Khóa học nổi bật: đang ẩn cùng phần Khóa học' : `(${sec.id})`}</div>
             )}
           </div>
         );

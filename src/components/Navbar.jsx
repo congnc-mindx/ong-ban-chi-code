@@ -128,7 +128,7 @@ function Avatar({ user, size = 'h-8 w-8 text-xs' }) {
 }
 
 // Menu tài khoản kiểu GitHub: avatar → hồ sơ, tiến độ, khóa học, huy hiệu, đăng xuất
-function AccountMenu({ user, xp, streak, syncState, onLogout, isAdmin, canPreview, viewAs }) {
+function AccountMenu({ user, xp, streak, syncState, onLogout, isAdmin, canPreview, viewAs, showMyCourses = true }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const ref = useDismiss(open, setOpen);
@@ -185,9 +185,9 @@ function AccountMenu({ user, xp, streak, syncState, onLogout, isAdmin, canPrevie
             <a href={hrefFor('account')} className={item}>
               <UserRound className="h-4 w-4" /> {t('nav.profile')}
             </a>
-            <a href={hrefFor('account', 'khoa-hoc')} className={item}>
+            {showMyCourses && <a href={hrefFor('account', 'khoa-hoc')} className={item}>
               <BookOpen className="h-4 w-4" /> {t('nav.myCourses')}
-            </a>
+            </a>}
             <a href={hrefFor('account', 'tien-do')} className={item}>
               <BarChart3 className="h-4 w-4" /> {t('nav.myProgress')}
             </a>
@@ -236,7 +236,7 @@ function AccountMenu({ user, xp, streak, syncState, onLogout, isAdmin, canPrevie
   );
 }
 
-export default function Navbar({ activePage, user, authReady = true, syncState, onOpenAuth, onLogout, cartCount, onOpenCart, xp, streak, isAdmin = false, canPreview = false, viewAs = null, onOpenFeedback }) {
+export default function Navbar({ activePage, user, authReady = true, syncState, onOpenAuth, onLogout, cartCount, onOpenCart, xp, streak, isAdmin = false, canPreview = false, viewAs = null, onOpenFeedback, showCart = true, showMyCourses = true }) {
   const { t, pick } = useI18n();
   const nav = useNav();
 
@@ -282,7 +282,7 @@ export default function Navbar({ activePage, user, authReady = true, syncState, 
           <ThemeToggle />
           <LanguageSwitcher />
 
-          {!isAdmin && <button
+          {!isAdmin && showCart && <button
             onClick={onOpenCart}
             className={`relative h-9 w-9 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/80 sm:flex sm:h-10 sm:w-10 ${cartCount > 0 ? 'flex' : 'hidden'} text-slate-300 transition hover:border-sky-500/40 hover:text-white`}
             aria-label={t('nav.openCart')}
@@ -298,7 +298,7 @@ export default function Navbar({ activePage, user, authReady = true, syncState, 
           {!authReady ? (
             <span className="h-9 w-9 animate-pulse rounded-full bg-slate-800 md:w-40 md:rounded-xl" aria-hidden />
           ) : user ? (
-            <AccountMenu user={user} xp={xp} streak={streak} syncState={syncState} onLogout={onLogout} isAdmin={isAdmin} canPreview={canPreview} viewAs={viewAs} />
+            <AccountMenu user={user} xp={xp} streak={streak} syncState={syncState} onLogout={onLogout} isAdmin={isAdmin} canPreview={canPreview} viewAs={viewAs} showMyCourses={showMyCourses} />
           ) : (
             <button
               onClick={onOpenAuth}

@@ -3,8 +3,9 @@ import { Plus, Search, Star, Clock, BookOpen, Trash2, EyeOff, RotateCcw, Chevron
 import { getCourses, COURSE_DEFAULTS, COURSES, COURSE_CATEGORIES } from '../data/courses';
 import { LANGUAGES } from '../data/languages';
 import { locCourse } from '../i18n/data';
-import { saveCourse, removeCourseDoc } from '../cms/api';
+import { saveCourse, removeCourseDoc, saveSiteFlag } from '../cms/api';
 import { useCms } from '../cms/store';
+import { coursesVisible } from '../cms/coursesFlag';
 import { slugify as lectureSlug } from '../learn/syllabus';
 import { youtubeId } from '../components/learn/VideoPlayer';
 import { Field, Input, NumberInput, TextArea, Select, Toggle, LocaleTabs, ListEditor, Btn, SaveBar, useSaver, Card, GradientPicker, IconBtn, slugify, inputCls } from './ui';
@@ -153,6 +154,33 @@ function SyllabusEditor({ value = [], onChange, simple = false }) {
   );
 }
 
+// Công tắc ẩn/hiện cả phần Khóa học trên website
+function VisibilityCard() {
+  const cms = useCms();
+  const saver = useSaver();
+  const on = coursesVisible(cms.site);
+  const [busy, setBusy] = useState(false);
+  const toggle = async (v) => {
+    if (busy) return;
+    setBusy(true);
+    await saver.run(async () => {
+      await saveSiteFlag('showCourses', v);
+      await cms.reload();
+    });
+    setBusy(false);
+  };
+  return (
+    <div className={`mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 ${on ? 'border-emerald-500/30 bg-emerald-500/10' : 'border-amber-500/30 bg-amber-500/10'}`}>
+      <div className="min-w-0">
+        <p className="text-sm font-bold text-white">{on ? 'Phần Khóa học đang hiện trên website' : 'Phần Khóa học đang ẩn trên website'}</p>
+        <p className="mt-0.5 text-xs text-slate-400">Áp dụng cho menu, trang chủ, lộ trình, giỏ hàng, chân trang. Người đã mua vẫn vào học được khi ẩn.</p>
+        {saver.error && <p className="mt-1 text-xs font-bold text-rose-300">{saver.error}</p>}
+      </div>
+      <Toggle checked={on} onChange={toggle} label={busy ? 'Đang lưu…' : on ? 'Đang hiện' : 'Đang ẩn'} />
+    </div>
+  );
+}
+
 export default function CoursesAdmin() {
   const cms = useCms();
   const all = useMemo(() => getCourses({ includeDeleted: true }), [cms.version]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -198,6 +226,8 @@ export default function CoursesAdmin() {
   const list = all.filter((c) => !q || `${c.title} ${c.id} ${c.category}`.toLowerCase().includes(q.toLowerCase()));
 
   return (
+    <>
+    <VisibilityCard />
     <div className="grid grid-cols-1 gap-5 xl:grid-cols-[280px_minmax(0,1fr)_300px]">
       {/* Danh sách */}
       <Card
@@ -343,5 +373,6 @@ export default function CoursesAdmin() {
         </div>
       )}
     </div>
+    </>
   );
 }

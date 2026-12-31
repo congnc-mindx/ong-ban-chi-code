@@ -16,6 +16,8 @@ const TheoryPage = lazy(() => import('./components/theory/TheoryPage'));
 const TheoryLessonPage = lazy(() => import('./components/theory/TheoryLessonPage'));
 import { getCourses } from './data/courses';
 import { useCms } from './cms/store';
+import { coursesVisible } from './cms/coursesFlag';
+import CoursesHidden from './components/CoursesHidden';
 import { LANGUAGES } from './data/languages';
 import { parseHash, navigate } from './router';
 import { ADMIN_EMAIL } from './cms/api';
@@ -45,6 +47,7 @@ export default function App() {
     activePage === 'practice' && LANGUAGES.some((l) => l.id === route.params[0]) ? route.params[0] : null;
 
   const cms = useCms(); // vẽ lại toàn trang khi nội dung từ trang Quản trị được tải về
+  const showCourses = coursesVisible(cms.site);
   const learner = useLearner();
   const { user: realUser, progress, streak } = learner;
   const realIsAdmin = (realUser?.authEmail || '').toLowerCase() === ADMIN_EMAIL;
@@ -169,7 +172,9 @@ export default function App() {
   );
 
   // Trang học khóa video: giao diện riêng toàn màn hình (kiểu Udemy)
-  if (activePage === 'learn')
+  // Khóa học đang ẩn: người đã mua và quản trị vẫn vào học được
+  const learnHidden = activePage === 'learn' && !showCourses && !isAdmin && !ownedCourseIds.includes(route.params[0]);
+  if (activePage === 'learn' && !learnHidden)
     return (
       <div className="min-h-[100dvh] bg-canvas text-slate-100">
         <Suspense fallback={fallback}>
@@ -238,6 +243,8 @@ export default function App() {
         onOpenCart={() => setCartOpen(true)}
         xp={xp}
         streak={streak}
+        showCart={showCourses}
+        showMyCourses={showCourses || ownedCourseIds.length > 0 || (learner.orders || []).length > 0}
       />
 
       <main className="flex-1">
@@ -253,7 +260,8 @@ export default function App() {
           />
         )}
 
-        {activePage === 'courses' && (
+        {(learnHidden || (activePage === 'courses' && !showCourses)) && <CoursesHidden />}
+        {activePage === 'courses' && showCourses && (
           <CoursesPage
             ownedCourseIds={ownedCourseIds}
             cartIds={cartIds}

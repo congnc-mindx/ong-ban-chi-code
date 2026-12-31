@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { MESSAGES } from './messages';
 import { useCms } from '../cms/store';
+import { coursesVisible, NO_COURSE_TEXTS } from '../cms/coursesFlag';
 
 // =============================================================
 //  ĐA NGÔN NGỮ (vi / en)
@@ -52,6 +53,7 @@ function format(str, vars) {
 export function I18nProvider({ children, overrides, forceLang }) {
   const cms = useCms();
   const texts = overrides || cms.site?.texts || {};
+  const showCourses = coursesVisible(cms.site);
   const [langState, setLangState] = useState(initialLang);
   const lang = forceLang || langState;
 
@@ -72,7 +74,7 @@ export function I18nProvider({ children, overrides, forceLang }) {
     const dict = MESSAGES[lang] || MESSAGES.vi;
     const over = texts[lang] || {};
     const t = (key, vars) => {
-      const s = (over[key] || undefined) ?? dict[key] ?? MESSAGES.vi[key] ?? key;
+      const s = (over[key] || undefined) ?? (showCourses ? undefined : NO_COURSE_TEXTS[lang]?.[key]) ?? dict[key] ?? MESSAGES.vi[key] ?? key;
       return typeof s === 'string' ? format(s, vars) : s;
     };
     // Chọn bản theo ngôn ngữ cho dữ liệu dạng { vi: ..., en: ... }
@@ -85,7 +87,7 @@ export function I18nProvider({ children, overrides, forceLang }) {
       return d.toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' });
     };
     return { lang, setLang, t, pick, money, num, date };
-  }, [lang, texts]);
+  }, [lang, texts, showCourses]);
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }

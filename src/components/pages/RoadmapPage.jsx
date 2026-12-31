@@ -2,7 +2,8 @@ import React from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, GraduationCap, Code2, BookOpen, SquareTerminal, Clock, Route } from 'lucide-react';
 import { useI18n } from '../../i18n';
 import { hrefFor } from '../../router';
-import { ROADMAPS } from '../../data/roadmaps';
+import { ROADMAPS as ALL_ROADMAPS } from '../../data/roadmaps';
+import { useCoursesVisible } from '../../cms/coursesFlag';
 import { getTrackLessons, getTrack, trackName } from '../../content/theory';
 import { LANGUAGES } from '../../data/languages';
 import { getCourses } from '../../data/courses';
@@ -89,6 +90,8 @@ export default function RoadmapPage({ params = [], progress, ownedCourseIds = []
   const dict = TXT[lang] || TXT.vi;
   const T = (k, v) => dict[k].replace(/\{(\w+)\}/g, (_, x) => v?.[x] ?? '');
   const ctx = { lang, progress, ownedCourseIds };
+  const showCourses = useCoursesVisible();
+  const ROADMAPS = showCourses ? ALL_ROADMAPS : ALL_ROADMAPS.map((r) => ({ ...r, steps: r.steps.filter((s) => s.type !== 'course') }));
   const road = ROADMAPS.find((r) => r.id === params[0]);
 
   const doneOf = (r) => r.steps.filter((s) => stepInfo(s, ctx).done).length;

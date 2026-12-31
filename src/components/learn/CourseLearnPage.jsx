@@ -33,6 +33,7 @@ import {
 import { useI18n } from '../../i18n';
 import { locCourse } from '../../i18n/data';
 import { getCourses } from '../../data/courses';
+import { useCoursesVisible } from '../../cms/coursesFlag';
 import { hrefFor, navigate } from '../../router';
 import { buildCurriculum, fmtTime, fmtTotal } from '../../learn/syllabus';
 import {
@@ -751,6 +752,8 @@ export default function CourseLearnPage({ courseId, lectureId, user, profileName
   const isLg = useIsLg();
   const uid = user?.uid || '';
 
+  // Phần Khóa học đang ẩn thì quay về danh sách khóa của mình
+  const backHref = useCoursesVisible() ? hrefFor('courses') : hrefFor('account', 'khoa-hoc');
   const raw = getCourses().find((c) => c.id === courseId);
   const course = useMemo(() => (raw ? locCourse(raw, lang) : null), [raw, lang]);
   const cur = useMemo(() => (raw ? buildCurriculum(raw, course) : { sections: [], lectures: [], seconds: 0 }), [raw, course]);
@@ -839,7 +842,7 @@ export default function CourseLearnPage({ courseId, lectureId, user, profileName
     return (
       <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 text-center">
         <p className="text-lg font-bold text-white">{T('notFound')}</p>
-        <a href={hrefFor('courses')} className="text-sm font-bold text-sky-400 hover:underline">
+        <a href={backHref} className="text-sm font-bold text-sky-400 hover:underline">
           ← {T('back')}
         </a>
       </div>
@@ -867,7 +870,7 @@ export default function CourseLearnPage({ courseId, lectureId, user, profileName
     <div className="min-h-[100dvh] bg-canvas">
       {/* ---------- Thanh trên ---------- */}
       <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-slate-800 bg-panel/95 px-3 backdrop-blur sm:px-4">
-        <a href={hrefFor('courses')} aria-label={T('back')} title={T('back')} className="flex shrink-0 items-center gap-2 rounded-lg p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white">
+        <a href={backHref} aria-label={T('back')} title={T('back')} className="flex shrink-0 items-center gap-2 rounded-lg p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white">
           <ArrowLeft className="h-5 w-5" />
           <img src={`${import.meta.env.BASE_URL}avatar.png`} alt="" className="hidden h-8 w-8 rounded-lg sm:block" />
         </a>

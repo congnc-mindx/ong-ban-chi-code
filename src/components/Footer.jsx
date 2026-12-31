@@ -5,6 +5,7 @@ import { Value } from './LegalPage';
 import { YoutubeIcon, TiktokIcon, FacebookIcon, GithubIcon } from './SocialIcons';
 import { useI18n } from '../i18n';
 import { hrefFor } from '../router';
+import { useCoursesVisible } from '../cms/coursesFlag';
 
 // Thứ tự hiển thị: Facebook → YouTube → TikTok → GitHub
 const SOCIALS = [
@@ -49,6 +50,7 @@ export function SocialCards({ className = 'grid grid-cols-2 gap-3 lg:grid-cols-4
 
 export default function Footer({ onOpenLegal, onOpenDesignSystem, hideFollow = false }) {
   const { t } = useI18n();
+  const showCourses = useCoursesVisible();
   const year = new Date().getFullYear();
   const socials = SOCIALS.filter((s) => OWNER[s.id]);
   const link = 'text-left text-slate-400 transition hover:text-white';
@@ -99,7 +101,7 @@ export default function Footer({ onOpenLegal, onOpenDesignSystem, hideFollow = f
               ['leaderboard', 'nav.leaderboard'],
               ['blog', 'nav.blog'],
               ['about', 'nav.about'],
-            ].map(([page, key]) => (
+            ].filter(([page]) => showCourses || page !== 'courses').map(([page, key]) => (
               <li key={page}><a href={hrefFor(page)} className={link}>{t(key)}</a></li>
             ))}
           </ul>
